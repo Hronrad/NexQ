@@ -1,0 +1,52 @@
+name: Windows zh-CN frontend verification
+
+on:
+  push:
+    branches: [windows-frontend-zh-locale-74ca2c0]
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      LANG: zh_CN.UTF-8
+      LC_ALL: zh_CN.UTF-8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 74ca2c0db4c2d56b54f9ba9a3f9411621ee68f00
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Confirm source and set Windows user culture
+        shell: pwsh
+        run: |
+          $source = git rev-parse HEAD
+          if ($source -ne '74ca2c0db4c2d56b54f9ba9a3f9411621ee68f00') { throw "Source mismatch: $source" }
+          if ($env:PROCESSOR_ARCHITECTURE -ne 'AMD64') { throw "Expected Windows x64, got $env:PROCESSOR_ARCHITECTURE" }
+          Write-Host "Testing source $source on Windows $([System.Environment]::OSVersion.Version) $env:PROCESSOR_ARCHITECTURE"
+          Set-Culture -CultureInfo zh-CN
+
+      - name: Record the locale visible to Node
+        shell: pwsh
+        run: |
+          Write-Host "Windows culture: $((Get-Culture).Name)"
+          node -e 'console.log(JSON.stringify({node:process.version,platform:process.platform,arch:process.arch,locale:new Intl.DateTimeFormat().resolvedOptions().locale,sample:new Date(2026,11,1).toLocaleDateString(undefined,{month:"long",year:"numeric"})}));'
+
+      - name: Install source dependencies
+        run: npm.cmd ci
+
+      - name: Build production frontend
+        run: npm.cmd run build
+
+      - name: Run full frontend suite
+        run: npm.cmd test -- --maxWorkers=4
+
+      - name: Verify the default Node date locale was Chinese
+        run: node -e 'const locale=new Intl.Locale(new Intl.DateTimeFormat().resolvedOptions().locale); if(locale.language!=="zh") {throw new Error("Expected a Chinese default locale; got "+locale.baseName)}; console.log("Verified default locale: "+locale.baseName);'
