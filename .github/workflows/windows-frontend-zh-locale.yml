@@ -49,4 +49,5 @@ jobs:
         run: npm.cmd test -- --maxWorkers=4
 
       - name: Verify the default Node date locale was Chinese
-        run: node -e 'const locale=new Intl.Locale(new Intl.DateTimeFormat().resolvedOptions().locale); if(locale.language!=="zh") {throw new Error("Expected a Chinese default locale; got "+locale.baseName)}; console.log("Verified default locale: "+locale.baseName);'
+        run: |
+          node -e 'const locale=new Intl.Locale(new Intl.DateTimeFormat().resolvedOptions().locale); if(locale.language!=="zh") {throw new Error("Expected a Chinese default locale; got "+locale.baseName)}; console.log("Verified default locale: "+locale.baseName);'
