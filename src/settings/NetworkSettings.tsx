@@ -102,8 +102,8 @@ export function NetworkSettings() {
 
   return (
     <div className="rounded-xl border border-border/30 bg-card/50 p-5 space-y-4">
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex gap-2.5">
+      <div className="flex items-start justify-between gap-4 max-sm:flex-wrap">
+        <div className="flex min-w-0 gap-2.5 max-sm:basis-full">
           <Globe className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <div>
             <span id="network-label" className="text-sm font-medium text-foreground">{t("Network")}</span>

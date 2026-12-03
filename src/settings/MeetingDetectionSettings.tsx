@@ -82,10 +82,11 @@ export function MeetingDetectionSettings() {
               <span className="text-xs font-medium text-foreground/80">{t("When a call starts in")}</span>
               <div className="mt-1.5 grid grid-cols-1 gap-x-6 gap-y-1 lg:grid-cols-2" role="group" aria-label={t("What to do for each app")}>
                 {MEETING_APPS.map(({ id, label }) => (
-                  <div key={id} className="flex items-center justify-between gap-3">
+                  <div key={id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                     <span className="truncate text-xs text-foreground/85">{label}</span>
                     <Segmented
                       label={label}
+                      className="max-w-full flex-wrap"
                       value={config.app_policies[id] ?? "off"}
                       onChange={(policy) => update({ app_policies: { ...config.app_policies, [id]: policy } })}
                       options={POLICY_OPTIONS.map(({ value, label, ariaLabel }) => ({
@@ -107,12 +108,13 @@ export function MeetingDetectionSettings() {
               description={t("Only for a meeting started from a detected call, never a manual or in-person one. A notice counts down 30 seconds first, and Keep going cancels it.")}
             />
 
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
                 <span className="text-xs font-medium text-foreground/80">{t("Start as")}</span>
                 <div className="mt-1.5">
                   <Select
                     label={t("Start as")}
+                    className="w-full min-w-0"
                     value={startAs}
                     onChange={(v) => update({ default_scenario: v as AIScenario })}
                     options={scenarios.map((sc) => ({ value: sc.id, label: sc.name }))}
@@ -124,6 +126,7 @@ export function MeetingDetectionSettings() {
                 <div className="mt-1.5">
                   <Select
                     label={t("Hide the prompt after")}
+                    className="w-full min-w-0"
                     value={String(config.auto_dismiss_secs)}
                     onChange={(v) => update({ auto_dismiss_secs: Number(v) })}
                     options={DISMISS_OPTIONS.map((o) => ({ value: String(o.value), label: t(o.label) }))}
@@ -135,6 +138,7 @@ export function MeetingDetectionSettings() {
                 <div className="mt-1.5">
                   <Select
                     label={t("Check for calls")}
+                    className="w-full min-w-0"
                     value={String(config.check_interval_secs)}
                     onChange={(v) => update({ check_interval_secs: Math.max(1, Number(v)) })}
                     options={CHECK_OPTIONS.map((o) => ({ value: String(o.value), label: t(o.label) }))}
