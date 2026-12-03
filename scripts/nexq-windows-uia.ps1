@@ -1,5 +1,5 @@
 # Windows PowerShell 5.1, QA artifact only, interactive disposable session.
-param([Parameter(Mandatory=$true)][string]$ExePath, [switch]$SeedLegacy, [switch]$NoRestart)
+param([Parameter(Mandatory=$true)][string]$ExePath, [switch]$SeedLegacy, [switch]$NoRestart, [switch]$VerifyOverlay)
 $ErrorActionPreference = 'Stop'
 $exe = (Resolve-Path $ExePath).Path
 $profileDir = Join-Path $env:APPDATA 'com.nexq.winqa'
@@ -104,7 +104,7 @@ function Launch-App {
 function Stop-App {
   if ($script:app -and !$app.HasExited) { Stop-Process -Id $app.Id; $app.WaitForExit() }
 }
-function Set-Narrow {
+function Set-Narrow([int]$TargetWidth = 700, [int]$TargetHeight = 500, [int]$Seconds = 25) {
   $client = New-Object NexQSmokeWin32+Rect
   $outer = New-Object NexQSmokeWin32+Rect
   if (![NexQSmokeWin32]::GetClientRect($hwnd, [ref]$client) -or ![NexQSmokeWin32]::GetWindowRect($hwnd, [ref]$outer)) {
@@ -112,20 +112,20 @@ function Set-Narrow {
   }
   $dpi = [NexQSmokeWin32]::GetDpiForWindow($hwnd)
   if (!$dpi) { throw 'Could not determine launcher DPI' }
-  $w = [int][Math]::Round(700 * $dpi / 96) + ($outer.right - $outer.left) - $client.right
-  $h = [int][Math]::Round(500 * $dpi / 96) + ($outer.bottom - $outer.top) - $client.bottom
+  $w = [int][Math]::Round($TargetWidth * $dpi / 96) + ($outer.right - $outer.left) - $client.right
+  $h = [int][Math]::Round($TargetHeight * $dpi / 96) + ($outer.bottom - $outer.top) - $client.bottom
   if (![NexQSmokeWin32]::SetWindowPos($hwnd, [IntPtr]::Zero, 0, 0, $w, $h, 0x16)) { throw 'Could not resize the QA launcher' }
   [void](Wait-For {
     $rect = New-Object NexQSmokeWin32+Rect
     if ([NexQSmokeWin32]::GetClientRect($hwnd, [ref]$rect)) {
       $width = [math]::Round($rect.right * 96 / $dpi)
       $height = [math]::Round($rect.bottom * 96 / $dpi)
-      if ([math]::Abs($width - 700) -le 8 -and [math]::Abs($height - 500) -le 8) {
+      if ([math]::Abs($width - $TargetWidth) -le 8 -and [math]::Abs($height - $TargetHeight) -le 8) {
         Write-Host "VIEWPORT effective=${width}x${height} dpi=$dpi"
         return $true
       }
     }
-  } 'approximately 700x500 logical launcher client area')
+  } "approximately ${TargetWidth}x${TargetHeight} logical launcher client area" $Seconds)
 }
 function Combo([string]$Locale) {
   $name = $labels.$Locale[2]
@@ -180,6 +180,30 @@ function Choose-Locale($Box, [string]$Locale) {
   $index = [Array]::IndexOf($locales, $Locale)
   [System.Windows.Forms.SendKeys]::SendWait(("{HOME}{DOWN $index}{ENTER}"))
 }
+function Verify-OverlayDemo {
+  Choose-Locale (Combo 'de') 'en'
+  [void](Wait-For { (Read-Config).interfaceLanguage -eq 'en' } 'English selected for demo')
+  [void](Combo 'en')
+  Activate (Wait-For { Find-Named $root 'Back to launcher' ([System.Windows.Automation.ControlType]::Button) } 'Back to launcher')
+  $gear = Wait-For { Find-Named $root 'Settings (Ctrl+,)' ([System.Windows.Automation.ControlType]::Button) } 'English launcher'
+  Focus-Input $gear
+  [System.Windows.Forms.SendKeys]::SendWait('^+d')
+  Activate (Wait-For { Find-Named $root 'Start Demo' ([System.Windows.Automation.ControlType]::Button) } 'Start Demo')
+  [void](Wait-For { Find-Named $root 'Exit demo mode' ([System.Windows.Automation.ControlType]::Button) } 'active non-recording demo')
+  # The demo renders the shared meeting layout inside the launcher HWND.
+  Set-Narrow -TargetWidth 400 -TargetHeight 480 -Seconds 4
+  $rect = New-Object NexQSmokeWin32+Rect
+  $dpi = [NexQSmokeWin32]::GetDpiForWindow($hwnd)
+  if (!$dpi -or ![NexQSmokeWin32]::GetClientRect($hwnd, [ref]$rect)) { throw 'Could not measure demo viewport' }
+  Write-Host "DEMO viewport=$([math]::Round($rect.right * 96 / $dpi))x$([math]::Round($rect.bottom * 96 / $dpi)) host=launcher"
+  foreach ($name in @('Transcript', 'Assistant')) {
+    $tab = Wait-For { Find-Named $root $name ([System.Windows.Automation.ControlType]::TabItem) } "demo $name tab"
+    if ($tab.Current.IsOffscreen -or $tab.Current.BoundingRectangle.IsEmpty) { throw "Demo $name tab is offscreen" }
+    Write-Host "DEMO tab=$name bounds=$($tab.Current.BoundingRectangle)"
+  }
+  Activate (Find-Named $root 'Exit demo mode' ([System.Windows.Automation.ControlType]::Button))
+  Write-Host 'PASS non-recording demo layout in the Windows launcher webview'
+}
 try {
   Launch-App
   $initial = Wait-For { (Read-Config).interfaceLanguage } 'initial saved language'
@@ -202,6 +226,7 @@ try {
     Report-Combo (Open-General 'de') 'de'
     Write-Host 'PASS restart preserved German settings'
   }
+  if ($VerifyOverlay) { Verify-OverlayDemo }
   Write-Host 'PASS NexQ Windows native UI Automation'
 } finally {
   Stop-App
