@@ -1,4 +1,4 @@
-name: Windows QA launch diagnostics
+name: Windows native settings QA
 
 on:
   push:
@@ -9,52 +9,18 @@ permissions:
   contents: read
 
 jobs:
-  startup:
+  settings:
     runs-on: windows-latest
     timeout-minutes: 8
     steps:
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7
         with:
           github-token: ${{ github.token }}
-          run-id: 47130105887
+          run-id: 47132371763
           name: NexQ-Windows-i18n-QA
           path: test-app
-      - name: Inspect portable app startup
-        shell: pwsh
+      - name: Exercise the native launcher and settings
+        shell: powershell
         run: |
-          $profile = Join-Path $env:APPDATA 'com.nexq.winqa'
-          New-Item -ItemType Directory -Force $profile | Out-Null
-          '{"uiLanguage":"ru","firstRunCompleted":true}' | Set-Content (Join-Path $profile 'config.json') -Encoding ascii
-          '{"auto_update":false}' | Set-Content (Join-Path $profile 'nexq-settings.json') -Encoding ascii
-          $build = (Resolve-Path test-app).Path
-          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9223'
-          $env:RUST_BACKTRACE = '1'
-          $log = Join-Path $env:LOCALAPPDATA 'com.nexq.winqa/logs/nexq.log'
-          Write-Host "Runner interactive=$([Environment]::UserInteractive) session=$((Get-Process -Id $PID).SessionId)"
-          Get-ChildItem 'HKLM:/SOFTWARE/WOW6432Node/Microsoft/EdgeUpdate/Clients' -ErrorAction SilentlyContinue |
-            Get-ItemProperty | Where-Object name -Match 'WebView' | Select-Object name,pv
-          $app = Start-Process -FilePath (Join-Path $build 'nexq.exe') -WorkingDirectory $build -PassThru `
-            -RedirectStandardOutput "$env:RUNNER_TEMP/nexq-qa.stdout.log" -RedirectStandardError "$env:RUNNER_TEMP/nexq-qa.stderr.log"
-          try {
-            node (Join-Path $build 'nexq-windows-smoke.mjs') --port=9223 --legacy-ru --leave=de
-            $result = $LASTEXITCODE
-          } finally {
-            $app.Refresh()
-            if ($app.HasExited) { Write-Host "App exited with code $($app.ExitCode)" }
-            else { Write-Host "App still running, main window handle=$($app.MainWindowHandle)" }
-            Get-Process -Name nexq,msedgewebview2 -ErrorAction SilentlyContinue |
-              Select-Object Id,ProcessName,SessionId,MainWindowTitle | Format-Table -AutoSize
-            Get-NetTCPConnection -LocalPort 9223 -ErrorAction SilentlyContinue |
-              Select-Object LocalAddress,LocalPort,State,OwningProcess | Format-Table -AutoSize
-            foreach ($path in @("$env:RUNNER_TEMP/nexq-qa.stdout.log", "$env:RUNNER_TEMP/nexq-qa.stderr.log", $log)) {
-              if (Test-Path $path) {
-                Write-Host "=== $path ==="
-                Get-Content $path -Tail 80
-              }
-            }
-            if (!$app.HasExited) { Stop-Process -Id $app.Id }
-          }
-          exit $result
+          & .\scripts\nexq-windows-uia.ps1 -ExePath .\test-app\nexq.exe -SeedLegacy
