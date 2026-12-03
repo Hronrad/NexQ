@@ -1,0 +1,72 @@
+name: Windows i18n QA
+
+on:
+  push:
+    branches: ["windows-i18n-qa-*"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Prepare frontend
+        run: npm ci
+      - name: Build the isolated Windows test app
+        shell: pwsh
+        run: |
+          '{"productName":"NexQ i18n QA","identifier":"com.nexq.winqa","bundle":{"createUpdaterArtifacts":false}}' | Set-Content -Path winqa.conf.json -Encoding ascii
+          npm run tauri -- build --no-bundle --config winqa.conf.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Path winqa | Out-Null
+          Copy-Item src-tauri/target/release/nexq.exe winqa/
+          Copy-Item src-tauri/ort/*.dll winqa/
+          Copy-Item scripts/nexq-windows-smoke.mjs winqa/
+      - name: Upload portable test app
+        uses: actions/upload-artifact@v6
+        with:
+          name: NexQ-Windows-i18n-QA
+          path: winqa/
+          if-no-files-found: error
+          retention-days: 3
+      - name: Frontend regression tests
+        run: npm test -- --maxWorkers=4
+      - name: Native language and tray tests
+        working-directory: src-tauri
+        shell: pwsh
+        run: |
+          cargo test --release --locked --lib interface_locale::tests
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --release --locked --lib tray::
+      - name: WebView2 language switching and restart
+        shell: pwsh
+        run: |
+          $profile = Join-Path $env:APPDATA 'com.nexq.winqa'
+          New-Item -ItemType Directory -Force $profile | Out-Null
+          '{"uiLanguage":"ru","firstRunCompleted":true}' | Set-Content (Join-Path $profile 'config.json') -Encoding ascii
+          '{"auto_update":false}' | Set-Content (Join-Path $profile 'nexq-settings.json') -Encoding ascii
+          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-address=127.0.0.1 --remote-debugging-port=9223'
+          $build = (Resolve-Path winqa).Path
+          function Invoke-NexQSmoke {
+            param ([string[]] $ProbeArguments)
+            $app = Start-Process -FilePath (Join-Path $build 'nexq.exe') -WorkingDirectory $build -PassThru
+            try {
+              node scripts/nexq-windows-smoke.mjs @ProbeArguments
+              if ($LASTEXITCODE -ne 0) { throw 'Native locale smoke check failed' }
+            } finally {
+              if (!$app.HasExited) {
+                Stop-Process -Id $app.Id
+                $app.WaitForExit()
+              }
+            }
+          }
+          Invoke-NexQSmoke -ProbeArguments @('--port=9223', '--legacy-ru', '--leave=de')
+          Invoke-NexQSmoke -ProbeArguments @('--port=9223', '--expect=de', '--verify-only')
