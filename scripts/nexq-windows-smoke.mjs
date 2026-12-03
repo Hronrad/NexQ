@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-// Usage: node nexq-windows-smoke.mjs --port=9223 [--legacy-ru] [--expect=de] [--verify-only] [--leave=de]
+// Usage: node nexq-windows-smoke.mjs --port=9223 [--legacy-ru] [--settings] [--expect=de] [--verify-only] [--leave=de]
 // Launch the isolated NexQ build with WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9223.
 const args = new Map(process.argv.slice(2).map((arg) => arg.replace(/^--/, "").split("=", 2)));
 const port = Number(args.get("port") ?? process.env.NEXQ_CDP_PORT ?? 9223);
@@ -94,6 +94,42 @@ async function assertHtmlLanguages(locale) {
   )));
 }
 
+const languageSelect = `Array.from(document.querySelectorAll("select")).find((select) =>
+  ["system", "en", "zh-CN", "ru", "de"].every((id) => Array.from(select.options).some((option) => option.value === id)))`;
+
+async function openNarrowSettings(launcher) {
+  await invoke(launcher, "set_interface_language", { preference: "en" });
+  await assertHtmlLanguages("en");
+  await launcher.evaluate(`window.__TAURI__.window.getCurrentWindow().setSize(new window.__TAURI__.dpi.LogicalSize(700, 500))`);
+  await launcher.evaluate(`window.__TAURI__.event.emit("tray_open_settings")`);
+  await until("the launcher General settings button", () => launcher.evaluate(`(() => {
+    const tab = Array.from(document.querySelectorAll("button")).find((button) => button.textContent.trim() === "General");
+    if (tab) tab.click();
+    return Boolean(tab);
+  })()`));
+}
+
+async function selectInNarrowSettings(launcher, preference) {
+  const bounds = await until("language selector in General settings", () => launcher.evaluate(`(() => {
+    const select = ${languageSelect};
+    if (!select || !select.getClientRects().length || select.disabled) return null;
+    select.scrollIntoView({ block: "nearest", inline: "nearest" });
+    const { left, right, top, bottom, width, height } = select.getBoundingClientRect();
+    const value = ${JSON.stringify(preference)};
+    const setValue = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value").set;
+    setValue.call(select, value);
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+    return { left, right, top, bottom, width, height, viewportWidth: innerWidth, viewportHeight: innerHeight };
+  })()`));
+  assert(bounds.width > 0 && bounds.height > 0, "Language selector has an empty bounding box");
+  assert(bounds.left >= -1 && bounds.right <= bounds.viewportWidth + 1, `Language selector clips horizontally: ${JSON.stringify(bounds)}`);
+  assert(bounds.top >= -1 && bounds.bottom <= bounds.viewportHeight + 1, `Language selector clips vertically: ${JSON.stringify(bounds)}`);
+  return until(`native language preference changes to ${preference}`, async () => {
+    const state = await invoke(launcher, "get_interface_language");
+    return state?.preference === preference ? state : false;
+  });
+}
+
 try {
   await until("NexQ launcher and overlay at the WebView2 CDP endpoint", async () => {
     const response = await fetch(`${endpoint}/json/list`, { signal: AbortSignal.timeout(3_000) });
@@ -128,8 +164,11 @@ try {
     console.log("LEGACY ru preference migrated to interfaceLanguage");
   }
   if (!args.has("verify-only")) {
+    if (args.has("settings")) await openNarrowSettings(launcher);
     for (const preference of [...preferences, args.get("leave") ?? startup.preference]) {
-      const state = await invoke(launcher, "set_interface_language", { preference });
+      const state = args.has("settings")
+        ? await selectInNarrowSettings(launcher, preference)
+        : await invoke(launcher, "set_interface_language", { preference });
       assert.equal(state.preference, preference);
       if (preference !== "system") assert.equal(state.locale, preference);
       assert.deepEqual(await invoke(clients.get("overlay"), "get_interface_language"), state);

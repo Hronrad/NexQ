@@ -69,4 +69,4 @@ jobs:
             }
           }
           Invoke-NexQSmoke -ProbeArguments @('--port=9223', '--legacy-ru', '--leave=de')
-          Invoke-NexQSmoke -ProbeArguments @('--port=9223', '--expect=de', '--verify-only')
+          Invoke-NexQSmoke -ProbeArguments @('--port=9223', '--expect=de', '--settings')
