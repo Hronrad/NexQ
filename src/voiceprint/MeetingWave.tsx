@@ -43,7 +43,7 @@ function formatDuration(s: number | null, t: Translate): string {
     : t("{hours} h", { hours: h });
 }
 
-function formatDate(d: string, locale?: string): string {
+function formatDate(d: string, locale: string): string {
   const t = new Date(d);
   return Number.isNaN(t.getTime()) ? d : t.toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric" });
 }
@@ -55,7 +55,7 @@ export function meetingBarShare(seconds: number | null, longest: number): number
 }
 
 /** Month labels: at the first meeting of each month, skipping any that would touch the one before. */
-export function monthTicks(dates: string[], minGapBars = 8, locale?: string): Array<{ index: number; label: string }> {
+export function monthTicks(dates: string[], minGapBars = 8, locale = "en"): Array<{ index: number; label: string }> {
   const out: Array<{ index: number; label: string }> = [];
   let lastKey = "";
   let lastIndex = -Infinity;
@@ -66,11 +66,8 @@ export function monthTicks(dates: string[], minGapBars = 8, locale?: string): Ar
     if (key === lastKey) return;
     lastKey = key;
     if (i - lastIndex < minGapBars) return;
-    const month = t.toLocaleDateString(locale, { month: "short" });
     const includeYear = t.getMonth() === 0 || out.length === 0;
-    const label = includeYear
-      ? locale ? t.toLocaleDateString(locale, { year: "numeric", month: "short" }) : `${month} ${t.getFullYear()}`
-      : month;
+    const label = t.toLocaleDateString(locale, includeYear ? { year: "numeric", month: "short" } : { month: "short" });
     out.push({ index: i, label });
     lastIndex = i;
   });
@@ -85,8 +82,7 @@ export function monthTicks(dates: string[], minGapBars = 8, locale?: string): Ar
  */
 export function MeetingWave({ meetings, onOpen, hue = null, height = 32, mini = false, className }: MeetingWaveProps) {
   const t = useT();
-  const interfaceLocale = useLocale();
-  const locale = interfaceLocale === "en" ? undefined : interfaceLocale;
+  const locale = useLocale();
   const { pitch: PITCH, bar: BAR } = mini ? MINI_SHAPE : FULL_SHAPE;
   const ordered = useMemo(
     () => [...meetings].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()),

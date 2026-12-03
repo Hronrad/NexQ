@@ -40,7 +40,7 @@ export function addDays(day: string, n: number): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-function dateFormatters(locale?: string) {
+function dateFormatters(locale: InterfaceLocale) {
   return {
     day: new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short", year: "numeric" }),
     short: new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }),
@@ -53,7 +53,7 @@ const dateFormats = new Map<InterfaceLocale, ReturnType<typeof dateFormatters>>(
 function formatsFor(locale: InterfaceLocale) {
   const existing = dateFormats.get(locale);
   if (existing) return existing;
-  const formats = dateFormatters(locale === "en" ? undefined : locale);
+  const formats = dateFormatters(locale);
   dateFormats.set(locale, formats);
   return formats;
 }

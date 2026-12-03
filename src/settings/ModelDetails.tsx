@@ -1,4 +1,4 @@
-import { useT } from "@/i18n";
+import { useLocale, useT } from "@/i18n";
 // What the model picker shows under a local model besides size and ratings:
 // whether it is live, what it needs in memory, which languages it covers and
 // its licence (with a link to the licence text).
@@ -9,10 +9,10 @@ import type { LocalSTTModelDetails } from "../lib/types";
 import { WHISPER_TOO_SLOW_REASON } from "../lib/whisperLive";
 
 /** "Spanish", "Japanese": language names in the app's language; the code itself when the browser does not know it. */
-export function languageNames(codes: string[], locale?: string): string[] {
+export function languageNames(codes: string[], locale = "en"): string[] {
   let names: Intl.DisplayNames | null = null;
   try {
-    names = new Intl.DisplayNames(locale ? [locale] : undefined, { type: "language" });
+    names = new Intl.DisplayNames(locale, { type: "language" });
   } catch {
     names = null;
   }
@@ -71,6 +71,7 @@ export function PublishedAccuracy({ info }: { info: LocalSTTModelDetails }) {
 }
 
 export function ModelDetails({ info, tooSlowForLive = false }: { info: LocalSTTModelDetails; tooSlowForLive?: boolean }) {
+  const locale = useLocale();
   const t = useT();
   const languagesKnown = info.languages_known !== false;
   const multilingual = languagesKnown && info.languages.length > 0;
@@ -102,7 +103,7 @@ export function ModelDetails({ info, tooSlowForLive = false }: { info: LocalSTTM
       {multilingual && (
         <details>
           <summary className="cursor-pointer select-none hover:text-foreground">{t("Languages")}</summary>
-          <p className="mt-0.5">{languageNames(info.languages).join(", ")}</p>
+          <p className="mt-0.5">{languageNames(info.languages, locale).join(", ")}</p>
         </details>
       )}
       <PublishedAccuracy info={info} />
