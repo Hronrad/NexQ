@@ -1,7 +1,7 @@
 import { useT } from "@/i18n";
 import { useEffect, useRef, useCallback } from "react";
 import { useElementSize, NARROW_CARD_PX } from "./useElementSize";
-import { HelpCircle, Sparkles, Check, Clock, X } from "lucide-react";
+import { HelpCircle, ChevronDown, Sparkles, Check, Clock, X } from "lucide-react";
 import { onQuestionDetected, onTranscriptFinal, onTranscriptUpdate } from "../lib/events";
 import { runUserAction } from "../lib/userAction";
 import {
@@ -133,21 +133,22 @@ async function onTurnSignal(seg: TranscriptSegment, signalAt: number) {
 }
 
 /** The overlay's question card, unless question detection is off. */
-export function QuestionPanel() {
+export function QuestionPanel({ compact = false }: { compact?: boolean }) {
   const questionDetection = useAIActionsStore((s) => s.configs.globalDefaults.questionDetection);
   if (!questionDetection) return null;
   return (
-    <div className="shrink-0 rounded-xl border border-info/10 bg-info/5 px-4 py-3">
-      <QuestionDetector />
+    <div className={compact ? "shrink-0" : "max-h-[45%] shrink-0 overflow-y-auto rounded-xl border border-info/10 bg-info/5 px-4 py-3"}>
+      <QuestionDetector compact={compact} />
     </div>
   );
 }
 
-export function QuestionDetector() {
+export function QuestionDetector({ compact = false }: { compact?: boolean } = {}) {
   const tr = useT("meeting");
   const questions = useQuestionStore((s) => s.questions);
   const addQuestion = useQuestionStore((s) => s.addQuestion);
   const justMountedRef = useRef(true);
+  const detailsRef = useRef<HTMLDetailsElement>(null);
   const segments = useTranscriptStore((s) => s.segments);
   const autoTrigger = useAIActionsStore((s) => s.configs.globalDefaults.autoTrigger);
   // Changes whenever the other party says more (a new line, or a line growing).
@@ -221,6 +222,11 @@ export function QuestionDetector() {
     const store = useQuestionStore.getState();
     if (autoAnswerRunning() && sameQuestion(store.autoAnswer?.question, question.text)) return;
     store.markAssisted(index);
+    const details = detailsRef.current;
+    if (details?.open) {
+      details.open = false;
+      details.querySelector("summary")?.focus({ preventScroll: true });
+    }
     runYourAction("Assist", question.text).catch((err) => {
       // No answer came, so it stays a card to click.
       useQuestionStore.getState().holdBack(question.segmentId, question.text);
@@ -257,7 +263,7 @@ export function QuestionDetector() {
   const [cardRef, card] = useElementSize<HTMLDivElement>();
   const narrow = card.w > 0 && card.w < NARROW_CARD_PX;
 
-  return (
+  const cardContent = (
     <div className="flex flex-col gap-2.5" role="region" aria-label={tr("Detected questions")}>
       {/* Latest question — prominent card */}
       <div
@@ -379,4 +385,25 @@ export function QuestionDetector() {
       )}
     </div>
   );
+
+  if (compact) {
+    const summary = latest?.text ?? tr("Listening for questions from the other party");
+    return (
+      <details ref={detailsRef} className="group rounded-lg border border-info/10 bg-info/5">
+        <summary className="flex min-h-7 cursor-pointer list-none items-center gap-2 rounded-lg px-2 text-xs text-foreground/90 focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+          {latest?.assisted
+            ? <Check className="h-3.5 w-3.5 shrink-0 text-success" aria-hidden="true" />
+            : <HelpCircle className="h-3.5 w-3.5 shrink-0 text-info" aria-hidden="true" />}
+          <span className="min-w-0 flex-1 truncate">{summary}</span>
+          {latest?.assisted && <span className="sr-only">{tr("Answered")}</span>}
+          <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground group-open:rotate-180" aria-hidden="true" />
+        </summary>
+        <div className="absolute inset-x-2.5 bottom-2.5 top-11 z-10 overflow-y-auto rounded-lg border border-border bg-popover px-3 py-2 shadow-lg">
+          {cardContent}
+        </div>
+      </details>
+    );
+  }
+
+  return cardContent;
 }

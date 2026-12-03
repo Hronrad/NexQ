@@ -310,6 +310,30 @@ describe("QuestionPanel", () => {
     expect(runUserAction).toHaveBeenCalledWith("Assist", "What would you do first?", { sources: expect.objectContaining({ library: true }) });
   });
 
+  it("keeps the current question and its actions available in a collapsed card", () => {
+    setDefaults({ questionDetection: true, autoTrigger: false });
+    const previous = "What was the outcome?";
+    const current = "What would you do first?";
+    useQuestionStore.getState().addQuestion({ text: previous, confidence: 1, timestamp_ms: 1, source: "Them" });
+    useTranscriptStore.setState({ segments: [seg(current)] });
+    const { container } = render(<QuestionPanel compact />);
+
+    const details = container.querySelector("details")!;
+    const summary = details.querySelector("summary")!;
+    expect(details.open).toBe(false);
+    expect(summary.textContent).toContain(current);
+    expect(screen.getByText(previous)).not.toBeVisible();
+
+    fireEvent.click(summary);
+    expect(details.open).toBe(true);
+    expect(screen.getByText(previous)).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Get AI assistance for this question" }));
+
+    expect(askedFor()).toEqual([current]);
+    expect(details.open).toBe(false);
+    expect(document.activeElement).toBe(summary);
+  });
+
   it("shows nothing and answers nothing with detection off", () => {
     vi.useFakeTimers();
     setDefaults({ questionDetection: false, autoTrigger: true });

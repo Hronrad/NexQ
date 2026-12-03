@@ -370,8 +370,8 @@ export function OverlayView() {
       reading: true,
       minH: 124,
       node: (
-        <div ref={assistantRef} className="flex min-h-0 flex-1 flex-col gap-2 p-2.5">
-          <QuestionPanel />
+        <div ref={assistantRef} className="relative flex min-h-0 flex-1 flex-col gap-2 p-2.5">
+          <QuestionPanel compact={shortAssistant} />
           <div className="flex shrink-0 items-center gap-1 border-b border-border/20 pb-1.5">
             <ModeButtons />
           </div>
