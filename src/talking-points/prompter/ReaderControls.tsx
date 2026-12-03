@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import type { Ref } from "react";
 import { Pause, Play } from "lucide-react";
 import type { ReadingSettings, ScrollKind } from "../../stores/talkingPointsStore";
@@ -30,32 +31,33 @@ export function ReaderControls({
   progressRef: Ref<HTMLSpanElement>;
   onMode: (mode: ScrollKind) => void;
 }) {
+  const tr = useT("meeting");
   return (
     <>
       <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 px-2.5 pb-1.5 pt-1">
         <Segmented
-          label="How the note moves"
+          label={tr("How the note moves")}
           className="[&_button]:px-2"
           value={reading.mode}
           onChange={onMode}
           options={[
-            { value: "manual", label: "Manual" },
-            { value: "auto", label: "Auto" },
-            { value: "voice", label: "My voice", ariaLabel: availability.ok ? "Follow my voice" : `Follow my voice, unavailable. ${availability.message}` },
+            { value: "manual", label: tr("Manual") },
+            { value: "auto", label: tr("Auto") },
+            { value: "voice", label: tr("My voice"), ariaLabel: availability.ok ? "Follow my voice" : `Follow my voice, unavailable. ${availability.message}` },
           ]}
         />
         {reading.mode === "auto" && (
           <Tooltip
             content={
               <span className="inline-flex items-center gap-2">
-                {p.playing ? "Pause" : "Play"}
-                <Kbd>Space</Kbd>
+                {p.playing ? tr("Pause") : tr("Play")}
+                <Kbd>{tr("Space")}</Kbd>
               </span>
             }
           >
             <button
               type="button"
-              aria-label={p.playing ? "Pause auto-scroll" : "Start auto-scroll"}
+              aria-label={p.playing ? tr("Pause auto-scroll") : tr("Start auto-scroll")}
               onClick={() => (p.playing ? p.pause() : p.play())}
               className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground outline-none transition-colors hover:bg-primary/90 ui-focus ui-focus-pill"
             >

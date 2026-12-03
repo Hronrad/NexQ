@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useId, useMemo, useState } from "react";
 import { Button, Dialog, Select, Switch } from "../../ui";
 import { STT_LANGUAGES } from "../../lib/sttLanguages";
@@ -25,6 +26,7 @@ interface Props {
  * old one; nothing changes until the user switches to it.
  */
 export function RetranscribeDialog({ open, onClose, meetingId, info, onStarted }: Props) {
+  const tUi = useT("workspace");
   const sharedLanguage = useConfigStore((s) => s.sttLanguage);
   const saved = useConfigStore((s) => s.importProvider);
   const them = useConfigStore((s) => s.meetingAudioConfig?.them ?? null);
@@ -93,7 +95,7 @@ export function RetranscribeDialog({ open, onClose, meetingId, info, onStarted }
         them_provider: them_.id,
         them_model: them_.model,
       });
-      showToast("Transcribing again. The new transcript appears under Versions when it is ready.", "info");
+      showToast(tUi("Transcribing again. The new transcript appears under Versions when it is ready."), "info");
       onStarted();
       onClose();
     } catch (e) {
@@ -108,15 +110,15 @@ export function RetranscribeDialog({ open, onClose, meetingId, info, onStarted }
       onClose={onClose}
       dismissible={!starting}
       size="lg"
-      title="Transcribe again"
-      description="The recording is transcribed once more and the result is kept as a new transcript. Your current one stays as it is until you switch."
+      title={tUi("Transcribe again")}
+      description={tUi("The recording is transcribed once more and the result is kept as a new transcript. Your current one stays as it is until you switch.")}
       footer={
         <>
           <Button onClick={onClose} disabled={starting}>
-            Cancel
+            {tUi("Cancel")}
           </Button>
           <Button variant="primary" onClick={() => void submit()} disabled={!canStart}>
-            Transcribe again
+            {tUi("Transcribe again")}
           </Button>
         </>
       }
@@ -128,21 +130,21 @@ export function RetranscribeDialog({ open, onClose, meetingId, info, onStarted }
           </p>
         )}
         <div>
-          <span className="ui-meta mb-1 block font-medium text-muted-foreground">Language</span>
-          <Select label="Language of the meeting" value={language} onChange={setLanguage} options={languages} filterable disabled={!!unavailable} />
+          <span className="ui-meta mb-1 block font-medium text-muted-foreground">{tUi("Language")}</span>
+          <Select label={tUi("Language of the meeting")} value={language} onChange={setLanguage} options={languages} filterable disabled={!!unavailable} />
         </div>
 
         <fieldset className="min-w-0" disabled={!!unavailable}>
-          <legend className="ui-meta mb-1 font-medium text-muted-foreground">{split ? (separate ? "Transcribe the other people with" : "Transcribe with") : "Transcribe with"}</legend>
+          <legend className="ui-meta mb-1 font-medium text-muted-foreground">{split ? (separate ? tUi("Transcribe the other people with") : tUi("Transcribe with")) : tUi("Transcribe with")}</legend>
           <ProviderRadioGroup name={split && separate ? "Transcribe the other people with" : "Transcribe with"} options={options} value={themKey} onChange={setThemKey} />
         </fieldset>
 
         {split && (
           <div>
-            <Switch checked={separate} onChange={setSeparate} label="Use another provider for my microphone" description="Your voice and the other people were recorded apart, so each can have its own." disabled={!!unavailable} />
+            <Switch checked={separate} onChange={setSeparate} label={tUi("Use another provider for my microphone")} description={tUi("Your voice and the other people were recorded apart, so each can have its own.")} disabled={!!unavailable} />
             {separate && (
               <fieldset className="mt-3 min-w-0">
-                <legend className="ui-meta mb-1 font-medium text-muted-foreground">Transcribe my microphone with</legend>
+                <legend className="ui-meta mb-1 font-medium text-muted-foreground">{tUi("Transcribe my microphone with")}</legend>
                 <ProviderRadioGroup name="Transcribe my microphone with" options={options} value={youKey} onChange={setYouKey} />
               </fieldset>
             )}
@@ -150,19 +152,19 @@ export function RetranscribeDialog({ open, onClose, meetingId, info, onStarted }
         )}
         {info && !split && !unavailable && (
           <p id={`${uid}-mixed`} role="note" className="ui-meta rounded-lg bg-accent/60 px-3 py-2 text-foreground">
-            This recording has everyone on one track. The new transcript is made as one stream, and each line takes the speaker of the line it overlaps most in time (else Unknown).
+            {tUi("This recording has everyone on one track. The new transcript is made as one stream, and each line takes the speaker of the line it overlaps most in time (else Unknown).")}
           </p>
         )}
 
-        {nothingUsable && <p className={hintClass}>Nothing is set up to transcribe a file yet. Add a key for a cloud service, or download a model, in Settings.</p>}
+        {nothingUsable && <p className={hintClass}>{tUi("Nothing is set up to transcribe a file yet. Add a key for a cloud service, or download a model, in Settings.")}</p>}
         {uploads && (
           <p role="note" className="ui-meta rounded-lg bg-accent/60 px-3 py-2 text-foreground">
-            Your audio is sent to {uploadsTo} to be transcribed. Pick a model on this PC to keep it here.
+            {tUi("Your audio is sent to") + " "}{uploadsTo}{" " + tUi("to be transcribed. Pick a model on this PC to keep it here.")}
           </p>
         )}
         {!uploads && them_ && (
           <p role="note" className={hintClass}>
-            The audio stays on this PC. A long recording can take a while, and it waits while a meeting is running.
+            {tUi("The audio stays on this PC. A long recording can take a while, and it waits while a meeting is running.")}
           </p>
         )}
         {error && (

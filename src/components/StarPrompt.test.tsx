@@ -196,7 +196,7 @@ describe("StarPrompt", () => {
 
   it("stays above the toast stack while toasts are showing", async () => {
     const stack = document.createElement("div");
-    stack.setAttribute("aria-label", "Notifications");
+    stack.setAttribute("data-toast-stack", "");
     stack.getBoundingClientRect = () => ({ height: 120 }) as DOMRect;
     document.body.appendChild(stack);
     useToastStore.setState({ toasts: [{ id: "t", message: "Saved", type: "success", createdAt: 0 }] });

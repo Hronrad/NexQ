@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useCallback } from "react";
 import { useCallLogStore } from "../stores/callLogStore";
 import { getModeLabel } from "../lib/utils";
@@ -52,6 +53,7 @@ interface Props {
 }
 
 export function CallLogEntry({ entry, isSelected }: Props) {
+  const tr = useT("meeting");
   const setExpanded = useCallLogStore((s) => s.setExpandedEntry);
   const colors = MODE_COLORS[entry.mode] ?? MODE_COLORS.Assist;
 
@@ -83,9 +85,9 @@ export function CallLogEntry({ entry, isSelected }: Props) {
       {/* Mode badge */}
       <span
         className={`shrink-0 max-w-[100px] truncate rounded px-1.5 py-0.5 text-xs font-semibold ${colors.badge}`}
-        title={getModeLabel(entry.mode)}
+        title={tr(getModeLabel(entry.mode))}
       >
-        {getModeLabel(entry.mode)}
+        {tr(getModeLabel(entry.mode))}
       </span>
 
       {/* Context source badges */}
@@ -95,7 +97,7 @@ export function CallLogEntry({ entry, isSelected }: Props) {
             <span
               key={key}
               className={`rounded px-1 py-px text-meta font-bold ${color}`}
-              title={title}
+              title={tr(title)}
             >
               {label}
             </span>
@@ -121,8 +123,8 @@ export function CallLogEntry({ entry, isSelected }: Props) {
           className="shrink-0 text-xs tabular-nums text-muted-foreground/70"
           title={
             firstTokenMs != null
-              ? `Answered in ${formatDuration(entry.latencyMs)} — first words after ${formatDuration(firstTokenMs)}`
-              : `Answered in ${formatDuration(entry.latencyMs)}`
+              ? tr("Answered in {duration} — first words after {first}", { duration: formatDuration(entry.latencyMs), first: formatDuration(firstTokenMs) })
+              : tr("Answered in {duration}", { duration: formatDuration(entry.latencyMs) })
           }
           data-testid="entry-latency"
         >
@@ -142,7 +144,7 @@ export function CallLogEntry({ entry, isSelected }: Props) {
       {entry.temperature != null && !isClaudeEntry(entry) && (
         <span
           className="shrink-0 text-meta tabular-nums text-muted-foreground/50"
-          title={`Temperature: ${entry.temperature}`}
+          title={tr("Temperature: {temperature}", { temperature: entry.temperature })}
         >
           {entry.temperature.toFixed(1)}&deg;
         </span>

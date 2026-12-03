@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 // Shared service status bar used in both Dashboard and Meeting Overlay footers.
 // Shows LLM, You STT, and Them STT with provider + model, lighting up when active.
 // During recording: STT chips are interactive (click to swap provider), with mute toggles.
@@ -156,6 +157,7 @@ function formatSttLabel(provider: string, localModelId?: string): { provider: st
  * - Mute toggle button to silence each audio source
  */
 export function ServiceStatusBar({ compact = false }: { compact?: boolean }) {
+  const ui = useT("shared");
   // Config (reactive)
   const llmProvider = useConfigStore((s) => s.llmProvider);
   const llmModel = useConfigStore((s) => s.llmModel);
@@ -311,7 +313,7 @@ export function ServiceStatusBar({ compact = false }: { compact?: boolean }) {
                 await activateLLMProvider(provider as LLMProviderType, { model });
               } catch (e) {
                 console.warn("[ServiceStatusBar] Failed to switch LLM:", e);
-                showToast(`Couldn't switch the AI provider: ${e instanceof Error ? e.message : String(e)}`, "error");
+                showToast(ui("Couldn't switch the AI provider: {error}", { error: e instanceof Error ? e.message : String(e) }), "error");
               }
               setPickerOpen(null);
             }}
@@ -332,12 +334,12 @@ export function ServiceStatusBar({ compact = false }: { compact?: boolean }) {
               model={themStt.model}
               active={themActive || youActive}
               color="purple"
-              label="ROOM"
+              label={ui("ROOM")}
               muted={mutedThem}
               interactive={isRecording}
               pickerOpen={pickerOpen === "them"}
               onClick={() => setPickerOpen(pickerOpen === "them" ? null : "them")}
-              tooltip={`Room STT: ${themStt.provider}${themStt.model ? ` / ${themStt.model}` : ""}`}
+              tooltip={ui("Room STT: {engine}", { engine: `${themStt.provider}${themStt.model ? ` / ${themStt.model}` : ""}` })}
               needsSetup={setupIssues.them}
               hideModel={hideModel}
                 hideLabel={hideLabel}
@@ -350,14 +352,14 @@ export function ServiceStatusBar({ compact = false }: { compact?: boolean }) {
                 onSelect={(p) => handleProviderChange("them", p)}
                 onClose={() => setPickerOpen(null)}
                 otherPartyProvider={meetingAudioConfig?.you.stt_provider ?? null}
-                otherPartyLabel="You"
+                otherPartyLabel={ui("You")}
               />
             )}
           </div>
           {isRecording && compact && <SideLanguagePicker side="them" />}
           <span className="text-xs text-muted-foreground/60">
             {speakerOrder.length > 0
-              ? `${speakerOrder.length} speaker${speakerOrder.length !== 1 ? "s" : ""} detected`
+              ? (speakerOrder.length === 1 ? ui("1 speaker detected") : ui("{count} speakers detected", { count: speakerOrder.length }))
               : ""}
           </span>
         </div>
@@ -372,12 +374,12 @@ export function ServiceStatusBar({ compact = false }: { compact?: boolean }) {
                 model={youStt.model}
                 active={youActive}
                 color="sky"
-                label="You"
+                label={ui("You")}
                 muted={mutedYou}
                 interactive={isRecording}
                 pickerOpen={pickerOpen === "you"}
                 onClick={() => setPickerOpen(pickerOpen === "you" ? null : "you")}
-                tooltip={`Your STT: ${youStt.provider}${youStt.model ? ` / ${youStt.model}` : ""}`}
+                tooltip={ui("Your STT: {engine}", { engine: `${youStt.provider}${youStt.model ? ` / ${youStt.model}` : ""}` })}
                 needsSetup={setupIssues.you}
                 hideModel={hideModel}
                 hideLabel={hideLabel}
@@ -390,12 +392,12 @@ export function ServiceStatusBar({ compact = false }: { compact?: boolean }) {
                   onSelect={(p) => handleProviderChange("you", p)}
                   onClose={() => setPickerOpen(null)}
                   otherPartyProvider={meetingAudioConfig?.them.stt_provider ?? null}
-                  otherPartyLabel="Them"
+                  otherPartyLabel={ui("Them")}
                 />
               )}
             </div>
             {isRecording && !narrow && (
-              <MuteButton type="mic" muted={mutedYou} onToggle={toggleMuteYou} label="You" />
+              <MuteButton type="mic" muted={mutedYou} onToggle={toggleMuteYou} label={ui("You")} />
             )}
             {isRecording && compact && <SideLanguagePicker side="you" />}
           </div>
@@ -411,12 +413,12 @@ export function ServiceStatusBar({ compact = false }: { compact?: boolean }) {
                 model={themStt.model}
                 active={themActive}
                 color="amber"
-                label="Them"
+                label={ui("Them")}
                 muted={mutedThem}
                 interactive={isRecording}
                 pickerOpen={pickerOpen === "them"}
                 onClick={() => setPickerOpen(pickerOpen === "them" ? null : "them")}
-                tooltip={`Their STT: ${themStt.provider}${themStt.model ? ` / ${themStt.model}` : ""}`}
+                tooltip={ui("Their STT: {engine}", { engine: `${themStt.provider}${themStt.model ? ` / ${themStt.model}` : ""}` })}
                 needsSetup={setupIssues.them}
                 hideModel={hideModel}
                 hideLabel={hideLabel}
@@ -429,12 +431,12 @@ export function ServiceStatusBar({ compact = false }: { compact?: boolean }) {
               onSelect={(p) => handleProviderChange("them", p)}
               onClose={() => setPickerOpen(null)}
               otherPartyProvider={meetingAudioConfig?.you.stt_provider ?? null}
-              otherPartyLabel="You"
+              otherPartyLabel={ui("You")}
             />
           )}
             </div>
             {isRecording && !narrow && (
-              <MuteButton type="speaker" muted={mutedThem} onToggle={toggleMuteThem} label="Them" />
+              <MuteButton type="speaker" muted={mutedThem} onToggle={toggleMuteThem} label={ui("Them")} />
             )}
             {isRecording && compact && !meetingAudioConfig?.them.is_input_device && <ThemSourcePicker />}
             {isRecording && compact && <SideLanguagePicker side="them" />}
@@ -454,6 +456,7 @@ export function ServiceStatusBar({ compact = false }: { compact?: boolean }) {
 // ── Update Pill ────────────────────────────────────────────────────
 
 export function UpdatePill() {
+  const ui = useT("shared");
   const phase = useUpdaterStore((s) => s.phase);
   const version = useUpdaterStore((s) => s.version);
 
@@ -464,13 +467,13 @@ export function UpdatePill() {
       <Divider />
       <button
         onClick={openUpdateDialog}
-        aria-label={`See what's new in v${version} and install it`}
+        aria-label={ui("See what's new in v{version} and install it", { version })}
         className="flex items-center gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary transition-colors hover:bg-primary/15"
       >
         <ArrowUpCircle className="h-3 w-3" />
-        <span>Update ready · v{version}</span>
+        <span>{ui("Update ready · v{version}", { version })}</span>
         <span className="text-primary/50">—</span>
-        <span className="font-semibold">What's new</span>
+        <span className="font-semibold">{ui("What's new")}</span>
       </button>
     </>
   );
@@ -545,13 +548,15 @@ function STTChip({
   onClick: () => void;
   tooltip: string;
 }) {
+  const ui = useT("shared");
   const c = COLOR_MAP[color];
+  const setupHint = needsSetup ? ui("{title}: {reason}. {action}", { title: ui(STT_SETUP_SHORT), reason: ui(needsSetup.short), action: ui(STT_SETUP_BLOCK_MESSAGE) }) : null;
 
   const Root = interactive ? "button" : "div";
   const chip = (
     <Root
       {...(interactive ? { type: "button" as const, "aria-haspopup": "dialog" as const, "aria-expanded": pickerOpen } : {})}
-      aria-label={needsSetup ? `${tooltip}. ${STT_SETUP_SHORT}: ${needsSetup.short}. ${STT_SETUP_BLOCK_MESSAGE}` : tooltip}
+      aria-label={setupHint ? `${tooltip}. ${setupHint}` : tooltip}
       className={`flex min-w-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-left transition-all duration-200 ui-focus ${hideModel || iconOnly ? "overflow-hidden" : ""} ${
         muted
           ? "bg-destructive/5 border border-destructive/10"
@@ -594,7 +599,7 @@ function STTChip({
         </span>
         {needsSetup && !muted && (
           <span className="text-meta font-semibold truncate max-w-[90px] text-warning">
-            {STT_SETUP_SHORT}
+            {ui(STT_SETUP_SHORT)}
           </span>
         )}
         {model && !muted && !hideModel && !needsSetup && (
@@ -614,7 +619,7 @@ function STTChip({
       )}
     </Root>
   );
-  return <Tooltip content={needsSetup ? `${tooltip} · ${STT_SETUP_SHORT}: ${needsSetup.short}. ${STT_SETUP_BLOCK_MESSAGE}.` : tooltip}>{chip}</Tooltip>;
+  return <Tooltip content={setupHint ? `${tooltip} · ${setupHint}.` : tooltip}>{chip}</Tooltip>;
 }
 
 // ── Mute Button ─────────────────────────────────────────────────────
@@ -630,7 +635,8 @@ function MuteButton({
   onToggle: () => void;
   label: string;
 }) {
-  const name = muted ? `Unmute ${label}` : `Mute ${label}`;
+  const ui = useT("shared");
+  const name = muted ? ui("Unmute {label}", { label }) : ui("Mute {label}", { label });
   return (
     <Tooltip content={name}>
     <button
@@ -640,7 +646,7 @@ function MuteButton({
           ? "bg-red-500/10 text-red-400 hover:bg-red-500/20"
           : "text-muted-foreground/60 hover:text-foreground/70 hover:bg-accent/40"
       }`}
-      aria-label={muted ? `Unmute ${label}` : `Mute ${label}`}
+      aria-label={name}
     >
       {type === "mic"
         ? (muted ? <MicOff className="h-3 w-3" /> : <Mic className="h-3 w-3" />)
@@ -668,6 +674,7 @@ function STTPickerDropdown({
   otherPartyProvider: STTProviderType | null;
   otherPartyLabel: string;
 }) {
+  const ui = useT("shared");
   const ref = useRef<HTMLDivElement>(null);
   usePickerKeys(ref);
   const [apiKeyStatus, setApiKeyStatus] = useState<Record<string, boolean>>({});
@@ -776,7 +783,7 @@ function STTPickerDropdown({
 
     const fallback = findExclusiveFallback();
     if (!fallback) {
-      showToast("No fallback STT engine available. Configure an API key or download a local model first.", "error");
+      showToast(ui("No fallback STT engine available. Configure an API key or download a local model first."), "error");
       setStealTarget(null);
       return;
     }
@@ -797,7 +804,7 @@ function STTPickerDropdown({
     const stealLabel = STT_PROVIDER_OPTIONS.find((o) => o.value === stealTarget)?.label ?? stealTarget;
     const fallbackLabel = STT_PROVIDER_OPTIONS.find((o) => o.value === fallback)?.label ?? fallback;
     showToast(
-      `${stealLabel} moved to ${thisRole === "you" ? "You" : "Them"}. ${otherRole === "you" ? "You" : "Them"} fell back to ${fallbackLabel}.`,
+      ui("{engine} moved to {to}. {from} fell back to {fallback}.", { engine: ui(stealLabel), to: ui(thisRole === "you" ? "You" : "Them"), from: ui(otherRole === "you" ? "You" : "Them"), fallback: ui(fallbackLabel) }),
       "info"
     );
 
@@ -816,7 +823,7 @@ function STTPickerDropdown({
       className="min-w-[200px] rounded-xl border border-border/30 bg-popover shadow-2xl z-50 overflow-hidden"
     >
       {loading ? (
-        <div className="px-4 py-3 text-xs text-muted-foreground">Loading providers...</div>
+        <div className="px-4 py-3 text-xs text-muted-foreground">{ui("Loading providers...")}</div>
       ) : (
         <>
           {groups.map((group, i) => (
@@ -824,7 +831,7 @@ function STTPickerDropdown({
               <div className="flex items-center gap-1.5 bg-muted/20 px-3 py-1.5 border-b border-border/20">
                 <GroupIcon id={group.id} />
                 <span className="text-meta font-semibold uppercase tracking-wider text-muted-foreground/70">
-                  {group.menuLabel}
+                  {ui(group.menuLabel)}
                 </span>
               </div>
               {group.options.map((opt) => {
@@ -849,12 +856,12 @@ function STTPickerDropdown({
                   >
                     <Icon className={`h-3.5 w-3.5 shrink-0 ${selected ? "text-primary" : groupColor(group.id)}`} />
                     <span className="flex-1 text-left font-medium">
-                      {opt.label}
+                      {ui(opt.label)}
                       {locked && (
-                        <span className="block text-meta text-muted-foreground/50">In use by {otherPartyLabel}</span>
+                        <span className="block text-meta text-muted-foreground/50">{ui("In use by {party}", { party: otherPartyLabel })}</span>
                       )}
                       {opt.value === "whisper_cpp" && !locked && (
-                        <span className="block text-meta font-normal text-muted-foreground/60">{WHISPER_LIVE_NOTE}</span>
+                        <span className="block text-meta font-normal text-muted-foreground/60">{ui(WHISPER_LIVE_NOTE)}</span>
                       )}
                     </span>
                     {selected && !locked && <CheckCircle className="h-3 w-3 shrink-0 text-primary" />}
@@ -865,41 +872,30 @@ function STTPickerDropdown({
           ))}
 
           {groups.length === 0 && (
-            <p className="px-4 py-3 text-meta text-muted-foreground/60">
-              No providers available — configure in Settings
-            </p>
+            <p className="px-4 py-3 text-meta text-muted-foreground/60">{ui("No providers available — configure in Settings")}</p>
           )}
 
           {stealTarget && (
             <div className="border-t border-border/20 bg-amber-500/5 px-3 py-2.5">
               <p className="text-meta leading-relaxed text-amber-200/80 mb-2">
-                <span className="font-semibold text-amber-400">
-                  {STT_PROVIDER_OPTIONS.find((o) => o.value === stealTarget)?.label}
-                </span>{" "}
-                can only run on one source at a time. Switch to this party?
-                The other party will fall back to{" "}
-                <span className="font-medium">
-                  {(() => {
-                    const fb = findExclusiveFallback();
-                    return fb ? (STT_PROVIDER_OPTIONS.find((o) => o.value === fb)?.label ?? fb) : "no available engine";
-                  })()}
-                </span>.
+                {(() => {
+                  const engine = STT_PROVIDER_OPTIONS.find((o) => o.value === stealTarget)?.label ?? stealTarget;
+                  const fb = findExclusiveFallback();
+                  const fallback = fb ? STT_PROVIDER_OPTIONS.find((o) => o.value === fb)?.label ?? fb : "no available engine";
+                  return ui("{engine} can only run on one source at a time. Switch to this party? The other party will fall back to {fallback}.", { engine: ui(engine), fallback: ui(fallback) });
+                })()}
               </p>
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={handleStealConfirm}
                   className="rounded-lg bg-amber-500/20 border border-amber-500/30 px-3 py-1 text-meta font-semibold text-amber-400 hover:bg-amber-500/30 cursor-pointer"
-                >
-                  Switch
-                </button>
+                >{ui("Switch")}</button>
                 <button
                   type="button"
                   onClick={() => setStealTarget(null)}
                   className="rounded-lg bg-muted/30 px-3 py-1 text-meta font-medium text-muted-foreground hover:bg-muted/50 cursor-pointer"
-                >
-                  Cancel
-                </button>
+                >{ui("Cancel")}</button>
               </div>
             </div>
           )}
@@ -929,6 +925,7 @@ function LLMPickerDropdown({
   onApply: (provider: string, model: string) => void;
   onClose: () => void;
 }) {
+  const ui = useT("shared");
   const ref = useRef<HTMLDivElement>(null);
   usePickerKeys(ref);
   const verifiedProviders = useConfigStore((s) => s.verifiedCloudProviders);
@@ -1059,11 +1056,11 @@ function LLMPickerDropdown({
   };
   const statusOf = (v: string): string =>
     currentProvider === v
-      ? "active"
+      ? ui("active")
       : v === "custom"
         ? hostOf(customBaseUrl)
         : !verifiedProviders.includes(v) && reachable.includes(v)
-          ? "running"
+          ? ui("running")
           : "";
 
   const localOpts = available.filter((o) => o.isLocal);
@@ -1079,7 +1076,7 @@ function LLMPickerDropdown({
         <div>
           <div className="flex items-center gap-1.5 bg-muted/20 px-3 py-1.5 border-b border-border/20">
             <HardDrive className="h-2.5 w-2.5 text-emerald-400" />
-            <span className="text-meta font-semibold uppercase tracking-wider text-muted-foreground/70">Local</span>
+            <span className="text-meta font-semibold uppercase tracking-wider text-muted-foreground/70">{ui("Local")}</span>
           </div>
           {localOpts.map((opt) => {
             const Icon = opt.IconComponent;
@@ -1094,7 +1091,7 @@ function LLMPickerDropdown({
                 }`}
               >
                 <Icon className={`h-3.5 w-3.5 shrink-0 ${isPending ? "text-primary" : "text-emerald-400"}`} />
-                <span className="flex-1 text-left font-medium">{opt.label}</span>
+                <span className="flex-1 text-left font-medium">{ui(opt.label)}</span>
                 {statusOf(opt.value) && <span className={`text-meta ${isActive ? "text-primary/80" : "text-muted-foreground/70"}`}>{statusOf(opt.value)}</span>}
               </button>
             );
@@ -1106,7 +1103,7 @@ function LLMPickerDropdown({
         <div className={localOpts.length > 0 ? "border-t border-border/20" : ""}>
           <div className="flex items-center gap-1.5 bg-muted/20 px-3 py-1.5 border-b border-border/20">
             <Cloud className="h-2.5 w-2.5 text-blue-400" />
-            <span className="text-meta font-semibold uppercase tracking-wider text-muted-foreground/70">Cloud</span>
+            <span className="text-meta font-semibold uppercase tracking-wider text-muted-foreground/70">{ui("Cloud")}</span>
           </div>
           {cloudOpts.map((opt) => {
             const Icon = opt.IconComponent;
@@ -1121,7 +1118,7 @@ function LLMPickerDropdown({
                 }`}
               >
                 <Icon className={`h-3.5 w-3.5 shrink-0 ${isPending ? "text-primary" : "text-blue-400"}`} />
-                <span className="flex-1 text-left font-medium">{opt.label}</span>
+                <span className="flex-1 text-left font-medium">{ui(opt.label)}</span>
                 {statusOf(opt.value) && <span className={`text-meta ${isActive ? "text-primary/80" : "text-muted-foreground/70"}`}>{statusOf(opt.value)}</span>}
               </button>
             );
@@ -1133,7 +1130,7 @@ function LLMPickerDropdown({
         <div className={available.length > 0 ? "border-t border-border/20" : ""}>
           <div className="flex items-center gap-1.5 bg-muted/20 px-3 py-1.5 border-b border-border/20">
             <Cpu className="h-2.5 w-2.5 text-muted-foreground" />
-            <span className="text-meta font-semibold uppercase tracking-wider text-muted-foreground/70">Subscription</span>
+            <span className="text-meta font-semibold uppercase tracking-wider text-muted-foreground/70">{ui("Subscription")}</span>
           </div>
           {availableAgents.map((agent) => (
             <button
@@ -1145,16 +1142,14 @@ function LLMPickerDropdown({
             >
               <ProviderLogo id={agent.logo} className="h-3.5 w-3.5 shrink-0" />
               <span className="flex-1 text-left font-medium">{agent.name}</span>
-              {currentProvider === agent.id && <span className="text-meta text-primary/80">active</span>}
+              {currentProvider === agent.id && <span className="text-meta text-primary/80">{ui("active")}</span>}
             </button>
           ))}
         </div>
       )}
 
       {available.length === 0 && availableAgents.length === 0 && (
-        <div className="px-4 py-3 text-meta text-muted-foreground/60">
-          No verified providers — test connection in Settings first
-        </div>
+        <div className="px-4 py-3 text-meta text-muted-foreground/60">{ui("No verified providers — test connection in Settings first")}</div>
       )}
 
       {/* ── CLI agent: no model list, Fast / Deep come from its settings ── */}
@@ -1168,17 +1163,17 @@ function LLMPickerDropdown({
           >
             <span className="flex-1 text-left">
               <span className="block font-medium">
-                {currentProvider === pendingProvider ? "Using" : "Use"} {cliAgentInfo(pendingProvider).name}
+                {currentProvider === pendingProvider ? ui("Using {provider}", { provider: cliAgentInfo(pendingProvider).name }) : ui("Use {provider}", { provider: cliAgentInfo(pendingProvider).name })}
               </span>
               <span className="block text-meta text-muted-foreground">
-                Fast{" "}
+                {ui("Fast")}{" "}
                 {cliTierLabel(
                   pendingProvider,
                   cliAgentConfigs[pendingProvider].fast_model,
                   cliAgentConfigs[pendingProvider].fast_effort,
                   cliAgentModels[pendingProvider],
                 )}
-                , Deep{" "}
+                {ui(", ")}{ui("Deep")}{" "}
                 {cliTierLabel(
                   pendingProvider,
                   cliAgentConfigs[pendingProvider].deep_model,
@@ -1195,11 +1190,10 @@ function LLMPickerDropdown({
         <div className="border-t border-border/20">
           <div className="flex items-center gap-1.5 bg-muted/20 px-3 py-1.5 border-b border-border/20">
             <Brain className="h-2.5 w-2.5 text-violet-400" />
-            <span className="text-meta font-semibold uppercase tracking-wider text-muted-foreground/70">
-              Model — {LLM_LABELS[pendingProvider] || pendingProvider}
+            <span className="text-meta font-semibold uppercase tracking-wider text-muted-foreground/70">{ui("Model —") + " "}{LLM_LABELS[pendingProvider] || pendingProvider}
             </span>
             {modelsLoading && (
-              <span className="text-meta text-muted-foreground/60 animate-pulse ml-auto">loading...</span>
+              <span className="text-meta text-muted-foreground/60 animate-pulse ml-auto">{ui("loading...")}</span>
             )}
           </div>
           {models.length > 0 ? (
@@ -1221,9 +1215,7 @@ function LLMPickerDropdown({
               })}
             </div>
           ) : !modelsLoading ? (
-            <div className="px-3 py-2 text-meta text-muted-foreground/60">
-              No models available
-            </div>
+            <div className="px-3 py-2 text-meta text-muted-foreground/60">{ui("No models available")}</div>
           ) : null}
         </div>
       )}

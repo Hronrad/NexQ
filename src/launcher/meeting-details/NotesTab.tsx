@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useMemo, useState } from "react";
 import { Copy, Download, Undo2 } from "lucide-react";
 import { EMPTY_ENTRY, useLiveNotesStore } from "../../stores/liveNotesStore";
@@ -18,6 +19,7 @@ interface NotesTabProps {
 
 /** The notes of a meeting, set as a page. Editable; copy or save as Markdown. */
 export function NotesTab({ meetingId, title, onJump }: NotesTabProps) {
+  const tUi = useT("workspace");
   const store = useLiveNotesStore;
   const { doc, undoStack } = store((s) => s.entries[meetingId] ?? EMPTY_ENTRY);
   const settings = store((s) => s.settings);
@@ -64,10 +66,10 @@ export function NotesTab({ meetingId, title, onJump }: NotesTabProps) {
   return (
     <div className="rs-root mx-auto w-full max-w-3xl" data-testid="notes-tab">
       <div className="rs-head">
-        <h2 className="rs-status">Notes</h2>
+        <h2 className="rs-status">{tUi("Notes")}</h2>
         <button type="button" className="rs-tool rs-tool-solid" disabled={empty} onClick={() => void copyText(markdown, "Notes copied")}>
           <Copy className="h-3 w-3" aria-hidden />
-          Copy as Markdown
+          {tUi("Copy as Markdown")}
         </button>
         <button
           type="button"
@@ -76,18 +78,18 @@ export function NotesTab({ meetingId, title, onJump }: NotesTabProps) {
           onClick={() => void saveExportFile({ defaultName: `${title || "meeting"} notes`, extension: "md", filterLabel: "Markdown", content: markdown })}
         >
           <Download className="h-3 w-3" aria-hidden />
-          Save as file
+          {tUi("Save as file")}
         </button>
         {undoStack.length > 0 && (
           <button type="button" className="rs-tool" onClick={() => void store.getState().undo(meetingId)}>
             <Undo2 className="h-3 w-3" aria-hidden />
-            Undo {undoStack[undoStack.length - 1].label.toLowerCase()}
+            {tUi("Undo") + " "}{undoStack[undoStack.length - 1].label.toLowerCase()}
           </button>
         )}
       </div>
       <MovedOnlineLine moved={run?.moved_online} what="Notes" onDismiss={() => void store.getState().dismissMoved(meetingId)} />
       {run && !(empty && run.status === "off") && !(empty && run.ended?.kind === "nothing_to_note") && (
-        <div className="rs-notice" role="group" aria-label="State of the notes">
+        <div className="rs-notice" role="group" aria-label={tUi("State of the notes")}>
           <div className="rs-notice-title" data-testid="notes-tab-state">
             {live ? runWords("notes", run.status, run.status !== "off", { manual: settings?.update_mode === "manual" }).word : endedWords(run)}
           </div>
@@ -98,12 +100,12 @@ export function NotesTab({ meetingId, title, onJump }: NotesTabProps) {
             <div className="rs-notice-actions">
               {(can(run, "update") || inFlight(run)) && (
                 <button type="button" className="rs-tool rs-tool-solid" disabled={inFlight(run)} onClick={() => void store.getState().updateNow(meetingId)}>
-                  {inFlight(run) ? "Updating" : "Update notes"}
+                  {inFlight(run) ? tUi("Updating") : tUi("Update notes")}
                 </button>
               )}
               {can(run, "keep_going") && (
                 <button type="button" className="rs-tool" onClick={() => void store.getState().keepGoing(meetingId)}>
-                  Keep going
+                  {tUi("Keep going")}
                 </button>
               )}
             </div>
@@ -112,27 +114,27 @@ export function NotesTab({ meetingId, title, onJump }: NotesTabProps) {
       )}
       {notice && (
         <div className="rs-notice" role="status">
-          <div className="rs-notice-title">Not updated</div>
+          <div className="rs-notice-title">{tUi("Not updated")}</div>
           <p>{notice}</p>
         </div>
       )}
       {error && (
         <div className="rs-notice" role="alert">
-          <div className="rs-notice-title">That did not work</div>
+          <div className="rs-notice-title">{tUi("That did not work")}</div>
           <p>{error}</p>
         </div>
       )}
       {!loaded ? (
-        <p className="rs-empty text-muted-foreground" role="status">Loading the notes</p>
+        <p className="rs-empty text-muted-foreground" role="status">{tUi("Loading the notes")}</p>
       ) : empty && run?.ended?.kind === "nothing_to_note" ? (
         <div className="rs-empty">
-          <h3>Nothing to note</h3>
+          <h3>{tUi("Nothing to note")}</h3>
           <p>{endedSentence(run.ended)}</p>
         </div>
       ) : empty ? (
         <div className="rs-empty">
-          <h3>No notes for this meeting</h3>
-          <p>Turn on live notes in the meeting window and they are saved here, ready to edit and export.</p>
+          <h3>{tUi("No notes for this meeting")}</h3>
+          <p>{tUi("Turn on live notes in the meeting window and they are saved here, ready to edit and export.")}</p>
         </div>
       ) : (
         <NotePage

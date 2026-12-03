@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { RotateCcw } from "lucide-react";
 import type { ReactNode } from "react";
 import type { ScrollKind } from "../../stores/talkingPointsStore";
@@ -14,6 +15,7 @@ const CHIP = "bg-popover/95 text-popover-foreground shadow-md backdrop-blur-sm";
  * edge ("primary") belongs to Resume while auto-scroll is paused, then Back, then Go to.
  */
 export function ReaderOffers({ p, readingMode }: { p: PrompterState; readingMode: ScrollKind }) {
+  const tr = useT("meeting");
   const showResume = p.yielding && readingMode !== "manual";
   const sg = p.suggestion;
   const goTop = !!sg && sg.edge === "top";
@@ -21,19 +23,19 @@ export function ReaderOffers({ p, readingMode }: { p: PrompterState; readingMode
 
   const goTo = sg && (
     <Button key="goto" variant="ghost" tabIndex={-1} onClick={p.goToSuggestion} data-offer="goto" className={cn("tp-offer max-w-full", CHIP)}>
-      <span className="truncate">Go to: {sg.text}</span>
+      <span className="truncate">{tr("Go to:")} {sg.text}</span>
     </Button>
   );
   const back = p.canGoBack && (
     <Button key="back" variant="ghost" tabIndex={-1} onClick={p.goBack} data-offer="back" className={cn("tp-offer", CHIP)}>
       <RotateCcw className="mr-1.5 h-3.5 w-3.5" aria-hidden />
-      Back to where I was
+      {tr("Back to where I was")}
     </Button>
   );
   const resume = showResume && (
     <Button key="resume" variant="ghost" onClick={p.resume} data-offer="resume" className={cn("tp-offer", CHIP)}>
       <RotateCcw className="mr-1.5 h-3.5 w-3.5" aria-hidden />
-      Resume
+      {tr("Resume")}
     </Button>
   );
 
@@ -44,7 +46,7 @@ export function ReaderOffers({ p, readingMode }: { p: PrompterState; readingMode
   return (
     <>
       <div aria-live="polite" className="sr-only">
-        {sg ? `Go to: ${sg.text}` : ""}
+        {sg ? tr("Go to: {section}", { section: sg.text }) : ""}
       </div>
       {goTop && (
         <div className="tp-offers-top">{goTo}</div>

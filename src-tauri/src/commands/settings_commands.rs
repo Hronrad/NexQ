@@ -1,7 +1,9 @@
-use tauri::{command, AppHandle};
+use crate::interface_locale::{self, InterfaceLanguage, InterfaceLanguageState};
+use tauri::{command, AppHandle, Emitter, Manager};
 use tauri_plugin_store::StoreExt;
 
 const STORE_FILE: &str = "config.json";
+static LANGUAGE_CHANGE: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
 #[command]
 pub async fn get_config(key: String, app: AppHandle) -> Result<Option<String>, String> {
@@ -44,4 +46,29 @@ pub async fn set_config(key: String, value: String, app: AppHandle) -> Result<()
 #[tauri::command]
 pub fn take_store_recovery(state: tauri::State<'_, crate::state::AppState>) -> Vec<crate::store_guard::StoreRecovery> {
     state.store_findings.lock().map(|mut f| std::mem::take(&mut *f)).unwrap_or_default()
+}
+
+#[command]
+pub fn get_interface_language(app: AppHandle) -> Result<InterfaceLanguageState, String> {
+    interface_locale::saved_state(&app)
+}
+
+#[command]
+pub async fn set_interface_language(
+    app: AppHandle,
+    preference: InterfaceLanguage,
+) -> Result<InterfaceLanguageState, String> {
+    // Tray commands can wait for the main thread. Serialize on a worker so
+    // an active meeting's tray updates can still complete.
+    let _change = LANGUAGE_CHANGE.lock().await;
+    let state = interface_locale::save(&app, preference)?;
+    interface_locale::set_current(state.locale);
+    if let Some(overlay) = app.get_webview_window("overlay") {
+        let _ = overlay.set_title(interface_locale::text("NexQ Overlay", "NexQ 悬浮窗"));
+    }
+    super::tray_commands::refresh_language(&app);
+    if let Err(error) = app.emit(interface_locale::EVENT, state) {
+        log::warn!("Could not notify windows of the interface language change: {error}");
+    }
+    Ok(state)
 }

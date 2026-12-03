@@ -1,4 +1,5 @@
-import type { TranscriptVersion } from "../../lib/types";
+import { workspaceText } from "../../workspace/locale";
+import type { InterfaceLocale, TranscriptVersion } from "../../lib/types";
 
 const PROVIDER_NAMES: Record<string, string> = {
   deepgram: "Deepgram",
@@ -13,21 +14,21 @@ const PROVIDER_NAMES: Record<string, string> = {
 /** "Deepgram nova-3", "whisper.cpp large-v3". */
 export function providerName(id: string | null, model: string | null): string {
   if (!id) return "";
-  const base = PROVIDER_NAMES[id] ?? id;
+  const base = id === "ort_streaming" ? workspaceText("NexQ engine") : PROVIDER_NAMES[id] ?? id;
   return model ? `${base} ${model}` : base;
 }
 
 /** "14 Nov, 10:02". */
-export function shortWhen(iso: string): string {
+export function shortWhen(iso: string, locale: InterfaceLocale = "en"): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  return d.toLocaleString(locale === "zh-CN" ? locale : "en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
 /** What a version is called in a list or a picker: its label and when it was made. */
-export function versionName(version: TranscriptVersion | undefined): string {
-  if (!version) return "No transcript picked";
-  const when = shortWhen(version.created_at);
+export function versionName(version: TranscriptVersion | undefined, locale: InterfaceLocale = "en"): string {
+  if (!version) return workspaceText("No transcript picked");
+  const when = shortWhen(version.created_at, locale);
   return when ? `${version.label} · ${when}` : version.label;
 }
 
@@ -35,12 +36,12 @@ export function versionName(version: TranscriptVersion | undefined): string {
 export function versionOrigin(version: TranscriptVersion): string {
   switch (version.source) {
     case "live":
-      return "Made while the meeting ran";
+      return workspaceText("Made while the meeting ran");
     case "import":
-      return "Made when the recording was added";
+      return workspaceText("Made when the recording was added");
     default: {
       const who = providerName(version.provider, version.model);
-      return who ? `Transcribed again with ${who}` : "Transcribed again";
+      return who ? workspaceText("Transcribed again with {provider}", { provider: who }) : workspaceText("Transcribed again");
     }
   }
 }
@@ -48,5 +49,8 @@ export function versionOrigin(version: TranscriptVersion): string {
 /** "312 lines · 4,810 words". */
 export function versionSize(version: TranscriptVersion): string {
   const lines = version.line_count;
-  return `${lines.toLocaleString("en-US")} ${lines === 1 ? "line" : "lines"} · ${version.word_count.toLocaleString("en-US")} ${version.word_count === 1 ? "word" : "words"}`;
+  const words = version.word_count;
+  const lineCount = workspaceText(lines === 1 ? "{count} line" : "{count} lines", { count: lines.toLocaleString("en-US") });
+  const wordCount = workspaceText(words === 1 ? "{count} word" : "{count} words", { count: words.toLocaleString("en-US") });
+  return `${lineCount} · ${wordCount}`;
 }

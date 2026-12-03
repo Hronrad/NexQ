@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import type { AIInteraction } from "../../lib/types";
 import type { ChatItem } from "../../hooks/useMeetingChat";
 import { formatRelativeTime, getModeLabel } from "../../lib/utils";
@@ -12,11 +13,12 @@ interface AIInteractionLogProps {
 }
 
 export function AIInteractionLog({ interactions, chat = [], expandedId, onToggle }: AIInteractionLogProps) {
+  const tUi = useT("workspace");
   if (interactions.length === 0 && chat.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-16">
         <MessageSquare className="mb-3 h-8 w-8 text-primary/20" />
-        <p className="text-sm font-medium text-muted-foreground/40">No AI interactions</p>
+        <p className="text-sm font-medium text-muted-foreground/40">{tUi("No AI interactions")}</p>
       </div>
     );
   }
@@ -40,7 +42,7 @@ export function AIInteractionLog({ interactions, chat = [], expandedId, onToggle
       {chat.length > 0 && (
         <>
           <h3 className="px-1 pb-1 pt-4 text-[11px] font-medium uppercase tracking-wider text-muted-foreground/50 first:pt-0">
-            Ask this meeting
+            {tUi("Ask this meeting")}
           </h3>
           {chat.map(({ question, answer }) => (
             <LogRow

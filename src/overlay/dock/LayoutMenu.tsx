@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useCallback, useRef, useState } from "react";
 import { Popover } from "../../ui/Popover";
 import { Check, LayoutDashboard, Lock, LockOpen, Pencil, RotateCcw, Trash2 } from "lucide-react";
@@ -32,6 +33,7 @@ const rowCls =
 
 /** Layout menu content: presets with live schematics, saved layouts, panels, lock, reset. */
 export function LayoutMenu({ state, dispatch, panels, onClose }: MenuProps) {
+  const tr = useT("meeting");
   const { layout, custom } = state;
   const known = allPanels(layout);
   const locked = layout.locked;
@@ -76,9 +78,9 @@ export function LayoutMenu({ state, dispatch, panels, onClose }: MenuProps) {
   };
 
   return (
-    <div className="text-foreground" aria-label="Layout" onKeyDown={onKeyDown}>
-      {!locked && <p className="px-2 pt-1 ui-meta text-muted-foreground">Drag panels by their dots</p>}
-      <div className={sectionCls}>Layouts</div>
+    <div className="text-foreground" aria-label={tr("Layout")} onKeyDown={onKeyDown}>
+      {!locked && <p className="px-2 pt-1 ui-meta text-muted-foreground">{tr("Drag panels by their dots")}</p>}
+      <div className={sectionCls}>{tr("Layouts")}</div>
       <div className="grid grid-cols-3 gap-1 px-1">
         {PRESET_IDS.map((id) => (
           <button
@@ -96,7 +98,7 @@ export function LayoutMenu({ state, dispatch, panels, onClose }: MenuProps) {
 
       {undo && (
         <div role="status" className="mx-1 mt-1 flex items-center gap-2 rounded-md bg-foreground/[0.06] px-2 py-1.5 ui-body">
-          <span className="min-w-0 flex-1 truncate">Deleted "{undo.saved.name}"</span>
+          <span className="min-w-0 flex-1 truncate">{tr("Deleted \"{name}\"", { name: undo.saved.name })}</span>
           <button
             type="button"
             className="rounded-md px-2 py-0.5 font-medium text-primary hover:bg-foreground/[0.07] ui-focus"
@@ -105,11 +107,11 @@ export function LayoutMenu({ state, dispatch, panels, onClose }: MenuProps) {
               setUndo(null);
             }}
           >
-            Undo
+            {tr("Undo")}
           </button>
         </div>
       )}
-      {custom.length > 0 && <div className={sectionCls}>Your layouts</div>}
+      {custom.length > 0 && <div className={sectionCls}>{tr("Your layouts")}</div>}
       {custom.map((c) => (
         <div key={c.id} className="flex items-center gap-1 px-1">
           {renaming === c.id ? (
@@ -117,7 +119,7 @@ export function LayoutMenu({ state, dispatch, panels, onClose }: MenuProps) {
               autoFocus
               value={draft}
               maxLength={40}
-              aria-label="Layout name"
+              aria-label={tr("Layout name")}
               className="min-w-0 flex-1 rounded-md border border-input bg-transparent px-2 py-1 ui-body ui-focus"
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {
@@ -144,7 +146,7 @@ export function LayoutMenu({ state, dispatch, panels, onClose }: MenuProps) {
           )}
           <button
             type="button"
-            aria-label={`Rename ${c.name}`}
+            aria-label={tr("Rename {name}", { name: c.name })}
             className="rounded-md p-1.5 text-muted-foreground/70 hover:bg-foreground/[0.07] hover:text-foreground ui-focus"
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => {
@@ -156,7 +158,7 @@ export function LayoutMenu({ state, dispatch, panels, onClose }: MenuProps) {
           </button>
           <button
             type="button"
-            aria-label={`Delete ${c.name}`}
+            aria-label={tr("Delete {name}", { name: c.name })}
             className="rounded-md p-1.5 text-muted-foreground/70 hover:bg-foreground/[0.07] hover:text-destructive ui-focus"
             onClick={() => {
               setUndo({ saved: c, index: custom.findIndex((x) => x.id === c.id) });
@@ -178,8 +180,8 @@ export function LayoutMenu({ state, dispatch, panels, onClose }: MenuProps) {
         <input
           value={name}
           maxLength={40}
-          placeholder="Save this layout as…"
-          aria-label="Name for the new layout"
+          placeholder={tr("Save this layout as…")}
+          aria-label={tr("Name for the new layout")}
           className="min-w-0 flex-1 rounded-md border border-input bg-transparent px-2 py-1 ui-body ui-focus placeholder:text-muted-foreground"
           onChange={(e) => setName(e.target.value)}
         />
@@ -188,7 +190,7 @@ export function LayoutMenu({ state, dispatch, panels, onClose }: MenuProps) {
           disabled={!name.trim()}
           className="rounded-md px-2 py-1 ui-body font-medium text-foreground/90 hover:bg-foreground/[0.07] ui-focus disabled:text-muted-foreground"
         >
-          Save
+          {tr("Save")}
         </button>
       </form>
 
@@ -201,7 +203,7 @@ export function LayoutMenu({ state, dispatch, panels, onClose }: MenuProps) {
           onClick={() => dispatch({ type: "lock", locked: !locked })}
         >
           {locked ? <Lock className="h-3 w-3" aria-hidden="true" /> : <LockOpen className="h-3 w-3" aria-hidden="true" />}
-          <span>{locked ? "Layout locked" : "Lock layout"}</span>
+          <span>{locked ? tr("Layout locked") : tr("Lock layout")}</span>
         </button>
         <button
           type="button"
@@ -213,11 +215,11 @@ export function LayoutMenu({ state, dispatch, panels, onClose }: MenuProps) {
           }}
         >
           <RotateCcw className="h-3 w-3" aria-hidden="true" />
-          <span>Reset to Classic</span>
+          <span>{tr("Reset to Classic")}</span>
         </button>
       </div>
-      <div className={sectionCls}>Panels</div>
-      <ul className="px-1" role="group" aria-label="Panels">
+      <div className={sectionCls}>{tr("Panels")}</div>
+      <ul className="px-1" role="group" aria-label={tr("Panels")}>
         {known.map((p) => {
           const on = docked.has(p);
           const canHide = panels[p]?.canHide !== false;
@@ -251,6 +253,7 @@ interface ButtonProps extends MenuProps {
 
 /** Header button + popover. Place it in the overlay header; it is not a drag region. */
 export function LayoutMenuButton({ className, ...menu }: ButtonProps) {
+  const tr = useT("meeting");
   const [open, setOpen] = useState(false);
   const btn = useRef<HTMLButtonElement>(null);
   const close = useCallback(() => setOpen(false), []);
@@ -262,7 +265,7 @@ export function LayoutMenuButton({ className, ...menu }: ButtonProps) {
       <button
         ref={btn}
         type="button"
-        aria-label="Layout"
+        aria-label={tr("Layout")}
         aria-haspopup="dialog"
         aria-expanded={open}
         className="flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/[0.07] hover:text-foreground ui-focus"
@@ -270,7 +273,7 @@ export function LayoutMenuButton({ className, ...menu }: ButtonProps) {
       >
         <LayoutDashboard className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
-      <Popover open={open} onClose={close} anchorRef={btn} label="Layout" align="end" className="w-[272px] p-1.5">
+      <Popover open={open} onClose={close} anchorRef={btn} label={tr("Layout")} align="end" className="w-[272px] p-1.5">
         <div ref={popRef}>
           <LayoutMenu {...menu} onClose={close} />
         </div>

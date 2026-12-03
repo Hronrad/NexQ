@@ -1,3 +1,5 @@
+import { workspaceDisplayName } from "./locale";
+import { useT } from "@/i18n";
 import { useEffect, useMemo, useState } from "react";
 import { Inbox, MoreHorizontal, Pin, Plus, Search } from "lucide-react";
 import { useUnfiledCount } from "./unfiled";
@@ -71,6 +73,7 @@ const SORTS: Array<{ value: WorkspaceSort; label: string }> = [
  * its meetings as a wave, when it was last used. A list, not a grid of cards.
  */
 export function AllWorkspaces({ onOpenMeeting }: { onOpenMeeting: (workspaceId: string, meetingId: string) => void }) {
+  const tUi = useT("workspace");
   const workspaces = useWorkspaceStore((s) => s.workspaces);
   const openWorkspace = useWorkspaceStore((s) => s.openWorkspace);
   const actions = useWorkspaceActions();
@@ -83,7 +86,7 @@ export function AllWorkspaces({ onOpenMeeting }: { onOpenMeeting: (workspaceId: 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
     const list = workspaces.filter(
-      (w) => (showArchived || !w.archived) && (!q || w.name.toLowerCase().includes(q) || w.description.toLowerCase().includes(q)),
+      (w) => (showArchived || !w.archived) && (!q || w.name.toLowerCase().includes(q) || workspaceDisplayName(w).toLowerCase().includes(q) || w.description.toLowerCase().includes(q)),
     );
     return sortWorkspaces(list, sort);
   }, [workspaces, query, sort, showArchived]);
@@ -94,14 +97,14 @@ export function AllWorkspaces({ onOpenMeeting }: { onOpenMeeting: (workspaceId: 
       <div className="mx-auto max-w-4xl px-6 pb-12 pt-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="ui-title text-foreground">Workspaces</h1>
+            <h1 className="ui-title text-foreground">{tUi("Workspaces")}</h1>
             <p className="ui-body mt-1 text-muted-foreground">
-              {workspaces.filter((w) => !w.archived).length} {workspaces.filter((w) => !w.archived).length === 1 ? "workspace" : "workspaces"}. Each keeps its meetings, chats and files apart.
+              {workspaces.filter((w) => !w.archived).length} {workspaces.filter((w) => !w.archived).length === 1 ? tUi("workspace") : tUi("workspaces")}{tUi(". Each keeps its meetings, chats and files apart.")}
             </p>
           </div>
           <Button variant="primary" size="lg" onClick={actions.create} className="gap-1.5">
             <Plus className="h-4 w-4" aria-hidden="true" />
-            New workspace
+            {tUi("New workspace")}
           </Button>
         </div>
 
@@ -112,18 +115,18 @@ export function AllWorkspaces({ onOpenMeeting }: { onOpenMeeting: (workspaceId: 
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search workspaces"
-              aria-label="Search workspaces"
+              placeholder={tUi("Search workspaces")}
+              aria-label={tUi("Search workspaces")}
               className={cn(fieldClass, "h-9 pl-8")}
             />
           </div>
           <div className="w-44">
-            <Select label="Sort by" value={sort} onChange={(v) => setSort(v as WorkspaceSort)} options={SORTS} />
+            <Select label={tUi("Sort by")} value={sort} onChange={(v) => setSort(v as WorkspaceSort)} options={SORTS.map((option) => ({ ...option, label: tUi(option.label) }))} />
           </div>
-          {archivedCount > 0 && <Switch checked={showArchived} onChange={setShowArchived} label={`Show archived (${archivedCount})`} />}
+          {archivedCount > 0 && <Switch checked={showArchived} onChange={setShowArchived} label={tUi("Show archived ({archivedCount})", { archivedCount })} />}
         </div>
 
-        <ul className="mt-4 divide-y divide-border border-y border-border" aria-label="All workspaces">
+        <ul className="mt-4 divide-y divide-border border-y border-border" aria-label={tUi("All workspaces")}>
           {shown.map((w) => {
             const meetings = waves[w.id] ?? [];
             return (
@@ -137,12 +140,12 @@ export function AllWorkspaces({ onOpenMeeting }: { onOpenMeeting: (workspaceId: 
                         onClick={() => openWorkspace(w.id)}
                         className="truncate rounded text-left ui-dialog-title text-foreground outline-none hover:underline hover:underline-offset-4 ui-focus ui-focus-sm"
                       >
-                        {w.name}
+                        {workspaceDisplayName(w)}
                       </button>
-                      {w.pinned && <Pin className="h-3 w-3 shrink-0 text-muted-foreground" aria-label="Pinned" />}
-                      {w.is_default && <span className={hintClass}>Default</span>}
-                      {w.keep_separate && <span className={hintClass}>Kept separate</span>}
-                      {w.archived && <span className={hintClass}>Archived</span>}
+                      {w.pinned && <Pin className="h-3 w-3 shrink-0 text-muted-foreground" aria-label={tUi("Pinned")} />}
+                      {w.is_default && <span className={hintClass}>{tUi("Default")}</span>}
+                      {w.keep_separate && <span className={hintClass}>{tUi("Kept separate")}</span>}
+                      {w.archived && <span className={hintClass}>{tUi("Archived")}</span>}
                     </div>
                     {w.description && <p className="ui-body ui-measure mt-0.5 text-muted-foreground">{w.description}</p>}
                     <p className={`${hintClass} mt-1`}>
@@ -160,11 +163,11 @@ export function AllWorkspaces({ onOpenMeeting }: { onOpenMeeting: (workspaceId: 
                     )}
                   </div>
                   <Menu
-                    label={`${w.name} actions`}
+                    label={tUi("{name} actions", { name: workspaceDisplayName(w) })}
                     items={actions.menuFor(w, { canMove: sort === "manual" && !w.archived })}
                     align="end"
                     renderTrigger={(props) => (
-                      <IconButton {...props}  aria-label={`Actions for ${w.name}`}>
+                      <IconButton {...props}  aria-label={tUi("Actions for {name}", { name: workspaceDisplayName(w) })}>
                         <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
                       </IconButton>
                     )}
@@ -183,10 +186,10 @@ export function AllWorkspaces({ onOpenMeeting }: { onOpenMeeting: (workspaceId: 
                     onClick={() => useWorkspaceStore.getState().setView("unfiled")}
                     className="rounded text-left text-[1.0625rem] font-semibold leading-snug text-foreground outline-none hover:underline hover:underline-offset-4 ui-focus ui-focus-sm"
                   >
-                    Not filed
+                    {tUi("Not filed")}
                   </button>
                   <p className={`${hintClass} mt-1`}>
-                    {unfiled} {unfiled === 1 ? "meeting isn't" : "meetings aren't"} in a workspace. File them to bring them home.
+                    {unfiled} {unfiled === 1 ? tUi("meeting isn't") : tUi("meetings aren't")}{" " + tUi("in a workspace. File them to bring them home.")}
                   </p>
                 </div>
               </div>
@@ -194,8 +197,8 @@ export function AllWorkspaces({ onOpenMeeting }: { onOpenMeeting: (workspaceId: 
           )}
           {shown.length === 0 && (
             <li className="py-10 text-center">
-              <p className="ui-section text-foreground">{query ? "No workspace matches that" : "No workspaces yet"}</p>
-              <p className="ui-body mt-1 text-muted-foreground">{query ? "Try another word." : "Make one for a job, a client or a course."}</p>
+              <p className="ui-section text-foreground">{query ? tUi("No workspace matches that") : tUi("No workspaces yet")}</p>
+              <p className="ui-body mt-1 text-muted-foreground">{query ? tUi("Try another word.") : tUi("Make one for a job, a client or a course.")}</p>
             </li>
           )}
         </ul>

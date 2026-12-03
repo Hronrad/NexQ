@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 /**
  * The talking points of one workspace: the list of notes on the left (search when there are many,
  * reorder, duplicate, copy, delete, import) and the writing surface on the right. Under 640 px the
@@ -32,6 +33,7 @@ export interface TalkingPointsEditorProps {
 }
 
 export function TalkingPointsEditor({ workspaceId, className, initialId = null, onSelect }: TalkingPointsEditorProps) {
+  const tr = useT("meeting");
   const store = useTalkingPointsStore;
   const notes = store((s) => s.byWorkspace[workspaceId]);
   const loading = store((s) => s.loading[workspaceId]);
@@ -120,18 +122,18 @@ export function TalkingPointsEditor({ workspaceId, className, initialId = null, 
   if (!notes && loading) {
     return (
       <div className="ui-body p-6 text-muted-foreground" role="status">
-        Loading talking points
+        {tr("Loading talking points")}
       </div>
     );
   }
   if (!notes && loadError) {
     return (
       <EmptyState
-        title="Talking points did not load"
+        title={tr("Talking points did not load")}
         body={loadError}
         action={
           <Button variant="primary" onClick={() => void store.getState().load(workspaceId)}>
-            Try again
+            {tr("Try again")}
           </Button>
         }
       />
@@ -139,8 +141,8 @@ export function TalkingPointsEditor({ workspaceId, className, initialId = null, 
   }
 
   const importButton = (
-    <Tooltip content="Import Markdown">
-      <IconButton variant="quiet" size="md" aria-label="Import Markdown" onClick={() => setImportOpen(true)}>
+    <Tooltip content={tr("Import Markdown")}>
+      <IconButton variant="quiet" size="md" aria-label={tr("Import Markdown")} onClick={() => setImportOpen(true)}>
         <FileUp className="h-4 w-4" aria-hidden />
       </IconButton>
     </Tooltip>
@@ -149,11 +151,11 @@ export function TalkingPointsEditor({ workspaceId, className, initialId = null, 
   return (
     <div className={cn("flex min-h-0 flex-1 gap-4", className)}>
       {list.length > 0 && (
-        <aside aria-label="All notes" className={cn("min-h-0 w-full shrink-0 flex-col gap-2 sm:flex sm:w-64", view === "list" ? "flex" : "hidden")}>
+        <aside aria-label={tr("All notes")} className={cn("min-h-0 w-full shrink-0 flex-col gap-2 sm:flex sm:w-64", view === "list" ? "flex" : "hidden")}>
           <div className="flex items-center gap-1.5">
             <Button variant="primary" className="flex-1 gap-1" onClick={() => void create()}>
               <Plus className="h-3.5 w-3.5" aria-hidden />
-              New note
+              {tr("New note")}
             </Button>
             {importButton}
           </div>
@@ -164,19 +166,19 @@ export function TalkingPointsEditor({ workspaceId, className, initialId = null, 
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                aria-label="Search notes"
-                placeholder="Search notes"
+                aria-label={tr("Search notes")}
+                placeholder={tr("Search notes")}
                 className="ui-body ui-r-lg ui-focus h-8 w-full rounded-lg border bg-background pl-8 pr-2 outline-none placeholder:text-muted-foreground"
               />
             </label>
           )}
           {list.length > 1 && (
             <Menu
-              label="Sort notes"
+              label={tr("Sort notes")}
               align="start"
               items={SORT_OPTIONS.map((o) => ({
                 id: o.id,
-                label: o.label,
+                label: tr(o.label),
                 checked: sort === o.id,
                 onSelect: () => store.getState().setNoteSort(workspaceId, o.id),
               }))}
@@ -184,11 +186,11 @@ export function TalkingPointsEditor({ workspaceId, className, initialId = null, 
                 <button
                   {...props}
                   type="button"
-                  aria-label={`Sort notes: ${SORT_SHORT[sort]}`}
+                  aria-label={tr("Sort notes: {order}", { order: tr(SORT_SHORT[sort]) })}
                   className="ui-meta ui-focus ui-r-md -mt-0.5 inline-flex h-7 w-fit items-center gap-1.5 rounded-md px-2 font-medium text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground"
                 >
                   <ArrowDownUp className="h-3.5 w-3.5" aria-hidden />
-                  {SORT_SHORT[sort]}
+                  {tr(SORT_SHORT[sort])}
                 </button>
               )}
             />
@@ -217,7 +219,7 @@ export function TalkingPointsEditor({ workspaceId, className, initialId = null, 
               />
             ) : (
               <p className="ui-body px-2 py-3 text-muted-foreground" role="status">
-                No note matches "{query.trim()}".
+                {tr("No note matches \"{query}\".", { query: query.trim() })}
               </p>
             )}
           </div>
@@ -233,7 +235,7 @@ export function TalkingPointsEditor({ workspaceId, className, initialId = null, 
               className="ui-body ui-focus ui-r-md mb-2 inline-flex h-8 w-fit items-center gap-1.5 rounded-md px-2 text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground sm:hidden"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden />
-              All notes
+              {tr("All notes")}
             </button>
             <NoteEditorPane key={selected.id} note={selected} autoFocusTitle={freshId === selected.id} />
           </>
@@ -241,15 +243,15 @@ export function TalkingPointsEditor({ workspaceId, className, initialId = null, 
           <div className="flex flex-1 items-center justify-center">
             <EmptyState
               mark={<FileText className="h-6 w-6" aria-hidden />}
-              title="Write your first talking points"
+              title={tr("Write your first talking points")}
               body="What you want to say, in front of you during a call."
               action={
                 <span className="flex items-center gap-2">
                   <Button variant="primary" onClick={() => void create()}>
-                    Write a note
+                    {tr("Write a note")}
                   </Button>
                   <Button variant="ghost" onClick={() => setImportOpen(true)}>
-                    Import Markdown
+                    {tr("Import Markdown")}
                   </Button>
                 </span>
               }
@@ -268,9 +270,9 @@ export function TalkingPointsEditor({ workspaceId, className, initialId = null, 
 
       <ConfirmDialog
         open={!!delNote}
-        title={delNote ? `Delete "${delNote.title}"?` : "Delete note"}
+        title={delNote ? tr("Delete \"{title}\"?", { title: delNote.title }) : tr("Delete note")}
         body="This removes the note from the workspace. Meetings that used it keep what they saved."
-        confirmLabel="Delete note"
+        confirmLabel={tr("Delete note")}
         tone="danger"
         onCancel={() => setDeleteId(null)}
         onConfirm={() => {
@@ -283,24 +285,24 @@ export function TalkingPointsEditor({ workspaceId, className, initialId = null, 
       <Dialog
         open={!!copyNote}
         onClose={() => setCopyId(null)}
-        title="Copy to another workspace"
-        description={copyNote ? `A copy of "${copyNote.title}" is added to the workspace you choose. The original stays here.` : undefined}
+        title={tr("Copy to another workspace")}
+        description={copyNote ? tr("A copy of \"{title}\" is added to the workspace you choose. The original stays here.", { title: copyNote.title }) : undefined}
         dismissible={!copyBusy}
         footer={
           <>
             <Button onClick={() => setCopyId(null)} disabled={copyBusy}>
-              Cancel
+              {tr("Cancel")}
             </Button>
             <Button variant="primary" onClick={() => void doCopy()} disabled={!target || copyBusy}>
-              Copy note
+              {tr("Copy note")}
             </Button>
           </>
         }
       >
         {options.length === 0 ? (
-          <p className="ui-body text-muted-foreground">There is no other workspace yet.</p>
+          <p className="ui-body text-muted-foreground">{tr("There is no other workspace yet.")}</p>
         ) : (
-          <Select label="Workspace" value={target} onChange={setTarget} options={options} placeholder="Choose a workspace" />
+          <Select label={tr("Workspace")} value={target} onChange={setTarget} options={options} placeholder={tr("Choose a workspace")} />
         )}
       </Dialog>
     </div>

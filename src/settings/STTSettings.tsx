@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 // STT Settings — provider selector with inline model management per provider.
 // Badges: always-ready=green, no model/key=red, downloaded-not-active=amber,
 //         cloud-key-stored=amber, cloud-tested=green.
@@ -306,6 +307,7 @@ type BadgeVariant = "ready" | "warning" | "error";
 interface BadgeState { text: string; variant: BadgeVariant }
 
 export function STTSettings() {
+  const t = useT();
   const sttProvider = useConfigStore((s) => s.sttProvider);
   const setConfigSTTProvider = useConfigStore((s) => s.setSTTProvider);
   const meetingAudioConfig = useConfigStore((s) => s.meetingAudioConfig);
@@ -967,15 +969,14 @@ export function STTSettings() {
           <div className="text-xs leading-relaxed text-amber-200/80">
             <p>
               <span className="font-semibold text-amber-400">{STT_SETUP_SHORT}.</span>{" "}
-              {STT_SETUP_BLOCK_MESSAGE}. A meeting will not start until each side can run.
-            </p>
+              {STT_SETUP_BLOCK_MESSAGE}{t(". A meeting will not start until each side can run.")}</p>
             <ul className="mt-1 list-disc pl-4">
               {(["you", "them"] as const).map((side) => {
                 const issue = setupIssues[side];
                 if (!issue) return null;
                 return (
                   <li key={side}>
-                    {side === "you" ? "You" : "Them"} ({PROVIDER_OPTIONS.find((o) => o.value === meetingAudioConfig[side].stt_provider)?.label ?? meetingAudioConfig[side].stt_provider}): {issue.short}
+                    {side === "you" ? t("You") : t("Them")} ({PROVIDER_OPTIONS.find((o) => o.value === meetingAudioConfig[side].stt_provider)?.label ?? meetingAudioConfig[side].stt_provider}): {issue.short}
                   </li>
                 );
               })}
@@ -995,7 +996,7 @@ export function STTSettings() {
                 <div className={`flex h-5 w-5 shrink-0 items-center justify-center rounded ${onDevice ? "bg-success/10" : "bg-info/10"}`}>
                   <GroupIcon className={`h-3 w-3 ${onDevice ? "text-success" : "text-info"}`} />
                 </div>
-                <h3 id={`stt-group-${group.id}`} className="text-xs font-semibold text-foreground">{group.label}</h3>
+                <h3 id={`stt-group-${group.id}`} className="text-xs font-semibold text-foreground">{t(group.label)}</h3>
                 <span className="ml-auto text-right text-meta font-medium text-muted-foreground/70">{group.note}</span>
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -1020,11 +1021,8 @@ export function STTSettings() {
         <div className="rounded-xl border border-border/30 bg-card/50 p-5">
           <h3 className="mb-1 text-sm font-semibold text-primary/80 flex items-center gap-1.5">
             <HardDrive className="h-4 w-4" />
-            {currentProviderOption?.label} Models
-          </h3>
-          <p className="mb-3 text-xs text-muted-foreground">
-            Download a model, then click <strong>Activate</strong> to enable this provider.
-          </p>
+            {t("{provider} Models", { provider: currentProviderOption?.label ?? "" })}</h3>
+          <p className="mb-3 text-xs text-muted-foreground">{t("Download a model, then click") + " "}<strong>{t("Activate")}</strong>{" " + t("to enable this provider.")}</p>
           <LocalModelManager engineFilter={modelEngineId} />
         </div>
       )}
@@ -1032,9 +1030,7 @@ export function STTSettings() {
       {/* Whisper API: optional custom OpenAI-compatible endpoint + model (above the key card) */}
       {isWhisperApi && (
         <div className="rounded-xl border border-border/30 bg-card/50 p-5">
-          <label htmlFor="stt-whisper-endpoint" className="mb-3 block text-sm font-semibold text-primary/80">
-            Endpoint
-          </label>
+          <label htmlFor="stt-whisper-endpoint" className="mb-3 block text-sm font-semibold text-primary/80">{t("Endpoint")}</label>
           <input
             id="stt-whisper-endpoint"
             type="text"
@@ -1064,9 +1060,7 @@ export function STTSettings() {
               {whisperEndpointError}
             </p>
           )}
-          <label htmlFor="stt-whisper-model" className="mb-3 mt-4 block text-sm font-semibold text-primary/80">
-            Model
-          </label>
+          <label htmlFor="stt-whisper-model" className="mb-3 mt-4 block text-sm font-semibold text-primary/80">{t("Model")}</label>
           <input
             id="stt-whisper-model"
             type="text"
@@ -1084,9 +1078,7 @@ export function STTSettings() {
             aria-describedby="stt-whisper-endpoint-hint"
             className="w-full rounded-lg border border-border/50 bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
           />
-          <p id="stt-whisper-endpoint-hint" className="mt-1.5 text-xs text-muted-foreground">
-            Any OpenAI-compatible transcription server, for example a local faster-whisper server. Leave empty for OpenAI.
-          </p>
+          <p id="stt-whisper-endpoint-hint" className="mt-1.5 text-xs text-muted-foreground">{t("Any OpenAI-compatible transcription server, for example a local faster-whisper server. Leave empty for OpenAI.")}</p>
         </div>
       )}
 
@@ -1094,7 +1086,7 @@ export function STTSettings() {
       {currentProviderOption?.requiresApiKey && (
         <div className="rounded-xl border border-border/30 bg-card/50 p-5">
           <label htmlFor="stt-provider-api-key" className="mb-3 block text-sm font-semibold text-primary/80">
-            {whisperEndpointSet ? "API key for this server (optional)" : "API Key"}
+            {whisperEndpointSet ? t("API key for this server (optional)") : t("API Key")}
           </label>
 
           <div className="flex gap-2">
@@ -1113,14 +1105,14 @@ export function STTSettings() {
                 }}
                 placeholder={
                   credentialsAreLoading
-                    ? "Checking saved credentials…"
+                    ? t("Checking saved credentials…")
                     : shownHasStoredKey && showMaiKeyReentryHint
-                    ? "Re-enter API key to test the updated region"
+                    ? t("Re-enter API key to test the updated region")
                     : shownHasStoredKey && !shownKeyDirty
-                    ? "Key stored — type to replace"
+                    ? t("Key stored — type to replace")
                     : whisperEndpointSet
-                    ? "Optional for local servers"
-                    : `Enter ${currentProviderOption.label} API key`
+                    ? t("Optional for local servers")
+                    : t("Enter {provider} API key", { provider: currentProviderOption.label })
                 }
                 aria-describedby={showMaiKeyReentryHint ? "stt-mai-key-reentry-hint" : undefined}
                 className="w-full rounded-lg border border-border/50 bg-background px-3.5 py-2.5 pr-10 text-sm text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
@@ -1129,7 +1121,7 @@ export function STTSettings() {
                 onClick={() => setShowApiKey(!showApiKey)}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground"
                 type="button"
-                aria-label={showApiKey ? "Hide API key" : "Show API key"}
+                aria-label={showApiKey ? t("Hide API key") : t("Show API key")}
                 aria-pressed={showApiKey}
               >
                 {showApiKey ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
@@ -1151,9 +1143,7 @@ export function STTSettings() {
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
                   <Wifi className="h-3.5 w-3.5" />
-                )}
-                Save & Test
-              </button>
+                )}{t("Save & Test")}</button>
             )}
 
             {/* Clear — only if key is stored and verified, and user hasn't started typing a new one */}
@@ -1164,60 +1154,54 @@ export function STTSettings() {
                 disabled={whisperTesting}
                 className="flex items-center gap-1.5 rounded-lg border border-destructive/30 px-3 py-2 text-xs text-destructive transition-colors hover:bg-destructive/10"
               >
-                <Trash2 className="h-3.5 w-3.5" />
-                Clear
-              </button>
+                <Trash2 className="h-3.5 w-3.5" />{t("Clear")}</button>
             )}
           </div>
 
           {/* Status feedback */}
           <div className="mt-2 min-h-[18px]" role="status" aria-live="polite">
             {credentialsAreLoading && (
-              <p className="text-xs text-muted-foreground">Checking saved credentials...</p>
+              <p className="text-xs text-muted-foreground">{t("Checking saved credentials...")}</p>
             )}
             {!credentialsAreLoading && shownConnectionStatus === "success" && (
               <div className="flex items-center gap-1.5 text-xs text-success">
                 <CheckCircle className="h-3 w-3" />
-                {statusMessage}
+                {t(statusMessage)}
               </div>
             )}
             {!credentialsAreLoading && shownConnectionStatus === "testing" && (
-              <p className="text-xs text-muted-foreground">Testing connection...</p>
+              <p className="text-xs text-muted-foreground">{t("Testing connection...")}</p>
             )}
             {!credentialsAreLoading && shownConnectionStatus === "error" && (
               <div className="flex items-center gap-1.5 text-xs text-destructive">
                 <XCircle className="h-3 w-3" />
-                {statusMessage}
+                {t(statusMessage)}
               </div>
             )}
             {!credentialsAreLoading && shownConnectionStatus === "idle" && shownHasStoredKey && !shownKeyDirty && (
               <p className="text-xs text-success/70">
                 {selectedProvider === "azure_mai_streaming"
-                  ? "API key configured and stored securely"
+                  ? t("API key configured and stored securely")
                   : isWhisperApi && !verifiedCloudProviders.includes("whisper_api")
-                  ? "API key stored securely"
-                  : "API key verified and stored securely"}
+                  ? t("API key stored securely")
+                  : t("API key verified and stored securely")}
               </p>
             )}
             {!credentialsAreLoading && shownConnectionStatus === "idle" && shownHasStoredKey && showMaiKeyReentryHint && (
-              <p id="stt-mai-key-reentry-hint" className="text-xs text-muted-foreground">
-                Re-enter the saved API key to test the updated region. Existing credentials remain in use until the test succeeds.
-              </p>
+              <p id="stt-mai-key-reentry-hint" className="text-xs text-muted-foreground">{t("Re-enter the saved API key to test the updated region. Existing credentials remain in use until the test succeeds.")}</p>
             )}
             {!credentialsAreLoading && shownConnectionStatus === "idle" && !shownHasStoredKey && (
               <p className="text-xs text-muted-foreground">
                 {whisperEndpointSet
-                  ? "Click Save & Test to check the endpoint"
-                  : "Enter your key and click Save & Test"}
+                  ? t("Click Save & Test to check the endpoint")
+                  : t("Enter your key and click Save & Test")}
               </p>
             )}
             {!credentialsAreLoading &&
               whisperEndpointSet &&
               isInsecureRemoteHttp(whisperBaseUrl) &&
               (shownApiKey.trim() || shownHasStoredKey) && (
-                <p className="text-xs text-warning">
-                  This endpoint uses http:// on another machine, so the key is sent unencrypted.
-                </p>
+                <p className="text-xs text-warning">{t("This endpoint uses http:// on another machine, so the key is sent unencrypted.")}</p>
               )}
           </div>
         </div>
@@ -1227,7 +1211,7 @@ export function STTSettings() {
       {currentProviderOption?.needsRegion && (
         <div className="rounded-xl border border-border/30 bg-card/50 p-5">
           <label htmlFor="stt-provider-region" className="mb-3 block text-sm font-semibold text-primary/80">
-            {selectedProvider === "azure_mai_streaming" ? "Speech Resource region" : "Azure Region"}
+            {selectedProvider === "azure_mai_streaming" ? t("Speech Resource region") : t("Azure Region")}
           </label>
           {currentProviderOption.regionOptions ? (
             <select
@@ -1245,7 +1229,7 @@ export function STTSettings() {
             >
               {currentProviderOption.regionOptions.map((region) => (
                 <option key={region.value} value={region.value}>
-                  {region.label} ({region.value})
+                  {t(region.label)} ({region.value})
                 </option>
               ))}
             </select>
@@ -1263,8 +1247,8 @@ export function STTSettings() {
           )}
           <p id="stt-provider-region-description" className="mt-1.5 text-xs text-muted-foreground">
             {selectedProvider === "azure_mai_streaming"
-              ? "Choose the region where your Speech Resource was created. The API key and region are saved only after the connection test succeeds."
-              : "Azure region for your Speech Services resource (e.g., eastus, westeurope, southeastasia)"}
+              ? t("Choose the region where your Speech Resource was created. The API key and region are saved only after the connection test succeeds.")
+              : t("Azure region for your Speech Services resource (e.g., eastus, westeurope, southeastasia)")}
           </p>
         </div>
       )}
@@ -1273,30 +1257,24 @@ export function STTSettings() {
         <div className="rounded-xl border border-border/30 bg-card/50 p-5">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-sm font-semibold text-primary/80">Azure MAI Streaming</h3>
-            <span className="rounded-full border border-warning/30 bg-warning/10 px-2 py-0.5 text-meta font-semibold text-warning">
-              Public Preview
-            </span>
+            <span className="rounded-full border border-warning/30 bg-warning/10 px-2 py-0.5 text-meta font-semibold text-warning">{t("Public Preview")}</span>
           </div>
           <dl className="mt-3 grid gap-2 text-xs sm:grid-cols-2">
             <div>
-              <dt className="text-muted-foreground">Model</dt>
+              <dt className="text-muted-foreground">{t("Model")}</dt>
               <dd className="font-medium text-foreground">MAI-Transcribe-2-Streaming</dd>
             </div>
             <div>
-              <dt className="text-muted-foreground">Required resource</dt>
-              <dd className="font-medium text-foreground">Speech Resource</dd>
+              <dt className="text-muted-foreground">{t("Required resource")}</dt>
+              <dd className="font-medium text-foreground">{t("Speech Resource")}</dd>
             </div>
           </dl>
-          <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-            Auto-detect uses Microsoft&apos;s default multilingual mode. Choose a specific language below to send it explicitly. Speaker diarization is not supported.
-          </p>
+          <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{t("Auto-detect uses Microsoft's default multilingual mode. Choose a specific language below to send it explicitly. Speaker diarization is not supported.")}</p>
           <button
             type="button"
             onClick={() => void open(AZURE_MAI_GUIDE_URL).catch((error) => console.warn("Failed to open Azure MAI guide:", error))}
             className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
-          >
-            Official Microsoft guide
-            <ExternalLink aria-hidden="true" className="h-3 w-3" />
+          >{t("Official Microsoft guide")}<ExternalLink aria-hidden="true" className="h-3 w-3" />
           </button>
         </div>
       )}
@@ -1315,19 +1293,17 @@ export function STTSettings() {
 
       {/* Language Selection */}
       <div className="rounded-xl border border-border/30 bg-card/50 p-5">
-        <h3 className="mb-3 text-sm font-semibold text-primary/80">
-          Transcription language
-        </h3>
+        <h3 className="mb-3 text-sm font-semibold text-primary/80">{t("Transcription language")}</h3>
         <select
           value={sttLanguage}
           onChange={(e) => setSTTLanguage(e.target.value)}
-          aria-label="Transcription language"
+          aria-label={t("Transcription language")}
           aria-describedby={autoDetectionSelected || showAutoDetectionWarning ? "provider-stt-auto-description" : undefined}
           className="w-full rounded-lg border border-border/50 bg-background px-3.5 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
         >
           {STT_LANGUAGES.map((lang) => (
             <option key={lang.value} value={lang.value}>
-              {lang.label}
+              {t(lang.label)}
             </option>
           ))}
         </select>
@@ -1337,10 +1313,10 @@ export function STTSettings() {
               ? autoProblems.map((problem) => <p key={problem}>{problem}</p>)
               : <p>
                   {selectedProvider === "azure_mai_streaming"
-                    ? "MAI-Transcribe-2-Streaming uses multilingual mode with automatic language detection by default."
+                    ? t("MAI-Transcribe-2-Streaming uses multilingual mode with automatic language detection by default.")
                     : selectedProvider === "deepgram" && isDeepgramNova3(deepgramModel)
-                    ? "Nova-3 can transcribe multiple languages within the same sentence."
-                    : "For speech that switches languages mid-sentence, use Deepgram Nova-3."}
+                    ? t("Nova-3 can transcribe multiple languages within the same sentence.")
+                    : t("For speech that switches languages mid-sentence, use Deepgram Nova-3.")}
                 </p>}
           </div>
         )}
@@ -1353,16 +1329,14 @@ export function STTSettings() {
           </p>
         )}
         {selectedProvider === "cartesia" && (youLanguage === AUTO_STT_LANGUAGE || cartesiaSupportsLanguage(youLanguage)) && (
-          <p className="mt-2 text-xs text-muted-foreground">
-            Cartesia detects English, French, Hindi, Japanese and Spanish on its own.
-          </p>
+          <p className="mt-2 text-xs text-muted-foreground">{t("Cartesia detects English, French, Hindi, Japanese and Spanish on its own.")}</p>
         )}
       </div>
 
       {/* Test Connection — only for local/always-ready providers; cloud uses Save & Test in the key section */}
       {!currentProviderOption?.requiresApiKey && (
         <div className="rounded-xl border border-border/30 bg-card/50 p-5">
-          <h3 className="mb-3 text-sm font-semibold text-primary/80">Connection</h3>
+          <h3 className="mb-3 text-sm font-semibold text-primary/80">{t("Connection")}</h3>
           <div className="flex items-center gap-2">
             <button
               onClick={handleTestConnection}
@@ -1373,20 +1347,18 @@ export function STTSettings() {
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (
                 <Wifi className="h-3.5 w-3.5" />
-              )}
-              Test Connection
-            </button>
+              )}{t("Test Connection")}</button>
 
             {connectionStatus === "success" && (
               <div className="flex items-center gap-1 text-success">
                 <CheckCircle className="h-3.5 w-3.5" />
-                <span className="text-xs">{statusMessage}</span>
+                <span className="text-xs">{t(statusMessage)}</span>
               </div>
             )}
             {connectionStatus === "error" && (
               <div className="flex items-center gap-1 text-destructive">
                 <XCircle className="h-3.5 w-3.5" />
-                <span className="text-xs truncate max-w-[200px]">{statusMessage}</span>
+                <span className="text-xs truncate max-w-[200px]">{t(statusMessage)}</span>
               </div>
             )}
           </div>
@@ -1411,6 +1383,7 @@ function ProviderCard({
   badge: BadgeState;
   onClick: () => void;
 }) {
+  const t = useT();
   return (
     <button
       onClick={onClick}
@@ -1429,12 +1402,12 @@ function ProviderCard({
           </span>
         </div>
         <ProviderBadge
-          text={badge.text}
+          text={t(badge.text)}
           variant={badge.variant}
         />
       </div>
       <span className="text-meta text-muted-foreground/70 leading-snug">
-        {provider.description}
+        {t(provider.description)}
       </span>
     </button>
   );
@@ -1489,19 +1462,14 @@ function ProviderIcon({ value, isSelected }: { value: STTProviderType; isSelecte
 // ── Universal Pause Threshold Setting ──
 
 function PauseThresholdSetting() {
+  const t = useT();
   const pauseThresholdMs = useConfigStore((s) => s.pauseThresholdMs);
   const setPauseThresholdMs = useConfigStore((s) => s.setPauseThresholdMs);
 
   return (
     <div className="rounded-xl border border-border/30 bg-card/50 p-5">
-      <h3 className="mb-1 text-sm font-semibold text-primary/80">
-        New Line Pause Duration
-      </h3>
-      <p className="mb-3 text-xs text-muted-foreground">
-        Start a new transcript line after no words detected for this duration.
-        Lower values create more lines; higher values create longer paragraphs.
-        Applies to all STT providers.
-      </p>
+      <h3 className="mb-1 text-sm font-semibold text-primary/80">{t("New Line Pause Duration")}</h3>
+      <p className="mb-3 text-xs text-muted-foreground">{t("Start a new transcript line after no words detected for this duration. Lower values create more lines; higher values create longer paragraphs. Applies to all STT providers.")}</p>
       <div className="flex items-center gap-3">
         <input
           type="range"
@@ -1513,12 +1481,11 @@ function PauseThresholdSetting() {
           className="h-1.5 flex-1 cursor-pointer appearance-none rounded-full bg-muted accent-primary"
         />
         <span className="min-w-[4rem] text-right text-xs font-mono text-primary tabular-nums">
-          {(pauseThresholdMs / 1000).toFixed(1)}s
-        </span>
+          {(pauseThresholdMs / 1000).toFixed(1)}{t("s")}</span>
       </div>
       <div className="mt-1.5 flex justify-between text-meta text-muted-foreground/70">
-        <span>0.5s (more lines)</span>
-        <span>5.0s (longer paragraphs)</span>
+        <span>{t("0.5s (more lines)")}</span>
+        <span>{t("5.0s (longer paragraphs)")}</span>
       </div>
     </div>
   );
@@ -1527,6 +1494,7 @@ function PauseThresholdSetting() {
 // ── Deepgram Advanced Settings ──
 
 function DeepgramAdvancedSettings() {
+  const t = useT();
   const deepgramConfig = useConfigStore((s) => s.deepgramConfig);
   const setDeepgramConfig = useConfigStore((s) => s.setDeepgramConfig);
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -1568,16 +1536,14 @@ function DeepgramAdvancedSettings() {
           <div className="flex h-5 w-5 items-center justify-center rounded bg-primary/10">
             <Settings2 className="h-3 w-3 text-primary" />
           </div>
-          <span className="text-xs font-semibold text-foreground">Deepgram Settings</span>
+          <span className="text-xs font-semibold text-foreground">{t("Deepgram Settings")}</span>
           {activePresetId !== "custom" && (
             <span className="ml-1 rounded border border-primary/30 bg-primary/10 px-1.5 py-0.5 text-meta font-semibold text-primary uppercase tracking-wide">
-              {DEEPGRAM_PRESETS.find((p) => p.id === activePresetId)?.label}
+              {t(DEEPGRAM_PRESETS.find((p) => p.id === activePresetId)?.label ?? "")}
             </span>
           )}
           {activePresetId === "custom" && (
-            <span className="ml-1 rounded border border-warning/30 bg-warning/10 px-1.5 py-0.5 text-meta font-semibold text-warning uppercase tracking-wide">
-              Custom
-            </span>
+            <span className="ml-1 rounded border border-warning/30 bg-warning/10 px-1.5 py-0.5 text-meta font-semibold text-warning uppercase tracking-wide">{t("Custom")}</span>
           )}
           {activeModel && (
             <span className="ml-auto text-meta text-muted-foreground/60">
@@ -1589,20 +1555,20 @@ function DeepgramAdvancedSettings() {
 
       {/* Presets */}
       <div className="px-5 py-3 border-b border-border/20 bg-muted/5">
-        <p className="mb-2 text-meta font-medium text-muted-foreground uppercase tracking-wider">Presets</p>
+        <p className="mb-2 text-meta font-medium text-muted-foreground uppercase tracking-wider">{t("Presets")}</p>
         <div className="flex flex-wrap gap-1.5">
           {DEEPGRAM_PRESETS.map((preset) => (
             <button
               key={preset.id}
               onClick={() => applyPreset(preset)}
-              title={preset.description}
+              title={t(preset.description)}
               className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-all ${
                 activePresetId === preset.id
                   ? "border-primary bg-primary/10 text-primary"
                   : "border-border/40 bg-card/50 text-muted-foreground hover:border-border/70 hover:text-foreground"
               }`}
             >
-              {preset.label}
+              {t(preset.label)}
             </button>
           ))}
         </div>
@@ -1610,7 +1576,7 @@ function DeepgramAdvancedSettings() {
 
       {/* Model Selection */}
       <div className="px-5 py-3 border-b border-border/20">
-        <label className="mb-1.5 block text-meta font-medium text-muted-foreground uppercase tracking-wider">Model</label>
+        <label className="mb-1.5 block text-meta font-medium text-muted-foreground uppercase tracking-wider">{t("Model")}</label>
         <div className="grid grid-cols-2 gap-1.5">
           {DEEPGRAM_MODELS.map((model) => {
             const tierColors: Record<string, string> = {
@@ -1636,10 +1602,10 @@ function DeepgramAdvancedSettings() {
                       {model.label}
                     </span>
                     {model.tier === "latest" && (
-                      <span className="rounded bg-success/10 px-1 py-0.5 text-[8px] font-bold text-success">NEW</span>
+                      <span className="rounded bg-success/10 px-1 py-0.5 text-[8px] font-bold text-success">{t("NEW")}</span>
                     )}
                   </div>
-                  <p className="text-meta text-muted-foreground/70 leading-tight mt-0.5">{model.description}</p>
+                  <p className="text-meta text-muted-foreground/70 leading-tight mt-0.5">{t(model.description)}</p>
                   <p className={`text-meta font-mono mt-0.5 ${tierColors[model.tier]}`}>${model.costPerMin.toFixed(4)}/min</p>
                 </div>
               </button>
@@ -1650,47 +1616,41 @@ function DeepgramAdvancedSettings() {
 
       {isFlux && (
         <div className="px-5 py-3 border-b border-border/20 bg-info/5">
-          <p className="text-xs text-foreground/90">
-            Flux tells NexQ when each speaker has finished, so Auto-Answer replies right away instead of
-            waiting 1.5 s, and can start on a likely finish.
-          </p>
-          <p className="mt-1 text-meta text-muted-foreground/80">
-            It doesn&apos;t tell speakers apart. NexQ streams silence to it, so quiet time counts toward
-            Deepgram usage. Muted time doesn&apos;t: muting closes the stream.
-          </p>
+          <p className="text-xs text-foreground/90">{t("Flux tells NexQ when each speaker has finished, so Auto-Answer replies right away instead of waiting 1.5 s, and can start on a likely finish.")}</p>
+          <p className="mt-1 text-meta text-muted-foreground/80">{t("It doesn't tell speakers apart. NexQ streams silence to it, so quiet time counts toward Deepgram usage. Muted time doesn't: muting closes the stream.")}</p>
         </div>
       )}
 
       {/* Core Feature Toggles (Nova only) */}
       {!isFlux && (<>
       <div className="px-5 py-3 border-b border-border/20">
-        <label className="mb-2 block text-meta font-medium text-muted-foreground uppercase tracking-wider">Features</label>
+        <label className="mb-2 block text-meta font-medium text-muted-foreground uppercase tracking-wider">{t("Features")}</label>
         <div className="space-y-2">
           <DeepgramToggle
-            label="Smart Format"
+            label={t("Smart Format")}
             param="smart_format"
-            description="Formats dates, times, numbers and adds paragraph breaks"
+            description={t("Formats dates, times, numbers and adds paragraph breaks")}
             checked={deepgramConfig.smart_format}
             onChange={(v) => updateField("smart_format", v)}
           />
           <DeepgramToggle
-            label="Interim Results"
+            label={t("Interim Results")}
             param="interim_results"
-            description="Show partial transcripts as you speak (lower latency feel)"
+            description={t("Show partial transcripts as you speak (lower latency feel)")}
             checked={deepgramConfig.interim_results}
             onChange={(v) => updateField("interim_results", v)}
           />
           <DeepgramToggle
-            label="Punctuation"
+            label={t("Punctuation")}
             param="punctuate"
-            description="Add punctuation and capitalization to the transcript"
+            description={t("Add punctuation and capitalization to the transcript")}
             checked={deepgramConfig.punctuate}
             onChange={(v) => updateField("punctuate", v)}
           />
           <DeepgramToggle
-            label="VAD Events"
+            label={t("VAD Events")}
             param="vad_events"
-            description="Emit events when speech starts/ends (improves endpointing)"
+            description={t("Emit events when speech starts/ends (improves endpointing)")}
             checked={deepgramConfig.vad_events}
             onChange={(v) => updateField("vad_events", v)}
           />
@@ -1701,7 +1661,7 @@ function DeepgramAdvancedSettings() {
       <div className="px-5 py-3 border-b border-border/20">
         <div className="flex items-center justify-between mb-2">
           <div>
-            <span className="text-xs font-medium text-foreground">Endpointing</span>
+            <span className="text-xs font-medium text-foreground">{t("Endpointing")}</span>
             <code className="ml-2 text-meta text-muted-foreground/60">endpointing=NUMBER</code>
           </div>
           <button
@@ -1718,8 +1678,8 @@ function DeepgramAdvancedSettings() {
         {deepgramConfig.endpointing !== null && (
           <>
             <div className="flex items-center justify-between mb-1">
-              <span className="text-meta text-muted-foreground">Silence threshold</span>
-              <span className="text-meta font-mono text-primary tabular-nums">{deepgramConfig.endpointing}ms</span>
+              <span className="text-meta text-muted-foreground">{t("Silence threshold")}</span>
+              <span className="text-meta font-mono text-primary tabular-nums">{deepgramConfig.endpointing}{t("ms")}</span>
             </div>
             <input
               type="range"
@@ -1731,16 +1691,14 @@ function DeepgramAdvancedSettings() {
               className="w-full h-1.5 rounded-full bg-muted appearance-none cursor-pointer accent-primary"
             />
             <div className="flex justify-between mt-0.5">
-              <span className="text-meta text-muted-foreground/70">10ms (fast)</span>
-              <span className="text-meta text-muted-foreground/70">2000ms (slow)</span>
+              <span className="text-meta text-muted-foreground/70">{t("10ms (fast)")}</span>
+              <span className="text-meta text-muted-foreground/70">{t("2000ms (slow)")}</span>
             </div>
-            <p className="mt-1 text-meta text-muted-foreground/60">
-              Returns transcript when this much silence is detected. 10–999ms gives best results.
-            </p>
+            <p className="mt-1 text-meta text-muted-foreground/60">{t("Returns transcript when this much silence is detected. 10–999ms gives best results.")}</p>
           </>
         )}
         {deepgramConfig.endpointing === null && (
-          <p className="text-meta text-muted-foreground/60">Disabled — server default endpointing used</p>
+          <p className="text-meta text-muted-foreground/60">{t("Disabled — server default endpointing used")}</p>
         )}
       </div>
       </>)}
@@ -1750,7 +1708,7 @@ function DeepgramAdvancedSettings() {
         onClick={() => setShowAdvanced(!showAdvanced)}
         className="flex w-full items-center justify-between px-5 py-2.5 text-xs text-muted-foreground hover:bg-accent/30 transition-colors"
       >
-        <span className="font-medium">Advanced Settings</span>
+        <span className="font-medium">{t("Advanced Settings")}</span>
         {showAdvanced ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
       </button>
 
@@ -1760,32 +1718,32 @@ function DeepgramAdvancedSettings() {
           <div className="px-5 py-3 border-b border-border/20 space-y-2">
             {!isFlux && (
               <DeepgramToggle
-                label="Tell remote speakers apart"
+                label={t("Tell remote speakers apart")}
                 param="diarize"
-                description="Labels each person on the other side of the call (Speaker 1, 2…). Never applied to your mic."
+                description={t("Labels each person on the other side of the call (Speaker 1, 2…). Never applied to your mic.")}
                 checked={deepgramConfig.diarize}
                 onChange={(v) => updateField("diarize", v)}
               />
             )}
             <DeepgramToggle
-              label="Numerals"
+              label={t("Numerals")}
               param="numerals"
-              description='Convert spoken numbers to digits ("nine hundred" → "900")'
+              description={t("Convert spoken numbers to digits (\"nine hundred\" → \"900\")")}
               checked={deepgramConfig.numerals}
               onChange={(v) => updateField("numerals", v)}
             />
             <DeepgramToggle
-              label="Profanity Filter"
+              label={t("Profanity Filter")}
               param="profanity_filter"
-              description="Remove profanity from the transcript"
+              description={t("Remove profanity from the transcript")}
               checked={deepgramConfig.profanity_filter}
               onChange={(v) => updateField("profanity_filter", v)}
             />
             {!isFlux && (
               <DeepgramToggle
-                label="Dictation"
+                label={t("Dictation")}
                 param="dictation"
-                description='Format spoken punctuation commands ("period" → ".")'
+                description={t("Format spoken punctuation commands (\"period\" → \".\")")}
                 checked={deepgramConfig.dictation}
                 onChange={(v) => updateField("dictation", v)}
               />
@@ -1795,28 +1753,24 @@ function DeepgramAdvancedSettings() {
           {/* Keyterm Prompting */}
           <div className="px-5 py-3">
             <div className="flex items-center justify-between mb-1">
-              <span className="text-xs font-medium text-foreground">Keyterm Prompting</span>
+              <span className="text-xs font-medium text-foreground">{t("Keyterm Prompting")}</span>
               <code className="text-meta text-muted-foreground/60">keyterm=TERM</code>
             </div>
-            <p className="mb-2 text-meta text-muted-foreground/70">
-              Boost recognition of specific words or phrases (product names, jargon). Up to 100 keyterms. Terms from Settings, Vocabulary are added after these, up to 100 in all (Nova-3 and Flux).
-            </p>
+            <p className="mb-2 text-meta text-muted-foreground/70">{t("Boost recognition of specific words or phrases (product names, jargon). Up to 100 keyterms. Terms from Settings, Vocabulary are added after these, up to 100 in all (Nova-3 and Flux).")}</p>
             <div className="flex gap-2 mb-2">
               <input
                 type="text"
                 value={keytermInput}
                 onChange={(e) => setKeytermInput(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter") addKeyterm(); }}
-                placeholder="Add keyterm or phrase…"
+                placeholder={t("Add keyterm or phrase…")}
                 className="flex-1 rounded-lg border border-border/50 bg-background px-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
               />
               <button
                 onClick={addKeyterm}
                 disabled={!keytermInput.trim() || deepgramConfig.keyterms.length >= 100}
                 className="rounded-lg border border-border/50 bg-background px-3 py-1.5 text-xs text-foreground transition-colors hover:bg-accent disabled:opacity-40"
-              >
-                Add
-              </button>
+              >{t("Add")}</button>
             </div>
             {deepgramConfig.keyterms.length > 0 && (
               <div className="flex flex-wrap gap-1.5">
@@ -1837,7 +1791,7 @@ function DeepgramAdvancedSettings() {
               </div>
             )}
             {deepgramConfig.keyterms.length === 0 && (
-              <p className="text-meta text-muted-foreground/70">No keyterms — model uses default recognition</p>
+              <p className="text-meta text-muted-foreground/70">{t("No keyterms — model uses default recognition")}</p>
             )}
           </div>
         </div>
@@ -1991,6 +1945,7 @@ function groqConfigMatchesPreset(config: GroqConfig, preset: GroqConfig): boolea
 // ── Groq Advanced Settings ──
 
 function GroqAdvancedSettings() {
+  const t = useT();
   const groqConfig = useConfigStore((s) => s.groqConfig);
   const setGroqConfig = useConfigStore((s) => s.setGroqConfig);
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -2017,45 +1972,39 @@ function GroqAdvancedSettings() {
           <div className="flex h-5 w-5 items-center justify-center rounded bg-primary/10">
             <Settings2 className="h-3 w-3 text-primary" />
           </div>
-          <span className="text-xs font-semibold text-foreground">Groq Whisper Settings</span>
+          <span className="text-xs font-semibold text-foreground">{t("Groq Whisper Settings")}</span>
           {activePresetId !== "custom" && (
             <span className="ml-1 rounded border border-primary/30 bg-primary/10 px-1.5 py-0.5 text-meta font-semibold text-primary uppercase tracking-wide">
-              {GROQ_PRESETS.find((p) => p.id === activePresetId)?.label}
+              {t(GROQ_PRESETS.find((p) => p.id === activePresetId)?.label ?? "")}
             </span>
           )}
           {activePresetId === "custom" && (
-            <span className="ml-1 rounded border border-warning/30 bg-warning/10 px-1.5 py-0.5 text-meta font-semibold text-warning uppercase tracking-wide">
-              Custom
-            </span>
+            <span className="ml-1 rounded border border-warning/30 bg-warning/10 px-1.5 py-0.5 text-meta font-semibold text-warning uppercase tracking-wide">{t("Custom")}</span>
           )}
           {activeModel && (
             <span className="ml-auto text-meta text-muted-foreground/60">
-              ${activeModel.costPerHour.toFixed(3)}/hr · {activeModel.speedFactor} real-time
-            </span>
+              ${activeModel.costPerHour.toFixed(3)}/hr · {activeModel.speedFactor}{" " + t("real-time")}</span>
           )}
         </div>
-        <p className="mt-1.5 text-meta text-muted-foreground/60 leading-tight">
-          Batch mode — audio is accumulated and sent every {groqConfig.segment_duration_secs}s.
-          Expect {groqConfig.segment_duration_secs + 1}–{groqConfig.segment_duration_secs + 2}s total latency.
-        </p>
+        <p className="mt-1.5 text-meta text-muted-foreground/60 leading-tight">{t("Batch mode — audio is accumulated and sent every") + " "}{groqConfig.segment_duration_secs}{t("s. Expect") + " "}{groqConfig.segment_duration_secs + 1}–{groqConfig.segment_duration_secs + 2}{t("s total latency.")}</p>
       </div>
 
       {/* Presets */}
       <div className="px-5 py-3 border-b border-border/20 bg-muted/5">
-        <p className="mb-2 text-meta font-medium text-muted-foreground uppercase tracking-wider">Presets</p>
+        <p className="mb-2 text-meta font-medium text-muted-foreground uppercase tracking-wider">{t("Presets")}</p>
         <div className="flex flex-wrap gap-1.5">
           {GROQ_PRESETS.map((preset) => (
             <button
               key={preset.id}
               onClick={() => applyPreset(preset)}
-              title={preset.description}
+              title={t(preset.description)}
               className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition-all ${
                 activePresetId === preset.id
                   ? "border-primary bg-primary/10 text-primary"
                   : "border-border/40 bg-card/50 text-muted-foreground hover:border-border/70 hover:text-foreground"
               }`}
             >
-              {preset.label}
+              {t(preset.label)}
             </button>
           ))}
         </div>
@@ -2063,7 +2012,7 @@ function GroqAdvancedSettings() {
 
       {/* Model Selection */}
       <div className="px-5 py-3 border-b border-border/20">
-        <label className="mb-1.5 block text-meta font-medium text-muted-foreground uppercase tracking-wider">Model</label>
+        <label className="mb-1.5 block text-meta font-medium text-muted-foreground uppercase tracking-wider">{t("Model")}</label>
         <div className="grid grid-cols-2 gap-1.5">
           {GROQ_MODELS.map((model) => (
             <button
@@ -2081,13 +2030,13 @@ function GroqAdvancedSettings() {
                     {model.label}
                   </span>
                   {model.id === "whisper-large-v3-turbo" && (
-                    <span className="rounded bg-success/10 px-1 py-0.5 text-[8px] font-bold text-success">FAST</span>
+                    <span className="rounded bg-success/10 px-1 py-0.5 text-[8px] font-bold text-success">{t("FAST")}</span>
                   )}
                   {model.id === "whisper-large-v3" && (
-                    <span className="rounded bg-info/10 px-1 py-0.5 text-[8px] font-bold text-info">BEST</span>
+                    <span className="rounded bg-info/10 px-1 py-0.5 text-[8px] font-bold text-info">{t("BEST")}</span>
                   )}
                 </div>
-                <p className="text-meta text-muted-foreground/70 leading-tight mt-0.5">{model.description}</p>
+                <p className="text-meta text-muted-foreground/70 leading-tight mt-0.5">{t(model.description)}</p>
                 <div className="flex items-center gap-2 mt-0.5">
                   <span className="text-meta font-mono text-success">${model.costPerHour.toFixed(3)}/hr</span>
                   <span className="text-meta text-muted-foreground/70">{model.speedFactor}</span>
@@ -2102,13 +2051,13 @@ function GroqAdvancedSettings() {
       <div className="px-5 py-3 border-b border-border/20">
         <div className="flex items-center justify-between mb-2">
           <div>
-            <span className="text-xs font-medium text-foreground">Batch Duration</span>
-            <code className="ml-2 text-meta text-muted-foreground/60">segment={groqConfig.segment_duration_secs}s</code>
+            <span className="text-xs font-medium text-foreground">{t("Batch Duration")}</span>
+            <code className="ml-2 text-meta text-muted-foreground/60">segment={groqConfig.segment_duration_secs}{t("s")}</code>
           </div>
         </div>
         <div className="flex items-center justify-between mb-1">
-          <span className="text-meta text-muted-foreground">Audio accumulation time</span>
-          <span className="text-meta font-mono text-primary tabular-nums">{groqConfig.segment_duration_secs.toFixed(1)}s</span>
+          <span className="text-meta text-muted-foreground">{t("Audio accumulation time")}</span>
+          <span className="text-meta font-mono text-primary tabular-nums">{groqConfig.segment_duration_secs.toFixed(1)}{t("s")}</span>
         </div>
         <input
           type="range"
@@ -2120,12 +2069,10 @@ function GroqAdvancedSettings() {
           className="w-full h-1.5 rounded-full bg-muted appearance-none cursor-pointer accent-primary"
         />
         <div className="flex justify-between mt-0.5">
-          <span className="text-meta text-muted-foreground/70">2s (fast, less context)</span>
-          <span className="text-meta text-muted-foreground/70">15s (slow, more context)</span>
+          <span className="text-meta text-muted-foreground/70">{t("2s (fast, less context)")}</span>
+          <span className="text-meta text-muted-foreground/70">{t("15s (slow, more context)")}</span>
         </div>
-        <p className="mt-1 text-meta text-muted-foreground/60">
-          Shorter = faster responses but less context per API call. Minimum billed: 10s.
-        </p>
+        <p className="mt-1 text-meta text-muted-foreground/60">{t("Shorter = faster responses but less context per API call. Minimum billed: 10s.")}</p>
       </div>
 
       {/* Advanced toggle */}
@@ -2133,7 +2080,7 @@ function GroqAdvancedSettings() {
         onClick={() => setShowAdvanced(!showAdvanced)}
         className="flex w-full items-center justify-between px-5 py-2.5 text-xs text-muted-foreground hover:bg-accent/30 transition-colors"
       >
-        <span className="font-medium">Advanced Settings</span>
+        <span className="font-medium">{t("Advanced Settings")}</span>
         {showAdvanced ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
       </button>
 
@@ -2143,7 +2090,7 @@ function GroqAdvancedSettings() {
           <div className="px-5 py-3 border-b border-border/20">
             <div className="flex items-center justify-between mb-1">
               <div className="flex items-center gap-1.5">
-                <span className="text-xs font-medium text-foreground">Temperature</span>
+                <span className="text-xs font-medium text-foreground">{t("Temperature")}</span>
                 <code className="text-meta text-muted-foreground/70">temperature={groqConfig.temperature}</code>
               </div>
               <span className="text-meta font-mono text-primary tabular-nums">{groqConfig.temperature.toFixed(1)}</span>
@@ -2158,18 +2105,16 @@ function GroqAdvancedSettings() {
               className="w-full h-1.5 rounded-full bg-muted appearance-none cursor-pointer accent-primary"
             />
             <div className="flex justify-between mt-0.5">
-              <span className="text-meta text-muted-foreground/70">0 (deterministic)</span>
-              <span className="text-meta text-muted-foreground/70">1 (creative)</span>
+              <span className="text-meta text-muted-foreground/70">{t("0 (deterministic)")}</span>
+              <span className="text-meta text-muted-foreground/70">{t("1 (creative)")}</span>
             </div>
-            <p className="mt-1 text-meta text-muted-foreground/60">
-              Lower values give more consistent results. 0 is recommended for transcription.
-            </p>
+            <p className="mt-1 text-meta text-muted-foreground/60">{t("Lower values give more consistent results. 0 is recommended for transcription.")}</p>
           </div>
 
           {/* Response Format */}
           <div className="px-5 py-3 border-b border-border/20">
             <div className="flex items-center gap-1.5 mb-2">
-              <span className="text-xs font-medium text-foreground">Response Format</span>
+              <span className="text-xs font-medium text-foreground">{t("Response Format")}</span>
               <code className="text-meta text-muted-foreground/70">response_format={groqConfig.response_format}</code>
             </div>
             <div className="flex gap-1.5">
@@ -2189,32 +2134,32 @@ function GroqAdvancedSettings() {
                       : "border-border/40 bg-card/50 text-muted-foreground hover:border-border/70 hover:text-foreground"
                   }`}
                 >
-                  {fmt === "json" ? "JSON" : fmt === "verbose_json" ? "Verbose JSON" : "Text"}
+                  {fmt === "json" ? "JSON" : fmt === "verbose_json" ? t("Verbose JSON") : t("Text")}
                 </button>
               ))}
             </div>
             <p className="mt-1.5 text-meta text-muted-foreground/60">
               {groqConfig.response_format === "verbose_json"
-                ? "Includes segment/word timestamps, confidence scores, and no-speech probability"
+                ? t("Includes segment/word timestamps, confidence scores, and no-speech probability")
                 : groqConfig.response_format === "text"
-                  ? "Plain text output only — no metadata"
-                  : "Standard JSON with text field"}
+                  ? t("Plain text output only — no metadata")
+                  : t("Standard JSON with text field")}
             </p>
           </div>
 
           {/* Timestamp Granularities — only for verbose_json */}
           {groqConfig.response_format === "verbose_json" && (
             <div className="px-5 py-3 border-b border-border/20">
-              <span className="text-xs font-medium text-foreground mb-2 block">Timestamp Granularities</span>
+              <span className="text-xs font-medium text-foreground mb-2 block">{t("Timestamp Granularities")}</span>
               <div className="space-y-2">
                 {(["segment", "word"] as const).map((gran) => (
                   <DeepgramToggle
                     key={gran}
-                    label={gran === "segment" ? "Segment Timestamps" : "Word Timestamps"}
+                    label={gran === "segment" ? t("Segment Timestamps") : t("Word Timestamps")}
                     param={`timestamp_granularities[]=${gran}`}
                     description={gran === "segment"
-                      ? "Include start/end times for each segment"
-                      : "Include start/end times for each word"}
+                      ? t("Include start/end times for each segment")
+                      : t("Include start/end times for each word")}
                     checked={groqConfig.timestamp_granularities.includes(gran)}
                     onChange={(v) => {
                       const current = groqConfig.timestamp_granularities;
@@ -2232,23 +2177,20 @@ function GroqAdvancedSettings() {
           {/* Prompt */}
           <div className="px-5 py-3">
             <div className="flex items-center justify-between mb-1">
-              <span className="text-xs font-medium text-foreground">Prompt</span>
+              <span className="text-xs font-medium text-foreground">{t("Prompt")}</span>
               <code className="text-meta text-muted-foreground/60">prompt</code>
             </div>
-            <p className="mb-2 text-meta text-muted-foreground/70">
-              Guide transcription style, spelling, or context. Up to 224 tokens. Must match audio language.
-            </p>
+            <p className="mb-2 text-meta text-muted-foreground/70">{t("Guide transcription style, spelling, or context. Up to 224 tokens. Must match audio language.")}</p>
             <textarea
               value={groqConfig.prompt}
               onChange={(e) => updateField("prompt", e.target.value)}
-              placeholder="e.g., NexQ, Tauri, WASAPI, transcription..."
+              placeholder={t("e.g., NexQ, Tauri, WASAPI, transcription...")}
               rows={2}
               className="w-full rounded-lg border border-border/50 bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20 resize-none"
             />
             {groqConfig.prompt && (
               <p className="mt-1 text-meta text-muted-foreground/70">
-                ~{Math.ceil(groqConfig.prompt.length / 4)} tokens (max 224)
-              </p>
+                ~{Math.ceil(groqConfig.prompt.length / 4)}{" " + t("tokens (max 224)")}</p>
             )}
           </div>
         </div>
@@ -2260,6 +2202,7 @@ function GroqAdvancedSettings() {
 // ── Dual-Pass Settings ──
 
 function DualPassSettings() {
+  const t = useT();
   const dualPass = useConfigStore((s) => s.whisperDualPass);
   const setDualPass = useConfigStore((s) => s.setWhisperDualPass);
 
@@ -2269,17 +2212,12 @@ function DualPassSettings() {
 
   return (
     <div className="rounded-xl border border-border/30 bg-card/50 p-5">
-      <h3 className="mb-1 text-sm font-semibold text-primary/80">
-        Transcription Tuning
-      </h3>
-      <p className="mb-4 text-meta text-muted-foreground">
-        Dual-pass: fast pass shows words immediately, correction pass refines.
-        Changes apply instantly.
-      </p>
+      <h3 className="mb-1 text-sm font-semibold text-primary/80">{t("Transcription Tuning")}</h3>
+      <p className="mb-4 text-meta text-muted-foreground">{t("Dual-pass: fast pass shows words immediately, correction pass refines. Changes apply instantly.")}</p>
 
       <div className="space-y-4">
         <SliderSetting
-          label="Fast pass interval"
+          label={t("Fast pass interval")}
           value={dualPass.shortChunkSecs}
           min={0.5}
           max={3.0}
@@ -2289,7 +2227,7 @@ function DualPassSettings() {
           onChange={(v) => update("shortChunkSecs", v)}
         />
         <SliderSetting
-          label="Correction interval"
+          label={t("Correction interval")}
           value={dualPass.longChunkSecs}
           min={2.0}
           max={8.0}
@@ -2299,7 +2237,7 @@ function DualPassSettings() {
           onChange={(v) => update("longChunkSecs", v)}
         />
         <SliderSetting
-          label="Pause for new line"
+          label={t("Pause for new line")}
           value={dualPass.pauseSecs}
           min={0.5}
           max={3.0}

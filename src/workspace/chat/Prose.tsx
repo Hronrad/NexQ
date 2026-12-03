@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { memo, useMemo, type ComponentType, type ReactNode } from "react";
 import ReactMarkdown, { defaultUrlTransform, type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -31,9 +32,10 @@ export function CitationChip({
   live: boolean;
   onOpen?: OpenCitation;
 }) {
+  const tUi = useT("workspace");
   if (!citation) {
     return live ? (
-      <span className={cn(chipClass, "bg-muted text-muted-foreground")} aria-label={`Source ${tag}`}>
+      <span className={cn(chipClass, "bg-muted text-muted-foreground")} aria-label={tUi("Source {tag}", { tag })}>
         {tag}
       </span>
     ) : (
@@ -48,7 +50,7 @@ export function CitationChip({
         <span
           tabIndex={0}
           role="note"
-          aria-label={`Source ${tag}: ${reason}`}
+          aria-label={tUi("Source {tag}: {reason}", { tag, reason })}
           className={cn(chipClass, "cursor-default bg-muted text-muted-foreground line-through outline-none ui-focus")}
         >
           {tag}
@@ -68,7 +70,7 @@ export function CitationChip({
       <button
         type="button"
         onClick={() => onOpen?.(citation)}
-        aria-label={`Source ${tag}: ${citationWhere(citation)}`}
+        aria-label={tUi("Source {tag}: {value}", { tag, value: citationWhere(citation) })}
         className={cn(
           chipClass,
           "cursor-pointer bg-accent text-foreground/85 outline-none transition-colors hover:bg-accent/70 hover:text-foreground ui-focus",

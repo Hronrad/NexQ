@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 // The bar that appears at the bottom of the transcript while lines are picked:
 // the count, the actions that take the lines as their subject, an Ask box for a
 // question about them, and Clear. The same actions as the assistant's buttons,
@@ -13,7 +14,8 @@ import { useStreamStore } from "../stores/streamStore";
 import { useTranscriptStore } from "../stores/transcriptStore";
 import { useAutoAnswerRunning } from "../lib/autoAnswer";
 import { modeHotkey } from "../lib/hotkeys";
-import { askAboutSelection, selectedLinesLabel, SELECTION_MODES } from "../lib/transcriptSelection";
+import { getModeLabel } from "../lib/utils";
+import { askAboutSelection, SELECTION_MODES } from "../lib/transcriptSelection";
 import type { IntelligenceMode } from "../lib/types";
 
 /** An action button of the bar: the look of the assistant's mode buttons. */
@@ -23,6 +25,7 @@ const ACTION = `${ACTION_BASE} text-muted-foreground/60 hover:bg-accent/50 hover
 const ACTION_ON = `${ACTION_BASE} bg-info/10 text-info`;
 
 export function SelectionBar({ count }: { count: number }) {
+  const tr = useT("meeting");
   const actions = useAIActionsStore((s) => s.configs.actions);
   const hotkeys = useConfigStore((s) => s.hotkeys);
   const streaming = useStreamStore((s) => s.isStreaming || s.phase === "sending");
@@ -44,9 +47,10 @@ export function SelectionBar({ count }: { count: number }) {
       SELECTION_MODES.flatMap((mode) => {
         const cfg = actions[mode];
         if (!cfg || !cfg.visible) return [];
-        return [{ mode, label: cfg.name, key: modeHotkey(mode as IntelligenceMode, hotkeys), Icon: MODE_ICONS[mode] }];
+        const label = cfg.name === getModeLabel(mode) ? tr(cfg.name) : cfg.name;
+        return [{ mode, label, key: modeHotkey(mode as IntelligenceMode, hotkeys), Icon: MODE_ICONS[mode] }];
       }),
-    [actions, hotkeys],
+    [actions, hotkeys, tr],
   );
 
   const clear = () => useTranscriptStore.getState().clearSelection();
@@ -62,14 +66,17 @@ export function SelectionBar({ count }: { count: number }) {
 
   const askCfg = actions.AskQuestion;
   const askVisible = !askCfg || askCfg.visible;
+  const defaultAsk = getModeLabel("AskQuestion");
+  const askName = askCfg?.name ?? defaultAsk;
+  const askLabel = askName === defaultAsk ? tr(askName) : askName;
 
   return (
     <div className="pointer-events-none absolute inset-x-2 bottom-2 z-10 flex justify-center">
       {/* One polite announcement per change of the count, for screen readers */}
-      <span className="sr-only" role="status">{selectedLinesLabel(count)}</span>
+      <span className="sr-only" role="status">{tr(count === 1 ? "{count} selected line" : "{count} selected lines", { count })}</span>
       <div
         role="group"
-        aria-label="Selected transcript lines"
+        aria-label={tr("Selected transcript lines")}
         className="selection-bar-enter pointer-events-auto flex max-w-full flex-col gap-1 rounded-xl border border-border/60 bg-popover/95 p-1 shadow-lg backdrop-blur-md"
         // Keys typed or pressed here are not meeting shortcuts. Escape closes the Ask box first, then clears.
         onKeyDown={(e) => {
@@ -96,8 +103,8 @@ export function SelectionBar({ count }: { count: number }) {
                   send();
                 }
               }}
-              placeholder="Ask about these lines"
-              aria-label="Ask about the selected lines"
+              placeholder={tr("Ask about these lines")}
+              aria-label={tr("Ask about the selected lines")}
               maxLength={2000}
               autoFocus
               className="min-w-0 flex-1 bg-transparent text-xs text-foreground/90 outline-none placeholder:text-muted-foreground/50"
@@ -106,7 +113,7 @@ export function SelectionBar({ count }: { count: number }) {
               type="button"
               onClick={send}
               disabled={!typed.trim()}
-              aria-label="Send question about the selected lines"
+              aria-label={tr("Send question about the selected lines")}
               className="rounded-md p-1 text-info/60 transition-colors hover:bg-info/10 hover:text-info disabled:cursor-not-allowed disabled:opacity-30"
             >
               <Send className="h-3 w-3" aria-hidden="true" />
@@ -115,17 +122,17 @@ export function SelectionBar({ count }: { count: number }) {
         )}
         <div className="flex flex-wrap items-center justify-center gap-0.5">
           <span className="px-2 text-meta font-semibold tabular-nums text-foreground" aria-hidden="true">
-            {count} selected
+            {tr("{count} selected", { count })}
           </span>
           {modes.map(({ mode, label, key, Icon }) => {
             const name = key ? `${label} (${key})` : label;
             return (
-              <Tooltip key={mode} content={`${name} about the selected lines`}>
+              <Tooltip key={mode} content={tr("{action} about the selected lines", { action: name })}>
                 <button
                   type="button"
                   onClick={() => askAboutSelection(mode)}
                   disabled={locked}
-                  aria-label={`${name}, about the selected lines`}
+                  aria-label={tr("{action}, about the selected lines", { action: name })}
                   className={ACTION}
                 >
                   <Icon className="h-3 w-3" aria-hidden="true" />
@@ -135,22 +142,22 @@ export function SelectionBar({ count }: { count: number }) {
             );
           })}
           {askVisible && (
-            <Tooltip content={`${askCfg?.name ?? "Ask"} a question about the selected lines`}>
+            <Tooltip content={tr("{action} a question about the selected lines", { action: askLabel })}>
               <button
                 type="button"
                 onClick={() => setAskOpen((open) => !open)}
                 disabled={locked}
                 aria-pressed={askOpen}
-                aria-label={`${askCfg?.name ?? "Ask"} a question about the selected lines`}
+                aria-label={tr("{action} a question about the selected lines", { action: askLabel })}
                 className={askOpen ? ACTION_ON : ACTION}
               >
                 <HelpCircle className="h-3 w-3" aria-hidden="true" />
-                <span>{askCfg?.name ?? "Ask"}</span>
+                <span>{askLabel}</span>
               </button>
             </Tooltip>
           )}
-          <Tooltip content="Clear selection (Esc)">
-            <button type="button" onClick={clear} aria-label="Clear selection" className={`${ACTION} px-1.5`}>
+          <Tooltip content={tr("Clear selection (Esc)")}>
+            <button type="button" onClick={clear} aria-label={tr("Clear selection")} className={`${ACTION} px-1.5`}>
               <X className="h-3 w-3" aria-hidden="true" />
             </button>
           </Tooltip>

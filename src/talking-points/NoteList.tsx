@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import { GripVertical, MoreHorizontal, Sparkles } from "lucide-react";
 import type { TalkingPoint } from "../lib/types";
@@ -32,6 +33,7 @@ interface Drag {
  * Move down too, so nothing needs a pointer.
  */
 export function NoteList({ notes, selectedId, onSelect, onReorder, onDuplicate, onCopy, onDelete, reorderable = true }: Props) {
+  const tr = useT("meeting");
   const rows = useRef(new Map<string, HTMLLIElement>());
   const grips = useRef(new Map<string, HTMLButtonElement>());
   const [drag, setDrag] = useState<Drag | null>(null);
@@ -109,22 +111,22 @@ export function NoteList({ notes, selectedId, onSelect, onReorder, onDuplicate, 
 
   return (
     <>
-      <ul role="list" aria-label="Notes" className="relative space-y-0.5">
+      <ul role="list" aria-label={tr("Notes")} className="relative space-y-0.5">
         {notes.map((n, i) => {
           const selected = n.id === selectedId;
           const dragging = drag?.id === n.id;
           const words = countWords(n.plain_text);
           const items: MenuItemSpec[] = [
-            { id: "dup", label: "Duplicate", onSelect: () => onDuplicate(n.id) },
-            { id: "copy", label: "Copy to another workspace", onSelect: () => onCopy(n.id) },
+            { id: "dup", label: tr("Duplicate"), onSelect: () => onDuplicate(n.id) },
+            { id: "copy", label: tr("Copy to another workspace"), onSelect: () => onCopy(n.id) },
             // a position only means something in the manual order, and not while the list is filtered
             ...(reorderable
               ? [
-                  { id: "up", label: "Move up", disabled: i === 0, separatorBefore: true, onSelect: () => move(n.id, -1) },
-                  { id: "down", label: "Move down", disabled: i === notes.length - 1, onSelect: () => move(n.id, 1) },
+                  { id: "up", label: tr("Move up"), disabled: i === 0, separatorBefore: true, onSelect: () => move(n.id, -1) },
+                  { id: "down", label: tr("Move down"), disabled: i === notes.length - 1, onSelect: () => move(n.id, 1) },
                 ]
               : []),
-            { id: "del", label: "Delete", danger: true, separatorBefore: true, onSelect: () => onDelete(n.id) },
+            { id: "del", label: tr("Delete"), danger: true, separatorBefore: true, onSelect: () => onDelete(n.id) },
           ];
           // the row the drag would drop on gets a line above or below it
           const showLine = drag && drag.target === i && drag.from !== i;
@@ -158,7 +160,7 @@ export function NoteList({ notes, selectedId, onSelect, onReorder, onDuplicate, 
                     else grips.current.delete(n.id);
                   }}
                   type="button"
-                  aria-label={`Reorder ${n.title}. Press the up or down arrow, or drag.`}
+                  aria-label={tr("Reorder {title}. Press the up or down arrow, or drag.", { title: n.title })}
                   onPointerDown={(e) => onGripDown(e, n.id)}
                   onPointerMove={onGripMove}
                   onPointerUp={() => finish(true)}
@@ -188,20 +190,20 @@ export function NoteList({ notes, selectedId, onSelect, onReorder, onDuplicate, 
                   {n.in_context && (
                     <span className="inline-flex min-w-0 items-center gap-1 font-medium text-primary-text">
                       <Sparkles className="h-3 w-3 shrink-0" aria-hidden />
-                      <span className="truncate">AI context</span>
+                      <span className="truncate">{tr("AI context")}</span>
                     </span>
                   )}
                 </span>
               </button>
               <Menu
-                label={`Actions for ${n.title}`}
+                label={tr("Actions for {title}", { title: n.title })}
                 align="end"
                 items={items}
                 renderTrigger={(props) => (
                   <button
                     {...props}
                     type="button"
-                    aria-label={`Actions for ${n.title}`}
+                    aria-label={tr("Actions for {title}", { title: n.title })}
                     className="mr-1.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-background/70 hover:text-foreground ui-focus ui-r-md"
                   >
                     <MoreHorizontal className="h-4 w-4" aria-hidden />

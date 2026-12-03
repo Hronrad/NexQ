@@ -1,3 +1,4 @@
+import { useLocale, useT, type Translate } from "@/i18n";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { cn } from "../lib/utils";
 import { hueColor } from "../ui/hues";
@@ -31,18 +32,20 @@ const FULL_SHAPE = { pitch: 7, bar: 4 };
 const MINI_SHAPE = { pitch: 5, bar: 3 };
 const MIN_SHARE = 0.22;
 
-function formatDuration(s: number | null): string {
-  if (!s || s <= 0) return "length unknown";
+function formatDuration(s: number | null, t: Translate): string {
+  if (!s || s <= 0) return t("length unknown");
   const m = Math.round(s / 60);
-  if (m < 1) return "under a minute";
-  if (m < 60) return `${m} min`;
+  if (m < 1) return t("under a minute");
+  if (m < 60) return t("{count} min", { count: m });
   const h = Math.floor(m / 60);
-  return `${h} h ${m % 60 ? `${m % 60} min` : ""}`.trim();
+  return m % 60
+    ? t("{hours} h {minutes} min", { hours: h, minutes: m % 60 })
+    : t("{hours} h", { hours: h });
 }
 
-function formatDate(d: string): string {
+function formatDate(d: string, locale?: string): string {
   const t = new Date(d);
-  return Number.isNaN(t.getTime()) ? d : t.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  return Number.isNaN(t.getTime()) ? d : t.toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric" });
 }
 
 /** Bar height share: square root of length so a long call does not flatten the rest, with a clear floor. */
@@ -52,7 +55,7 @@ export function meetingBarShare(seconds: number | null, longest: number): number
 }
 
 /** Month labels: at the first meeting of each month, skipping any that would touch the one before. */
-export function monthTicks(dates: string[], minGapBars = 8): Array<{ index: number; label: string }> {
+export function monthTicks(dates: string[], minGapBars = 8, locale?: string): Array<{ index: number; label: string }> {
   const out: Array<{ index: number; label: string }> = [];
   let lastKey = "";
   let lastIndex = -Infinity;
@@ -63,8 +66,12 @@ export function monthTicks(dates: string[], minGapBars = 8): Array<{ index: numb
     if (key === lastKey) return;
     lastKey = key;
     if (i - lastIndex < minGapBars) return;
-    const month = t.toLocaleDateString(undefined, { month: "short" });
-    out.push({ index: i, label: t.getMonth() === 0 || out.length === 0 ? `${month} ${t.getFullYear()}` : month });
+    const month = t.toLocaleDateString(locale, { month: "short" });
+    const includeYear = t.getMonth() === 0 || out.length === 0;
+    const label = includeYear
+      ? locale ? t.toLocaleDateString(locale, { year: "numeric", month: "short" }) : `${month} ${t.getFullYear()}`
+      : month;
+    out.push({ index: i, label });
     lastIndex = i;
   });
   return out;
@@ -77,13 +84,15 @@ export function monthTicks(dates: string[], minGapBars = 8): Array<{ index: numb
  * hover and focus. Long histories scroll, starting at the newest.
  */
 export function MeetingWave({ meetings, onOpen, hue = null, height = 32, mini = false, className }: MeetingWaveProps) {
+  const t = useT();
+  const locale = useLocale() === "zh-CN" ? "zh-CN" : undefined;
   const { pitch: PITCH, bar: BAR } = mini ? MINI_SHAPE : FULL_SHAPE;
   const ordered = useMemo(
     () => [...meetings].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()),
     [meetings],
   );
   const longest = useMemo(() => Math.max(0, ...ordered.map((m) => m.duration_seconds ?? 0)), [ordered]);
-  const ticks = useMemo(() => monthTicks(ordered.map((m) => m.date)), [ordered]);
+  const ticks = useMemo(() => monthTicks(ordered.map((m) => m.date), undefined, locale), [ordered, locale]);
   const [focusIdx, setFocusIdx] = useState(Math.max(ordered.length - 1, 0));
   const [tip, setTip] = useState<{ id: string; anchor: Anchor } | null>(null);
   const [fade, setFade] = useState({ left: false, right: false });
@@ -155,7 +164,7 @@ export function MeetingWave({ meetings, onOpen, hue = null, height = 32, mini = 
         <div className="shrink-0">
           <div
             role="group"
-            aria-label={`${ordered.length} meetings, oldest to newest. Use the left and right arrow keys.`}
+            aria-label={t("{count} meetings, oldest to newest. Use the left and right arrow keys.", { count: ordered.length })}
             onKeyDown={onKey}
             className="flex"
             style={{ height }}
@@ -168,7 +177,11 @@ export function MeetingWave({ meetings, onOpen, hue = null, height = 32, mini = 
                 }}
                 type="button"
                 tabIndex={i === at ? 0 : -1}
-                aria-label={`${m.title}, ${formatDate(m.date)}, ${formatDuration(m.duration_seconds)}`}
+                aria-label={t("{title}, {date}, {duration}", {
+                  title: m.title,
+                  date: formatDate(m.date, locale),
+                  duration: formatDuration(m.duration_seconds, t),
+                })}
                 onClick={() => onOpen(m.id)}
                 onFocus={(e) => {
                   setFocusIdx(i);
@@ -213,7 +226,7 @@ export function MeetingWave({ meetings, onOpen, hue = null, height = 32, mini = 
         <TooltipBubble anchor={tip.anchor}>
           <span className="block font-medium">{tipMeeting.title}</span>
           <span className="block text-muted-foreground">
-            {formatDate(tipMeeting.date)}, {formatDuration(tipMeeting.duration_seconds)}
+            {t("{date}, {duration}", { date: formatDate(tipMeeting.date, locale), duration: formatDuration(tipMeeting.duration_seconds, t) })}
           </span>
         </TooltipBubble>
       )}

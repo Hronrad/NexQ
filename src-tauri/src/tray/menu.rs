@@ -3,10 +3,12 @@ use tauri::{
     AppHandle, Wry,
 };
 
+use crate::interface_locale::text;
+
 /// One row of a tray menu.
 pub(crate) enum Entry {
-    /// A clickable item: menu id (handled in lib.rs `on_menu_event`) and label.
-    Item(&'static str, &'static str),
+    /// A clickable item with a stable menu ID and both interface labels.
+    Item(&'static str, &'static str, &'static str),
     /// "Hide from Screen Share" (stealth mode), checked while it is on.
     ScreenShare,
     Separator,
@@ -17,52 +19,58 @@ use Entry::{Item, ScreenShare, Separator};
 /// Idle: opening the dashboard comes first, since NexQ has no taskbar
 /// button under stealth mode and the tray is the way back to it.
 pub(crate) const IDLE_MENU: &[Entry] = &[
-    Item("open_dashboard", "Open Dashboard"),
-    Item("start_meeting", "Start Meeting"),
+    Item("open_dashboard", "Open Dashboard", "打开主界面"),
+    Item("start_meeting", "Start Meeting", "开始会议"),
     Separator,
-    Item("copy_ai_answer", "Copy Last AI Answer"),
-    Item("copy_action_items", "Copy Action Items"),
-    Item("copy_summary", "Copy Summary"),
-    Item("copy_transcript", "Copy Transcript"),
+    Item("copy_ai_answer", "Copy Last AI Answer", "复制最近的 AI 回答"),
+    Item("copy_action_items", "Copy Action Items", "复制待办事项"),
+    Item("copy_summary", "Copy Summary", "复制会议摘要"),
+    Item("copy_transcript", "Copy Transcript", "复制转录稿"),
     Separator,
     ScreenShare,
-    Item("bring_windows", "Bring windows to this screen"),
-    Item("settings", "Settings"),
-    Item("quit", "Quit NexQ"),
+    Item("bring_windows", "Bring windows to this screen", "将窗口移到此显示器"),
+    Item("settings", "Settings", "设置"),
+    Item("quit", "Quit NexQ", "退出 NexQ"),
 ];
 
 /// During a meeting: back to the meeting or to the dashboard first.
 pub(crate) const MEETING_MENU: &[Entry] = &[
-    Item("show_overlay", "Show Overlay"),
-    Item("open_dashboard", "Open Dashboard"),
+    Item("show_overlay", "Show Overlay", "显示悬浮窗"),
+    Item("open_dashboard", "Open Dashboard", "打开主界面"),
     Separator,
-    Item("stop_meeting", "Stop Meeting"),
+    Item("stop_meeting", "Stop Meeting", "结束会议"),
     Separator,
-    Item("toggle_mic", "Mute Microphone"),
-    Item("toggle_system", "Mute System Audio"),
+    Item("toggle_mic", "Mute Microphone", "将麦克风静音"),
+    Item("toggle_system", "Mute System Audio", "将系统音频静音"),
     Separator,
     ScreenShare,
-    Item("toggle_stealth", "Hide Overlay"),
-    Item("bring_windows", "Bring windows to this screen"),
+    Item("toggle_stealth", "Hide Overlay", "隐藏悬浮窗"),
+    Item("bring_windows", "Bring windows to this screen", "将窗口移到此显示器"),
     Separator,
-    Item("copy_ai_answer", "Copy Last AI Answer"),
-    Item("copy_action_items", "Copy Action Items"),
-    Item("copy_summary", "Copy Summary"),
-    Item("copy_transcript", "Copy Transcript"),
+    Item("copy_ai_answer", "Copy Last AI Answer", "复制最近的 AI 回答"),
+    Item("copy_action_items", "Copy Action Items", "复制待办事项"),
+    Item("copy_summary", "Copy Summary", "复制会议摘要"),
+    Item("copy_transcript", "Copy Transcript", "复制转录稿"),
     Separator,
-    Item("settings", "Settings"),
-    Item("quit", "Quit NexQ"),
+    Item("settings", "Settings", "设置"),
+    Item("quit", "Quit NexQ", "退出 NexQ"),
 ];
 
 fn build(app: &AppHandle, layout: &[Entry]) -> Result<Menu<Wry>, tauri::Error> {
     let mut items: Vec<Box<dyn IsMenuItem<Wry>>> = Vec::with_capacity(layout.len());
     for entry in layout {
         items.push(match entry {
-            Item(id, label) => Box::new(MenuItem::with_id(app, *id, *label, true, None::<&str>)?),
+            Item(id, english, chinese) => Box::new(MenuItem::with_id(
+                app,
+                *id,
+                text(english, chinese),
+                true,
+                None::<&str>,
+            )?),
             ScreenShare => Box::new(CheckMenuItem::with_id(
                 app,
                 "toggle_screen_share_stealth",
-                "Hide from Screen Share",
+                text("Hide from Screen Share", "在屏幕共享中隐藏"),
                 true,
                 crate::commands::stealth_commands::stealth_enabled(),
                 None::<&str>,
@@ -92,7 +100,7 @@ mod tests {
         layout
             .iter()
             .filter_map(|e| match e {
-                Entry::Item(id, _) => Some(*id),
+                Entry::Item(id, _, _) => Some(*id),
                 Entry::ScreenShare => Some("toggle_screen_share_stealth"),
                 Entry::Separator => None,
             })

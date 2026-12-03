@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDevLogStore } from "../stores/devLogStore";
 import { Copy, ExternalLink, Trash2, X } from "lucide-react";
@@ -56,6 +57,7 @@ export function DevLogPanel({
   open: boolean;
   onClose: () => void;
 }) {
+  const ui = useT("shared");
   const [height, setHeight] = useState(180);
   const isDragging = useRef(false);
   const startY = useRef(0);
@@ -94,7 +96,7 @@ export function DevLogPanel({
         onMouseDown={onMouseDown}
         className="h-1.5 shrink-0 cursor-ns-resize hover:bg-primary/20 transition-colors flex items-center justify-center"
         role="separator"
-        aria-label="Resize dev log panel"
+        aria-label={ui("Resize dev log panel")}
       >
         <div className="h-0.5 w-8 rounded-full bg-border/30" />
       </div>
@@ -131,6 +133,7 @@ function DevLogContent({
   onDetach?: () => void;
   escapeCloses?: boolean;
 } = {}) {
+  const ui = useT("shared");
   const entries = useDevLogStore((s) => s.entries);
   const clear = useDevLogStore((s) => s.clear);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -178,9 +181,7 @@ function DevLogContent({
     <>
       {/* Header */}
       <div className="flex shrink-0 items-center justify-between border-b border-border/20 px-3 py-1.5">
-        <span className="text-meta font-semibold uppercase tracking-wider text-muted-foreground/70">
-          Dev Log
-        </span>
+        <span className="text-meta font-semibold uppercase tracking-wider text-muted-foreground/70">{ui("Dev Log")}</span>
         <div className="flex items-center gap-1.5">
           {/* Category filter buttons */}
           {FILTER_CATEGORIES.map((cat) => (
@@ -202,14 +203,14 @@ function DevLogContent({
           <button
             onClick={handleCopyAll}
             className="rounded p-1 text-muted-foreground/60 hover:bg-accent/50 hover:text-foreground"
-            aria-label="Copy all"
+            aria-label={ui("Copy all")}
           >
             <Copy className="h-3 w-3" />
           </button>
           <button
             onClick={clear}
             className="rounded p-1 text-muted-foreground/60 hover:bg-accent/50 hover:text-foreground"
-            aria-label="Clear"
+            aria-label={ui("Clear")}
           >
             <Trash2 className="h-3 w-3" />
           </button>
@@ -217,7 +218,7 @@ function DevLogContent({
             <button
               onClick={onDetach}
               className="rounded p-1 text-muted-foreground/60 hover:bg-accent/50 hover:text-foreground"
-              aria-label="Open in separate window"
+              aria-label={ui("Open in separate window")}
             >
               <ExternalLink className="h-3 w-3" />
             </button>
@@ -226,7 +227,7 @@ function DevLogContent({
             <button
               onClick={onClose}
               className="rounded p-1 text-muted-foreground/60 hover:bg-accent/50 hover:text-foreground"
-              aria-label={escapeCloses ? "Close (Esc)" : "Close Dev Log"}
+              aria-label={escapeCloses ? ui("Close (Esc)") : ui("Close Dev Log")}
             >
               <X className="h-3 w-3" />
             </button>
@@ -242,7 +243,7 @@ function DevLogContent({
       >
         {filteredEntries.length === 0 ? (
           <div className="flex h-full min-h-[60px] items-center justify-center text-muted-foreground/60">
-            {entries.length === 0 ? "Waiting for speech events..." : `No ${filterCategory} entries`}
+            {entries.length === 0 ? ui("Waiting for speech events...") : `No ${filterCategory} entries`}
           </div>
         ) : (
           filteredEntries.map((entry) => (

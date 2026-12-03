@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useState } from "react";
 import { AlertTriangle, X } from "lucide-react";
 import { useThemSource } from "../hooks/useThemSource";
@@ -10,6 +11,7 @@ import { noAudioNotice } from "../lib/themSource";
  * dismissed (until the app's state changes again).
  */
 export function ThemSourceNotice() {
+  const tr = useT("meeting");
   const { status, allAudioForMeeting } = useThemSource();
   const [dismissedFor, setDismissedFor] = useState<string | null>(null);
   const [switching, setSwitching] = useState(false);
@@ -50,14 +52,14 @@ export function ThemSourceNotice() {
           onClick={() => void switchToAll()}
           className="mt-1 text-meta font-medium text-amber-400 hover:text-amber-300 disabled:opacity-60"
         >
-          Use all system audio
+          {tr("Use all system audio")}
         </button>
       </div>
       <button
         type="button"
         onClick={() => setDismissedFor(key)}
         className="rounded p-0.5 text-amber-200/50 hover:text-amber-200"
-        aria-label={`Dismiss: ${notice.text}`}
+        aria-label={tr("Dismiss: {notice}", { notice: notice.text })}
       >
         <X className="h-3 w-3" aria-hidden="true" />
       </button>

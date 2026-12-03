@@ -1,3 +1,5 @@
+import { scenarioDisplayText } from "./locale";
+import { useT } from "@/i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getIndexStatus } from "../lib/ipc";
 import { Dialog, ColorSwatches, Select, Switch, Button } from "../ui";
@@ -66,6 +68,7 @@ export function WorkspaceDialog({
   detail: WorkspaceDetail | null;
   onClose: (saved?: WorkspaceDetail) => void;
 }) {
+  const tUi = useT("workspace");
   const unavailable = useWorkspaceStore((s) => s.unavailable);
   const automatic = useAutomaticModel(null).model;
   const [recapCount, setRecapCount] = useState<number | null>(null);
@@ -143,14 +146,17 @@ export function WorkspaceDialog({
   const isGeneral = workspace?.id === GENERAL_ID;
   const name = v.name.trim();
   const clash = workspaces.some((w) => w.id !== workspace?.id && w.name.trim().toLowerCase() === name.toLowerCase());
-  const nameError = !name ? "Give it a name." : clash ? "Another workspace already has this name." : null;
+  const nameError = !name ? tUi("Give it a name.") : clash ? tUi("Another workspace already has this name.") : null;
 
   const scenarioOptions = useMemo(
     () => [
-      { value: NO_SCENARIO, label: "No preset, use my usual" },
-      ...scenarios.map((s) => ({ value: s.id, label: s.name, description: s.description })),
+      { value: NO_SCENARIO, label: tUi("No preset, use my usual") },
+      ...scenarios.map((scenario) => {
+        const { name, description } = scenarioDisplayText(scenario);
+        return { value: scenario.id, label: name, description };
+      }),
     ],
-    [scenarios],
+    [scenarios, tUi],
   );
 
   const save = async () => {
@@ -180,7 +186,7 @@ export function WorkspaceDialog({
     }
   };
 
-  const title = !editing ? "New workspace" : isGeneral ? "General" : `Settings for ${workspace.name}`;
+  const title = !editing ? tUi("New workspace") : isGeneral ? tUi("General") : tUi("Settings for {name}", { name: workspace.name });
   const previewId = workspace?.id ?? draftId;
 
   return (
@@ -191,7 +197,7 @@ export function WorkspaceDialog({
       description={
         editing
           ? undefined
-          : "A place for the meetings, chats and files of one job, client or course, kept apart from the rest."
+          : tUi("A place for the meetings, chats and files of one job, client or course, kept apart from the rest.")
       }
       size="lg"
       dismissible={!busy}
@@ -199,10 +205,10 @@ export function WorkspaceDialog({
       footer={
         <>
           <Button  onClick={() => onClose()} disabled={busy}>
-            Cancel
+            {tUi("Cancel")}
           </Button>
           <Button variant="primary"  onClick={save} disabled={busy || !!nameError}>
-            {busy ? "Saving" : editing ? "Save" : "Create workspace"}
+            {busy ? tUi("Saving") : editing ? tUi("Save") : tUi("Create workspace")}
           </Button>
         </>
       }
@@ -217,7 +223,7 @@ export function WorkspaceDialog({
         <div className="flex items-end gap-4">
           <div className="min-w-0 flex-1">
             <label htmlFor="ws-name" className={labelClass}>
-              Name
+              {tUi("Name")}
             </label>
             <input
               id="ws-name"
@@ -225,7 +231,7 @@ export function WorkspaceDialog({
               value={v.name}
               onChange={(e) => set("name", e.target.value)}
               maxLength={60}
-              placeholder="Acme account, Interview prep, Biology 201"
+              placeholder={tUi("Acme account, Interview prep, Biology 201")}
               disabled={isGeneral}
               aria-invalid={!!name && !!nameError}
               aria-describedby={name && nameError ? "ws-name-err" : undefined}
@@ -238,34 +244,34 @@ export function WorkspaceDialog({
             )}
           </div>
           <div className="flex h-9 shrink-0 items-center" aria-live="polite">
-            <VoiceprintMark id={previewId} hue={v.color} size={28} label={`Preview of the mark, ${v.color ?? "no colour"}`} />
+            <VoiceprintMark id={previewId} hue={v.color} size={28} label={tUi("Preview of the mark, {value}", { value: v.color ?? tUi("no colour") })} />
           </div>
         </div>
 
         <div>
           <span id="ws-colour-label" className={labelClass}>
-            Colour
+            {tUi("Colour")}
           </span>
-          <ColorSwatches value={v.color} onChange={(c) => set("color", c)} label="Workspace colour" />
+          <ColorSwatches value={v.color} onChange={(c) => set("color", c)} label={tUi("Workspace colour")} />
         </div>
 
         <div>
           <label htmlFor="ws-desc" className={labelClass}>
-            What is it for
+            {tUi("What is it for")}
           </label>
           <input
             id="ws-desc"
             value={v.description}
             onChange={(e) => set("description", e.target.value)}
             maxLength={160}
-            placeholder="Optional, one line"
+            placeholder={tUi("Optional, one line")}
             className={fieldClass}
           />
         </div>
 
         <div>
           <label htmlFor="ws-instr" className={labelClass}>
-            Instructions for the AI
+            {tUi("Instructions for the AI")}
           </label>
           <textarea
             id="ws-instr"
@@ -276,23 +282,23 @@ export function WorkspaceDialog({
             }}
             disabled={detailPending}
             rows={4}
-            placeholder={detailPending ? "Loading" : "How to work here: who the people are, what to focus on, the tone to use."}
+            placeholder={detailPending ? tUi("Loading") : tUi("How to work here: who the people are, what to focus on, the tone to use.")}
             className={`${fieldClass} resize-y`}
           />
-          <p className={`${hintClass} mt-1`}>Read in every meeting and chat of this workspace, after your general instructions.</p>
+          <p className={`${hintClass} mt-1`}>{tUi("Read in every meeting and chat of this workspace, after your general instructions.")}</p>
         </div>
 
         <div>
           <span id="ws-scn-label" className={labelClass}>
-            Starts as
+            {tUi("Starts as")}
           </span>
           <Select
-            label="Default scenario"
+            label={tUi("Default scenario")}
             value={v.default_scenario ?? NO_SCENARIO}
             onChange={(val) => set("default_scenario", val === NO_SCENARIO ? null : (val as AIScenario))}
             options={scenarioOptions}
           />
-          <p className={`${hintClass} mt-1`}>Meetings started here use this scenario unless you pick another.</p>
+          <p className={`${hintClass} mt-1`}>{tUi("Meetings started here use this scenario unless you pick another.")}</p>
         </div>
 
         <div className="space-y-3 border-t border-border pt-4">
@@ -301,16 +307,16 @@ export function WorkspaceDialog({
               checked={v.include_general && !v.keep_separate}
               onChange={(c) => set("include_general", c)}
               disabled={v.keep_separate}
-              label="Also use General"
-              description={v.keep_separate ? "Off while this workspace is kept separate." : generalCounts(general)}
+              label={tUi("Also use General")}
+              description={v.keep_separate ? tUi("Off while this workspace is kept separate.") : generalCounts(general)}
             />
           )}
           {!isGeneral && (
             <Switch
               checked={v.keep_separate}
               onChange={(c) => setV((cur) => ({ ...cur, keep_separate: c, include_general: c ? false : cur.include_general }))}
-              label="Keep separate"
-              description="Blocks borrowing in both directions and never mixes in General."
+              label={tUi("Keep separate")}
+              description={tUi("Blocks borrowing in both directions and never mixes in General.")}
             />
           )}
           {editing && (
@@ -318,7 +324,7 @@ export function WorkspaceDialog({
               checked={v.recaps_with_ai}
               onChange={(c) => set("recaps_with_ai", c)}
               disabled={detailPending}
-              label="Prepare recaps with AI"
+              label={tUi("Prepare recaps with AI")}
               description={
                 <>
                   {recapsDescription(automatic?.label ? `the automatic model, ${automatic.label}` : "the cheapest model you have set up")}
@@ -332,11 +338,11 @@ export function WorkspaceDialog({
             checked={v.makeDefault}
             onChange={(c) => set("makeDefault", c)}
             disabled={workspace?.is_default}
-            label="Make default"
+            label={tUi("Make default")}
             description={
               workspace?.is_default
-                ? "New meetings from the shortcut, the tray and call detection start here. Make another workspace the default to change this."
-                : "New meetings from the shortcut, the tray and call detection start here."
+                ? tUi("New meetings from the shortcut, the tray and call detection start here. Make another workspace the default to change this.")
+                : tUi("New meetings from the shortcut, the tray and call detection start here.")
             }
           />
         </div>
@@ -347,9 +353,9 @@ export function WorkspaceDialog({
           </p>
         )}
         {/* The button above is outside the form: Enter in a field saves through the form. */}
-        <button type="submit" hidden aria-hidden="true" tabIndex={-1} aria-label="Save" />
+        <button type="submit" hidden aria-hidden="true" tabIndex={-1} aria-label={tUi("Save")} />
         {unavailable && (
-          <p className={hintClass}>Workspaces are not available right now, so changes may not be kept.</p>
+          <p className={hintClass}>{tUi("Workspaces are not available right now, so changes may not be kept.")}</p>
         )}
       </form>
     </Dialog>

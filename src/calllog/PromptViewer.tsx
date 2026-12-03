@@ -1,3 +1,4 @@
+import { useT, type Translate } from "@/i18n";
 import { useState, useCallback, useMemo } from "react";
 import { showToast } from "../stores/toastStore";
 import { formatActualUsage } from "./stats";
@@ -34,6 +35,7 @@ interface PromptViewerProps {
 }
 
 export function PromptViewer({ entry }: PromptViewerProps) {
+  const tr = useT("meeting");
   const [viewMode, setViewMode] = useState<ViewMode>("structured");
 
   return (
@@ -48,7 +50,7 @@ export function PromptViewer({ entry }: PromptViewerProps) {
               : "text-muted-foreground/50 hover:bg-accent/50 hover:text-foreground"
           }`}
         >
-          Structured
+          {tr("Structured")}
         </button>
         <button
           onClick={() => setViewMode("raw")}
@@ -58,7 +60,7 @@ export function PromptViewer({ entry }: PromptViewerProps) {
               : "text-muted-foreground/50 hover:bg-accent/50 hover:text-foreground"
           }`}
         >
-          Raw
+          {tr("Raw")}
         </button>
       </div>
 
@@ -80,16 +82,17 @@ export function PromptViewer({ entry }: PromptViewerProps) {
 const estimateTokens = (text: string) => Math.ceil((text || "").length / 4);
 
 function TokenBudget({ entry }: { entry: LogEntry }) {
+  const tr = useT("meeting");
   const actual = entry.usage ? (
     <div data-testid="token-actual">
-      <span className="font-medium">Actual:</span>{" "}
+      <span className="font-medium">{tr("Actual:")}</span>{" "}
       <span className="tabular-nums text-foreground/70">{formatActualUsage(entry.usage)}</span>
     </div>
   ) : null;
 
   const scope = entry.scopeLabel ? (
     <div data-testid="token-scope">
-      <span className="font-medium">Scope:</span> <span className="text-foreground/70">{entry.scopeLabel}</span>
+      <span className="font-medium">{tr("Scope:")}</span> <span className="text-foreground/70">{entry.scopeLabel}</span>
     </div>
   ) : null;
 
@@ -101,11 +104,11 @@ function TokenBudget({ entry }: { entry: LogEntry }) {
         data-testid="token-budget"
       >
         <div>
-          <span className="font-medium">Session prompt</span> (sent once when the session started){" "}
+          <span className="font-medium">{tr("Session prompt")}</span> {tr("(sent once when the session started)")}{" "}
           <span className="tabular-nums">≈ {estimateTokens(entry.actualSystemPrompt).toLocaleString()}</span>
         </div>
         <div>
-          <span className="font-medium">Sent this request</span>{" "}
+          <span className="font-medium">{tr("Sent this request")}</span>{" "}
           <span className="tabular-nums">≈ {estimateTokens(entry.actualUserPrompt).toLocaleString()}</span>
         </div>
         {scope}
@@ -120,15 +123,15 @@ function TokenBudget({ entry }: { entry: LogEntry }) {
   const total = system + userTotal;
 
   const items = [
-    { label: "System", tokens: system, color: "text-muted-foreground" },
-    { label: "Transcript", tokens: Math.max(0, userTotal - rag), color: "text-success" },
-    { label: "RAG", tokens: rag, color: "text-info" },
+    { label: tr("System"), tokens: system, color: "text-muted-foreground" },
+    { label: tr("Transcript"), tokens: Math.max(0, userTotal - rag), color: "text-success" },
+    { label: tr("RAG"), tokens: rag, color: "text-info" },
   ].filter((i) => i.tokens > 0);
 
   return (
     <div className="space-y-0.5 px-3 py-1.5 border-b border-border/20 text-meta text-muted-foreground/60" data-testid="token-budget">
       <div className="flex items-center flex-wrap gap-x-1.5 gap-y-0.5">
-        <span className="font-medium">Tokens:</span>
+        <span className="font-medium">{tr("Tokens:")}</span>
         {items.map((item, i) => (
           <span key={item.label}>
             {i > 0 && <span className="mx-0.5">&middot;</span>}
@@ -138,7 +141,7 @@ function TokenBudget({ entry }: { entry: LogEntry }) {
         ))}
         <span className="mx-0.5">&rarr;</span>
         <span className="font-semibold tabular-nums">~{total.toLocaleString()}</span>
-        <span>≈ estimate</span>
+        <span>{tr("≈ estimate")}</span>
       </div>
       {scope}
       {actual}
@@ -149,6 +152,7 @@ function TokenBudget({ entry }: { entry: LogEntry }) {
 // -- RAG Chunks Section ------------------------------------------------------
 
 function RagChunksSection({ entry }: { entry: LogEntry }) {
+  const tr = useT("meeting");
   const [expanded, setExpanded] = useState(false);
   const [expandedChunks, setExpandedChunks] = useState<Set<number>>(new Set());
 
@@ -185,10 +189,10 @@ function RagChunksSection({ entry }: { entry: LogEntry }) {
         )}
         <span className="flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-meta font-medium bg-info/10 text-info border-info/20">
           <Database className="h-2.5 w-2.5" />
-          {hasChunks ? `${chunks.length} chunks` : "0 relevant"}
+          {hasChunks ? tr("{count} chunks", { count: chunks.length }) : tr("0 relevant")}
         </span>
         <span className="flex-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
-          RAG CHUNKS
+          {tr("RAG CHUNKS")}
         </span>
         <SectionCopyButton text={allText} />
       </button>
@@ -199,7 +203,7 @@ function RagChunksSection({ entry }: { entry: LogEntry }) {
             <div className="flex items-start gap-1.5 rounded-md bg-secondary/20 px-2.5 py-1.5 mb-2">
               <Search className="h-3 w-3 shrink-0 mt-0.5 text-muted-foreground/50" />
               <p className="text-meta text-muted-foreground/60 break-words">
-                <span className="font-medium">Query:</span> {query.length > 200 ? query.slice(0, 200) + "..." : query}
+                <span className="font-medium">{tr("Query:")}</span> {query.length > 200 ? query.slice(0, 200) + "..." : query}
               </p>
             </div>
           )}
@@ -237,14 +241,14 @@ function RagChunksSection({ entry }: { entry: LogEntry }) {
               ))}
               {filtered > 0 && (
                 <p className="text-meta text-muted-foreground/50 px-2.5 py-1">
-                  {filtered} chunk{filtered !== 1 ? "s" : ""} filtered (below threshold)
+                  {filtered} chunk{filtered !== 1 ? "s" : ""} {tr("filtered (below threshold)")}
                 </p>
               )}
             </>
           ) : (
             <div className="rounded-md bg-secondary/20 px-2.5 py-2 text-meta text-muted-foreground/50">
-              No relevant chunks found
-              {filtered > 0 && <span> &mdash; {filtered} candidates below threshold</span>}
+              {tr("No relevant chunks found")}
+              {filtered > 0 && <span> &mdash; {filtered} {tr("candidates below threshold")}</span>}
             </div>
           )}
         </div>
@@ -256,9 +260,10 @@ function RagChunksSection({ entry }: { entry: LogEntry }) {
 // -- Structured View ---------------------------------------------------------
 
 function StructuredView({ entry }: { entry: LogEntry }) {
+  const tr = useT("meeting");
   const sections = useMemo(
-    () => parseUserPromptSections(entry.actualUserPrompt),
-    [entry.actualUserPrompt]
+    () => parseUserPromptSections(entry.actualUserPrompt, tr),
+    [entry.actualUserPrompt, tr]
   );
 
   // Filter out RAG sections — we render them via RagChunksSection instead
@@ -272,17 +277,17 @@ function StructuredView({ entry }: { entry: LogEntry }) {
 
       {entry.actualSystemPrompt && (
         <CollapsibleSection
-          title="SYSTEM PROMPT"
+          title={tr("SYSTEM PROMPT")}
           content={entry.actualSystemPrompt}
           defaultExpanded={false}
-          badge={{ label: "System", color: "gray", icon: Sparkles }}
+          badge={{ label: tr("System"), color: "gray", icon: Sparkles }}
         />
       )}
 
       {nonRagSections.map((section, i) => (
         <CollapsibleSection
           key={i}
-          title={section.title || "USER MESSAGE"}
+          title={section.title || tr("USER MESSAGE")}
           content={section.content}
           defaultExpanded={true}
           badge={section.badge}
@@ -294,11 +299,11 @@ function StructuredView({ entry }: { entry: LogEntry }) {
       {(entry.responseContentClean || entry.status === "streaming") && (
         <CollapsibleSection
           title={
-            entry.status === "streaming" ? "RESPONSE (streaming...)" : "RESPONSE"
+            entry.status === "streaming" ? tr("RESPONSE (streaming...)") : tr("RESPONSE")
           }
           content={entry.responseContentClean}
           defaultExpanded={true}
-          badge={{ label: "Response", color: "emerald", icon: MessageSquare }}
+          badge={{ label: tr("Response"), color: "emerald", icon: MessageSquare }}
           isResponse
         />
       )}
@@ -321,6 +326,7 @@ function CollapsibleSection({
   badge?: PromptSection["badge"];
   isResponse?: boolean;
 }) {
+  const tr = useT("meeting");
   const [expanded, setExpanded] = useState(defaultExpanded);
 
   if (!content && !isResponse) return null;
@@ -379,7 +385,7 @@ function CollapsibleSection({
           >
             {content || (
               <span className="italic text-muted-foreground/60">
-                (empty)
+                {tr("(empty)")}
               </span>
             )}
           </div>
@@ -400,13 +406,14 @@ function CollapsibleSection({
 // -- Raw View ----------------------------------------------------------------
 
 function RawView({ entry }: { entry: LogEntry }) {
+  const tr = useT("meeting");
   return (
     <div className="flex flex-col gap-3 p-3">
       {/* System message */}
       <div>
         <div className="flex items-center justify-between mb-1.5">
           <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
-            System Message
+            {tr("System Message")}
           </span>
           <SectionCopyButton text={entry.actualSystemPrompt} />
         </div>
@@ -419,7 +426,7 @@ function RawView({ entry }: { entry: LogEntry }) {
       <div>
         <div className="flex items-center justify-between mb-1.5">
           <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
-            User Message
+            {tr("User Message")}
           </span>
           <SectionCopyButton text={entry.actualUserPrompt} />
         </div>
@@ -433,10 +440,10 @@ function RawView({ entry }: { entry: LogEntry }) {
         <div>
           <div className="flex items-center justify-between mb-1.5">
             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
-              Response
+              {tr("Response")}
               {entry.status === "streaming" && (
                 <span className="ml-1.5 animate-pulse text-primary/60">
-                  streaming...
+                  {tr("streaming...")}
                 </span>
               )}
             </span>
@@ -453,7 +460,7 @@ function RawView({ entry }: { entry: LogEntry }) {
 
 // -- Prompt section parser ---------------------------------------------------
 
-function parseUserPromptSections(text: string): PromptSection[] {
+function parseUserPromptSections(text: string, tr: Translate): PromptSection[] {
   if (!text) return [];
 
   const sections: PromptSection[] = [];
@@ -464,14 +471,14 @@ function parseUserPromptSections(text: string): PromptSection[] {
   const flushSection = () => {
     const content = contentLines.join("\n").trim();
     if (currentHeader) {
-      sections.push(buildSection(currentHeader, content));
+      sections.push(buildSection(currentHeader, content, tr));
     } else if (content) {
       // Text before any ## header → mode instruction
       sections.push({
         title: "",
         content,
         type: "instruction",
-        badge: { label: "Instruction", color: "gray", icon: BookOpen },
+        badge: { label: tr("Instruction"), color: "gray", icon: BookOpen },
       });
     }
     contentLines = [];
@@ -521,7 +528,7 @@ function parseUserPromptSections(text: string): PromptSection[] {
           title: "",
           content: trailingInstr.join("\n").trim(),
           type: "instruction",
-          badge: { label: "Mode Instruction", color: "gray", icon: BookOpen },
+          badge: { label: tr("Mode Instruction"), color: "gray", icon: BookOpen },
         });
       }
     }
@@ -530,13 +537,13 @@ function parseUserPromptSections(text: string): PromptSection[] {
   return sections;
 }
 
-function buildSection(title: string, content: string): PromptSection {
+function buildSection(title: string, content: string, tr: Translate): PromptSection {
   if (title.includes("Reference") || title.includes("Custom")) {
     return {
       title,
       content,
       type: "context",
-      badge: { label: "Context", color: "amber", icon: FileText },
+      badge: { label: tr("Context"), color: "amber", icon: FileText },
     };
   }
   if (title.includes("Relevant Context") || title.includes("RAG")) {
@@ -546,7 +553,7 @@ function buildSection(title: string, content: string): PromptSection {
       content,
       type: "context",
       badge: {
-        label: chunkCount > 0 ? `${chunkCount} chunks` : "Document Context",
+        label: chunkCount > 0 ? tr("{count} chunks", { count: chunkCount }) : tr("Document Context"),
         color: "blue",
         icon: FileText,
       },
@@ -561,7 +568,7 @@ function buildSection(title: string, content: string): PromptSection {
       content,
       type: "transcript",
       badge: {
-        label: segCount > 0 ? `${segCount} segments` : "Transcript",
+        label: segCount > 0 ? tr("{count} segments", { count: segCount }) : tr("Transcript"),
         color: "green",
         icon: MessageSquare,
       },
@@ -572,7 +579,7 @@ function buildSection(title: string, content: string): PromptSection {
       title,
       content,
       type: "question",
-      badge: { label: "Question", color: "rose", icon: HelpCircle },
+      badge: { label: tr("Question"), color: "rose", icon: HelpCircle },
     };
   }
   if (title.includes("Detected Question")) {
@@ -582,7 +589,7 @@ function buildSection(title: string, content: string): PromptSection {
       content,
       type: "question",
       badge: {
-        label: confMatch ? `${confMatch[1]}% confidence` : "Detected",
+        label: confMatch ? tr("{percent}% confidence", { percent: confMatch[1] }) : tr("Detected"),
         color: "rose",
         icon: HelpCircle,
       },
@@ -593,7 +600,7 @@ function buildSection(title: string, content: string): PromptSection {
       title,
       content,
       type: "question",
-      badge: { label: "To Shorten", color: "amber", icon: FileText },
+      badge: { label: tr("To Shorten"), color: "amber", icon: FileText },
     };
   }
   return {
@@ -607,6 +614,7 @@ function buildSection(title: string, content: string): PromptSection {
 // -- Copy button -------------------------------------------------------------
 
 function SectionCopyButton({ text }: { text: string }) {
+  const tr = useT("meeting");
   const [copied, setCopied] = useState(false);
 
   const handleCopy = useCallback(
@@ -615,9 +623,9 @@ function SectionCopyButton({ text }: { text: string }) {
       navigator.clipboard.writeText(text).then(() => {
         setCopied(true);
         setTimeout(() => setCopied(false), 1500);
-      }).catch(() => showToast("Couldn't copy — try selecting the text manually", "error"));
+      }).catch(() => showToast(tr("Couldn't copy — try selecting the text manually"), "error"));
     },
-    [text]
+    [text, tr]
   );
 
   if (!text) return null;
@@ -629,7 +637,7 @@ function SectionCopyButton({ text }: { text: string }) {
       onClick={handleCopy}
       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") handleCopy(e as unknown as React.MouseEvent); }}
       className="rounded p-0.5 text-muted-foreground/60 transition-colors hover:text-foreground cursor-pointer"
-      aria-label="Copy section"
+      aria-label={tr("Copy section")}
     >
       {copied ? (
         <Check className="h-3 w-3 text-success" />

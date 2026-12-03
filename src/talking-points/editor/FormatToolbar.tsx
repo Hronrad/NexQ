@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Editor } from "@tiptap/core";
 import { Bold, Heading1, Heading2, Heading3, Italic, List, ListOrdered, Palette, Redo2, Type, Underline, Undo2 } from "lucide-react";
@@ -53,6 +54,7 @@ function useEditorTick(editor: Editor): number {
  * there, never following the caret. Buttons keep the selection (mouse down does not move focus).
  */
 export function FormatToolbar({ editor, compact }: Props) {
+  const tr = useT("meeting");
   useEditorTick(editor);
   const [pop, setPop] = useState<Pop>(null);
   const [roving, setRoving] = useState(0);
@@ -136,7 +138,7 @@ export function FormatToolbar({ editor, compact }: Props) {
   return (
     <div
       role="toolbar"
-      aria-label="Text formatting"
+      aria-label={tr("Text formatting")}
       aria-orientation="horizontal"
       // Keep the caret in the text when a button is pressed; keyboard focus still reaches the bar.
       onMouseDown={(e) => {
@@ -165,7 +167,7 @@ export function FormatToolbar({ editor, compact }: Props) {
         {pop === "color" && (
           <div
             role="group"
-            aria-label="Text colour"
+            aria-label={tr("Text colour")}
             className="absolute left-0 top-full z-30 mt-1 flex items-center gap-1 rounded-lg border border-border bg-popover p-1.5 shadow-md"
           >
             {COLOR_NAMES.map((n) => (
@@ -193,7 +195,7 @@ export function FormatToolbar({ editor, compact }: Props) {
               }}
               className="ui-meta ml-1 rounded-md px-1.5 py-1 text-muted-foreground outline-none hover:bg-accent ui-focus ui-r-md"
             >
-              Clear
+              {tr("Clear")}
             </button>
           </div>
         )}
@@ -203,7 +205,7 @@ export function FormatToolbar({ editor, compact }: Props) {
         {pop === "size" && (
           <div
             role="group"
-            aria-label="Text size"
+            aria-label={tr("Text size")}
             className="absolute left-0 top-full z-30 mt-1 flex flex-col rounded-lg border border-border bg-popover p-1 shadow-md"
           >
             {(["small", "normal", "large", "xlarge"] as const).map((s) => {

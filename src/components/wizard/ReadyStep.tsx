@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import {
   Mic,
   Keyboard,
@@ -40,6 +41,7 @@ export function ReadyStep({
   onGoToLauncher,
   onOpenContext,
 }: ReadyStepProps) {
+  const t = useT();
   const SHORTCUTS = useShortcuts();
   const meetingAudioConfig = useConfigStore((s) => s.meetingAudioConfig);
 
@@ -50,27 +52,19 @@ export function ReadyStep({
         <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-success/10">
           <CheckCircle className="h-8 w-8 text-success" />
         </div>
-        <h2 className="text-2xl font-semibold text-foreground">
-          You're All Set!
-        </h2>
-        <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
-          NexQ is ready to be your AI meeting assistant.
-        </p>
-        <p className="mt-2 text-xs text-muted-foreground">
-          Check that it's allowed in your call, and tell people when you transcribe or record them.
-        </p>
+        <h2 className="text-2xl font-semibold text-foreground">{t("You're All Set!")}</h2>
+        <p className="mt-3 text-sm text-muted-foreground leading-relaxed">{t("NexQ is ready to be your AI meeting assistant.")}</p>
+        <p className="mt-2 text-xs text-muted-foreground">{t("Check that it's allowed in your call, and tell people when you transcribe or record them.")}</p>
       </div>
 
       <div className="w-full max-w-lg space-y-6">
         {/* Configured Parties Summary */}
         {meetingAudioConfig && (
           <div className="rounded-xl border border-border/40 bg-secondary/20 p-4 space-y-2.5">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Audio Configuration
-            </p>
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{t("Audio Configuration")}</p>
             <div className="flex items-center gap-2 text-xs">
               <Mic className="h-3.5 w-3.5 text-primary" />
-              <span className="font-medium text-foreground">You:</span>
+              <span className="font-medium text-foreground">{t("You:")}</span>
               <span className="text-muted-foreground">
                 {meetingAudioConfig.you.stt_provider === "web_speech"
                   ? "Web Speech API"
@@ -79,7 +73,7 @@ export function ReadyStep({
             </div>
             <div className="flex items-center gap-2 text-xs">
               <Volume2 className="h-3.5 w-3.5 text-muted-foreground" />
-              <span className="font-medium text-foreground">Them:</span>
+              <span className="font-medium text-foreground">{t("Them:")}</span>
               <span className="text-muted-foreground">
                 {meetingAudioConfig.them.stt_provider === "web_speech"
                   ? "Web Speech API"
@@ -93,9 +87,7 @@ export function ReadyStep({
         <div className="rounded-xl border border-border/40 bg-secondary/20 overflow-hidden">
           <div className="flex items-center gap-2.5 border-b border-border/20 px-5 py-3">
             <Keyboard className="h-4 w-4 text-muted-foreground" />
-            <p className="text-sm font-semibold text-foreground">
-              Keyboard Shortcuts
-            </p>
+            <p className="text-sm font-semibold text-foreground">{t("Keyboard Shortcuts")}</p>
           </div>
           <div className="max-h-52 overflow-y-auto p-1.5">
             <table className="w-full">
@@ -130,9 +122,7 @@ export function ReadyStep({
             onClick={onStartMeeting}
             className="group flex w-full items-center justify-center gap-3 rounded-2xl bg-primary px-6 py-4 text-base font-semibold text-primary-foreground shadow-md shadow-primary/10 transition-all duration-200 hover:shadow-lg hover:shadow-primary/20"
           >
-            <Mic className="h-5 w-5" />
-            Start Meeting
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            <Mic className="h-5 w-5" />{t("Start Meeting")}<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </button>
 
           {/* Secondary: Go to Launcher */}
@@ -140,9 +130,7 @@ export function ReadyStep({
             onClick={onGoToLauncher}
             className="flex w-full items-center justify-center gap-2.5 rounded-2xl border border-border/40 bg-secondary/20 px-6 py-3.5 text-sm font-semibold text-foreground transition-all duration-200 hover:bg-secondary/40"
           >
-            <Rocket className="h-4 w-4 text-muted-foreground" />
-            Go to Launcher
-          </button>
+            <Rocket className="h-4 w-4 text-muted-foreground" />{t("Go to Launcher")}</button>
         </div>
 
         {/* Upload Resume Link */}
@@ -151,9 +139,7 @@ export function ReadyStep({
             onClick={onOpenContext}
             className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-primary"
           >
-            <FileText className="h-3.5 w-3.5" />
-            Upload your resume for personalized responses
-          </button>
+            <FileText className="h-3.5 w-3.5" />{t("Upload your resume for personalized responses")}</button>
         </div>
       </div>
     </div>

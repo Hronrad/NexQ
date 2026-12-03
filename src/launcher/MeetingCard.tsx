@@ -1,7 +1,10 @@
+import { workspaceDisplayName } from "../workspace/locale";
+import { useLocale, useT } from "@/i18n";
 import { useState, useCallback, useRef, useEffect } from "react";
 import type { MeetingSummary, WorkspaceSummary } from "../lib/types";
 import { formatRelativeTime, formatDurationLong, cn } from "../lib/utils";
 import { formatMeetingWhen } from "../workspace/meetingGroups";
+import { getScenarioById } from "../lib/scenarios";
 import { scenarioLabel, useScenarioStore } from "../stores/scenarioStore";
 import { MoveMeetingMenu } from "../workspace/MoveMeetingMenu";
 import { VoiceprintMark } from "../voiceprint";
@@ -42,9 +45,16 @@ export function MeetingCard({
   workspace,
   canMove = false,
 }: MeetingCardProps) {
-  const scenario = useScenarioStore((s) =>
-    meeting.ai_scenario ? scenarioLabel(meeting.ai_scenario, s.customScenarios) : null
-  );
+  const tUi = useT("workspace");
+  const locale = useLocale();
+  const customScenarios = useScenarioStore((state) => state.customScenarios);
+  const preset = meeting.ai_scenario ? getScenarioById(meeting.ai_scenario) : undefined;
+  const scenarioLabelEn = meeting.ai_scenario ? scenarioLabel(meeting.ai_scenario, customScenarios) : null;
+  const scenario = preset && scenarioLabelEn
+    ? tUi(scenarioLabelEn, undefined, `workspace.${preset.name}`)
+    : scenarioLabelEn === "custom scenario" && !customScenarios.some((item) => item.id === meeting.ai_scenario)
+      ? tUi("custom scenario")
+      : scenarioLabelEn;
   const [isEditing, setIsEditing] = useState(false);
   const [editTitle, setEditTitle] = useState(meeting.title);
   const [isSaving, setIsSaving] = useState(false);
@@ -117,7 +127,7 @@ export function MeetingCard({
   const durationDisplay = meeting.duration_seconds
     ? formatDurationLong(meeting.duration_seconds * 1000)
     : isLive
-      ? "In progress"
+      ? tUi("In progress")
       : null;
   const defaultScenario = !meeting.ai_scenario || meeting.ai_scenario === "team_meeting";
 
@@ -135,9 +145,9 @@ export function MeetingCard({
 
   // One quiet line: when, how long, and only what is not the usual (online, team meeting).
   const facts = [
-    formatMeetingWhen(meeting.start_time),
+    formatMeetingWhen(meeting.start_time, undefined, locale),
     durationDisplay,
-    meeting.audio_mode === "in_person" ? "In person" : null,
+    meeting.audio_mode === "in_person" ? tUi("In person") : null,
     !defaultScenario ? scenario : null,
   ].filter((f): f is string => !!f);
 
@@ -148,7 +158,7 @@ export function MeetingCard({
       role="button"
       data-rove-row
       tabIndex={0}
-      aria-label={`Meeting: ${meeting.title}, ${formatRelativeTime(meeting.start_time)}`}
+      aria-label={tUi("Meeting: {title}, {value}", { title: meeting.title, value: formatRelativeTime(meeting.start_time) })}
       className={cn(
         "group relative cursor-pointer rounded-lg px-2 py-1.5 outline-none transition-colors hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring/60",
         isLive && "bg-success/10 hover:bg-success/15",
@@ -170,7 +180,7 @@ export function MeetingCard({
             }}
             disabled={isSaving}
             maxLength={200}
-            aria-label="Meeting title"
+            aria-label={tUi("Meeting title")}
             className="ui-body min-w-0 flex-1 rounded-md border border-ring bg-background px-2 py-1 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
           />
           {/* onMouseDown preventDefault keeps focus in the input so the blur-save never races these buttons */}
@@ -183,7 +193,7 @@ export function MeetingCard({
             }}
             disabled={isSaving}
             className={cn(iconAction, "text-success hover:text-success")}
-            aria-label="Save title"
+            aria-label={tUi("Save title")}
           >
             <Check className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -195,7 +205,7 @@ export function MeetingCard({
               handleCancelEdit();
             }}
             className={iconAction}
-            aria-label="Cancel rename"
+            aria-label={tUi("Cancel rename")}
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -205,21 +215,21 @@ export function MeetingCard({
       )}
 
       <p className="ui-meta mt-0.5 flex flex-wrap items-center gap-x-2 text-muted-foreground">
-        {isLive && <span className="font-semibold text-success">Live</span>}
+        {isLive && <span className="font-semibold text-success">{tUi("Live")}</span>}
         {meeting.keep_forever && (
-          <Tooltip content={KEEP_TOOLTIP}>
+          <Tooltip content={tUi(KEEP_TOOLTIP)}>
             <span
               className="inline-flex items-center rounded-sm text-foreground/70 outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
               role="img"
               tabIndex={0}
-              aria-label={`Kept. ${KEEP_TOOLTIP}`}
+              aria-label={tUi("Kept. {hint}", { hint: tUi(KEEP_TOOLTIP) })}
             >
               <Pin className="h-3 w-3" fill="currentColor" aria-hidden="true" />
             </span>
           </Tooltip>
         )}
-        {meeting.has_summary && <span className="font-medium text-foreground/80">Summary</span>}
-        {!meeting.has_summary && meeting.has_recap && <span className="font-medium text-foreground/80">Recap</span>}
+        {meeting.has_summary && <span className="font-medium text-foreground/80">{tUi("Summary")}</span>}
+        {!meeting.has_summary && meeting.has_recap && <span className="font-medium text-foreground/80">{tUi("Recap")}</span>}
         {facts.map((f, i) => (
           <span key={i} className="tabular-nums">
             {f}
@@ -229,7 +239,7 @@ export function MeetingCard({
       {workspace && (
         <p className="ui-meta mt-0.5 flex items-center gap-1.5 text-muted-foreground">
           <VoiceprintMark id={workspace.id} hue={workspace.color} size={11} />
-          <span className="truncate">{workspace.name}</span>
+          <span className="truncate">{workspaceDisplayName(workspace)}</span>
         </p>
       )}
 
@@ -237,8 +247,8 @@ export function MeetingCard({
         <div className={cn("absolute right-1 top-1 flex items-center gap-0.5 rounded-md", "group-hover:bg-accent group-focus-within:bg-accent")}>
           {showDeleteConfirm ? (
             <div className="flex items-center gap-1 rounded-md bg-destructive/10 px-1.5 py-0.5">
-              <span className="ui-meta text-destructive">Delete?</span>
-              <button onClick={handleConfirmDelete} className={cn(iconAction, "text-destructive hover:text-destructive")} aria-label="Confirm delete">
+              <span className="ui-meta text-destructive">{tUi("Delete?")}</span>
+              <button onClick={handleConfirmDelete} className={cn(iconAction, "text-destructive hover:text-destructive")} aria-label={tUi("Confirm delete")}>
                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
               <button
@@ -247,7 +257,7 @@ export function MeetingCard({
                   setShowDeleteConfirm(false);
                 }}
                 className={iconAction}
-                aria-label="Cancel delete"
+                aria-label={tUi("Cancel delete")}
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -255,7 +265,7 @@ export function MeetingCard({
           ) : (
             <>
               <span className="flex items-center gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
-                <button onClick={handleStartEdit} className={iconAction} aria-label="Rename">
+                <button onClick={handleStartEdit} className={iconAction} aria-label={tUi("Rename")}>
                   <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
                 {canMove && <MoveMeetingMenu meetingId={meeting.id} currentWorkspaceId={meeting.workspace_id} />}
@@ -265,7 +275,7 @@ export function MeetingCard({
                     setShowDeleteConfirm(true);
                   }}
                   className={cn(iconAction, "hover:bg-destructive/10 hover:text-destructive")}
-                  aria-label="Delete meeting"
+                  aria-label={tUi("Delete meeting")}
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -277,7 +287,7 @@ export function MeetingCard({
                   onToggleFavorite?.(meeting.id);
                 }}
                 className={cn(iconAction, isFavorite ? "text-warning hover:text-warning" : "opacity-0 focus-visible:opacity-100 group-hover:opacity-100")}
-                aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
+                aria-label={isFavorite ? tUi("Remove from favorites") : tUi("Add to favorites")}
                 aria-pressed={isFavorite}
               >
                 <Star className="h-3.5 w-3.5" fill={isFavorite ? "currentColor" : "none"} aria-hidden="true" />

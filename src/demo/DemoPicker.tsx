@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { useT } from '@/i18n';
 import { X } from 'lucide-react';
 import { useDemoStore } from './demoStore';
 import { demoScenarios } from './scenarios';
@@ -7,6 +8,7 @@ import { useMeetingStore } from '../stores/meetingStore';
 import type { DemoScenario } from './scenarios';
 
 export function DemoPicker() {
+  const ui = useT("shared");
   const pickerOpen = useDemoStore((s) => s.pickerOpen);
   const closePicker = useDemoStore((s) => s.closePicker);
   // Demo data would overwrite a live meeting's stores, so demos wait until it ends.
@@ -79,7 +81,7 @@ export function DemoPicker() {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Demo Mode"
+        aria-label={ui("Demo Mode")}
         className={`w-[520px] max-h-[600px] flex flex-col rounded-2xl border border-border/20 bg-popover shadow-2xl shadow-black/20 transition-all duration-200 ${
           isVisible
             ? 'opacity-100 scale-100 translate-y-0'
@@ -90,16 +92,16 @@ export function DemoPicker() {
         {/* Header */}
         <div className="flex items-center justify-between px-6 pt-6 pb-4">
           <div>
-            <h2 className="text-lg font-bold text-foreground">Demo Mode</h2>
+            <h2 className="text-lg font-bold text-foreground">{ui("Demo Mode")}</h2>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Select a scenario for screenshots or recordings
+              {ui("Select a scenario for screenshots or recordings")}
             </p>
           </div>
           <button
             onClick={handleClose}
             className="rounded-lg p-1.5 text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground cursor-pointer"
-            title="Close (Esc)"
-            aria-label="Close demo picker"
+            title={ui("Close (Esc)")}
+            aria-label={ui("Close demo picker")}
           >
             <X className="h-4 w-4" />
           </button>
@@ -119,7 +121,7 @@ export function DemoPicker() {
 
         {meetingRunning && (
           <p role="status" className="px-6 pt-3 text-xs text-muted-foreground">
-            A meeting is running. End it before starting a demo.
+            {ui("A meeting is running. End it before starting a demo.")}
           </p>
         )}
 
@@ -130,18 +132,18 @@ export function DemoPicker() {
             {selectedScenario?.supportsPlay ? (
               <>
                 <ModeButton
-                  label="Screenshot"
+                  label={ui("Screenshot")}
                   active={selectedMode === 'screenshot'}
                   onClick={() => setSelectedMode('screenshot')}
                 />
                 <ModeButton
-                  label="Play"
+                  label={ui("Play")}
                   active={selectedMode === 'play'}
                   onClick={() => setSelectedMode('play')}
                 />
               </>
             ) : (
-              <span className="text-xs text-muted-foreground">Screenshot only</span>
+              <span className="text-xs text-muted-foreground">{ui("Screenshot only")}</span>
             )}
           </div>
 
@@ -150,7 +152,7 @@ export function DemoPicker() {
             disabled={!selectedScenario || meetingRunning}
             className="rounded-lg bg-primary px-6 py-2 text-sm font-semibold text-primary-foreground transition-all hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
-            Start Demo
+            {ui("Start Demo")}
           </button>
         </div>
       </div>
@@ -169,6 +171,7 @@ function ScenarioCard({
   isSelected: boolean;
   onSelect: () => void;
 }) {
+  const ui = useT("shared");
   return (
     <button
       onClick={onSelect}
@@ -183,13 +186,13 @@ function ScenarioCard({
       </span>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
-          <span className="text-sm font-semibold text-foreground">{scenario.name}</span>
+          <span className="text-sm font-semibold text-foreground">{ui(scenario.name)}</span>
           <span className="rounded-full bg-muted/50 px-2 py-0.5 text-[10px] font-medium text-muted-foreground capitalize">
-            {scenario.window === 'overlay' ? 'Overlay' : 'Launcher'}
+            {scenario.window === "overlay" ? ui("Overlay") : ui("Launcher")}
           </span>
         </div>
         <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">
-          {scenario.description}
+          {ui(scenario.description)}
         </p>
       </div>
     </button>

@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { cn } from "../lib/utils";
 import type { ContextBar, ContextLayer, ContextLayerInfo } from "../lib/types";
@@ -74,6 +75,7 @@ function useWidth(ref: React.RefObject<HTMLElement | null>, fallback = 640) {
  * ("View as list"), and the bars are reachable with the arrow keys.
  */
 export function ContextWave({ bars, window: modelWindow, budget, used, layers, onSelect, height = 64, className }: ContextWaveProps) {
+  const t = useT();
   const box = useRef<HTMLElement | null>(null);
   const width = useWidth(box);
   const [asList, setAsList] = useState(false);
@@ -113,7 +115,7 @@ export function ContextWave({ bars, window: modelWindow, budget, used, layers, o
   const sub = `Model window ${formatTokens(modelWindow)}${layout.cut.length ? `, ${layout.cut.length} found but cut` : ""}`;
 
   return (
-    <section ref={box} aria-label="What the answer saw" className={cn("w-full", className)}>
+    <section ref={box} aria-label={t("What the answer saw")} className={cn("w-full", className)}>
       <div className="mb-1.5 flex items-baseline justify-between gap-3">
         <p className="ui-meta text-muted-foreground">
           <span className="font-medium text-foreground">{summary}</span>
@@ -125,7 +127,7 @@ export function ContextWave({ bars, window: modelWindow, budget, used, layers, o
           onClick={() => setAsList((v) => !v)}
           className="ui-meta rounded-md px-1.5 py-0.5 text-muted-foreground underline-offset-2 outline-none ui-focus hover:text-foreground hover:underline"
         >
-          {asList ? "View as graph" : "View as list"}
+          {asList ? t("View as graph") : t("View as list")}
         </button>
       </div>
 
@@ -135,7 +137,7 @@ export function ContextWave({ bars, window: modelWindow, budget, used, layers, o
         <>
           <div
             role="group"
-            aria-label="Context graph, one bar per item. Use the left and right arrow keys."
+            aria-label={t("Context graph, one bar per item. Use the left and right arrow keys.")}
             onKeyDown={onKey}
             className="relative w-full"
             style={{ height }}
@@ -216,7 +218,7 @@ export function ContextWave({ bars, window: modelWindow, budget, used, layers, o
           </div>
 
           <p role="status" aria-live="polite" className="ui-meta mt-1.5 min-h-[1.1rem] text-muted-foreground">
-            {readoutSeg ? describe(readoutSeg) : segments.length === 0 ? "Nothing in the context yet" : " "}
+            {readoutSeg ? describe(readoutSeg) : segments.length === 0 ? t("Nothing in the context yet") : " "}
           </p>
 
           <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
@@ -253,24 +255,25 @@ export function ContextWave({ bars, window: modelWindow, budget, used, layers, o
 }
 
 function ContextList({ bars, layers, onSelect }: { bars: ContextBar[]; layers?: ContextLayerInfo[]; onSelect: (layer: ContextLayer, bars: ContextBar[]) => void }) {
+  const t = useT();
   const rows = useMemo(
     () =>
       CONTEXT_LAYERS.flatMap((layer) => bars.filter((b) => b.layer === layer)),
     [bars],
   );
   const searched = (layers ?? []).filter((l) => l.searched && l.available > 0);
-  if (rows.length === 0 && searched.length === 0) return <p className="ui-body py-2 text-muted-foreground">Nothing in the context yet.</p>;
+  if (rows.length === 0 && searched.length === 0) return <p className="ui-body py-2 text-muted-foreground">{t("Nothing in the context yet.")}</p>;
   return (
     <div className="max-h-72 overflow-y-auto">
       <table className="ui-body w-full border-collapse text-left">
-        <caption className="sr-only">Every item the answer saw or left out</caption>
+        <caption className="sr-only">{t("Every item the answer saw or left out")}</caption>
         <thead className="ui-meta text-muted-foreground">
           <tr>
-            <th scope="col" className="py-1 pr-3 font-medium">Item</th>
-            <th scope="col" className="py-1 pr-3 font-medium">Layer</th>
-            <th scope="col" className="py-1 pr-3 text-right font-medium">Tokens</th>
-            <th scope="col" className="py-1 pr-3 text-right font-medium">Relevance</th>
-            <th scope="col" className="py-1 font-medium">State</th>
+            <th scope="col" className="py-1 pr-3 font-medium">{t("Item")}</th>
+            <th scope="col" className="py-1 pr-3 font-medium">{t("Layer")}</th>
+            <th scope="col" className="py-1 pr-3 text-right font-medium">{t("Tokens")}</th>
+            <th scope="col" className="py-1 pr-3 text-right font-medium">{t("Relevance")}</th>
+            <th scope="col" className="py-1 font-medium">{t("State")}</th>
           </tr>
         </thead>
         <tbody>
@@ -294,10 +297,10 @@ function ContextList({ bars, layers, onSelect }: { bars: ContextBar[]; layers?: 
         </tbody>
       </table>
       {searched.length > 0 && (
-        <ul aria-label="Searched when you ask" className="ui-meta mt-1.5 space-y-0.5 text-muted-foreground">
+        <ul aria-label={t("Searched when you ask")} className="ui-meta mt-1.5 space-y-0.5 text-muted-foreground">
           {searched.map((l) => (
             <li key={l.layer}>
-              {CONTEXT_LAYER_NAMES[l.layer]}: searched when you ask, {formatTokens(l.available)} tokens {l.layer === "documents" ? "in all" : "indexed"}
+              {CONTEXT_LAYER_NAMES[l.layer]}{t(": searched when you ask,") + " "}{formatTokens(l.available)}{" " + t("tokens") + " "}{l.layer === "documents" ? t("in all") : t("indexed")}
             </li>
           ))}
         </ul>

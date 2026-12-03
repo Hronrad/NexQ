@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { Button, ConfirmDialog, IconButton, InlineEdit } from "../../ui";
@@ -32,6 +33,7 @@ export function ChatSwitcher({
   /** Chats that are writing an answer now. */
   busyIds: string[];
 }) {
+  const tUi = useT("workspace");
   const store = useWorkspaceChatStore;
   const [open, setOpen] = useState(false);
   const [anchor, setAnchor] = useState<Anchor | null>(null);
@@ -102,12 +104,12 @@ export function ChatSwitcher({
           {chat ? (
             <InlineEdit
               value={chat.title || "New chat"}
-              label="chat name"
+              label={tUi("chat name")}
               onCommit={(t) => void store.getState().renameChat(chat.id, t)}
               className="ui-section"
             />
           ) : (
-            <span className="ui-section text-muted-foreground">New chat</span>
+            <span className="ui-section text-muted-foreground">{tUi("New chat")}</span>
           )}
         </div>
         <button
@@ -118,7 +120,7 @@ export function ChatSwitcher({
           onClick={() => (open ? close(false) : openIt())}
           className="ui-meta inline-flex h-7 items-center gap-1.5 rounded-md px-2 font-medium text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground ui-focus ui-r-md"
         >
-          Chats{chats.length > 0 ? ` (${chats.length})` : ""}
+          {tUi("Chats")}{chats.length > 0 ? ` (${chats.length})` : ""}
           <PickerCaret />
         </button>
         <button
@@ -127,7 +129,7 @@ export function ChatSwitcher({
           className="ui-meta inline-flex h-7 items-center gap-1.5 rounded-md px-2 font-medium text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground ui-focus ui-r-md"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-          New chat
+          {tUi("New chat")}
         </button>
       </div>
       {open && pos && (
@@ -138,7 +140,7 @@ export function ChatSwitcher({
               setEl(el);
             }}
             role="dialog"
-            aria-label="Chats"
+            aria-label={tUi("Chats")}
             onKeyDown={(e) => {
               if (e.key === "Escape" && !deleting) {
                 e.stopPropagation();
@@ -155,20 +157,20 @@ export function ChatSwitcher({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={onKey}
-                aria-label="Search chats"
+                aria-label={tUi("Search chats")}
                 aria-controls={`${uid}-list`}
-                placeholder="Search chats"
+                placeholder={tUi("Search chats")}
                 className="ui-body min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground/70"
               />
             </div>
-            <ul id={`${uid}-list`} aria-label="Chats" className="min-h-0 flex-1 overflow-y-auto py-1">
+            <ul id={`${uid}-list`} aria-label={tUi("Chats")} className="min-h-0 flex-1 overflow-y-auto py-1">
               {shown.map((c, i) => (
                 <li key={c.id} className={cn("group mx-1 flex items-center gap-1 rounded-md pr-1", i === active ? "bg-accent/70" : "hover:bg-accent/50")}>
                   {renaming === c.id ? (
                     <input
                       autoFocus
                       value={renameText}
-                      aria-label={`Rename ${c.title}`}
+                      aria-label={tUi("Rename {title}", { title: c.title })}
                       maxLength={120}
                       onChange={(e) => setRenameText(e.target.value)}
                       onBlur={() => commitRename(c)}
@@ -190,16 +192,16 @@ export function ChatSwitcher({
                       aria-current={chat?.id === c.id ? "true" : undefined}
                       className="min-w-0 flex-1 rounded-md px-2 py-1.5 text-left outline-none ui-focus ui-r-md"
                     >
-                      <span className={cn("ui-body block truncate text-foreground", chat?.id === c.id && "font-semibold")}>{c.title || "New chat"}</span>
+                      <span className={cn("ui-body block truncate text-foreground", chat?.id === c.id && "font-semibold")}>{c.title || tUi("New chat")}</span>
                       <span className="ui-meta block text-muted-foreground">
-                        {busyIds.includes(c.id) ? "Writing an answer" : formatCheckedAgo(c.updated_at, now)}
+                        {busyIds.includes(c.id) ? tUi("Writing an answer") : formatCheckedAgo(c.updated_at, now)}
                       </span>
                     </button>
                   )}
                   {renaming !== c.id && (
                     <span className="flex shrink-0 opacity-0 transition-opacity focus-within:opacity-100 group-focus-within:opacity-100 group-hover:opacity-100">
                       <IconButton
-                        aria-label={`Rename ${c.title}`}
+                        aria-label={tUi("Rename {title}", { title: c.title })}
                         onClick={() => {
                           setRenameText(c.title);
                           setRenaming(c.id);
@@ -207,23 +209,23 @@ export function ChatSwitcher({
                       >
                         <Pencil className="h-3 w-3" aria-hidden="true" />
                       </IconButton>
-                      <IconButton aria-label={`Delete ${c.title}`} onClick={() => setDeleting(c)}>
+                      <IconButton aria-label={tUi("Delete {title}", { title: c.title })} onClick={() => setDeleting(c)}>
                         <Trash2 className="h-3 w-3" aria-hidden="true" />
                       </IconButton>
                     </span>
                   )}
                 </li>
               ))}
-              {shown.length === 0 && <li className="ui-meta px-3 py-2 text-muted-foreground">{query ? "No chat matches." : "No chats yet."}</li>}
+              {shown.length === 0 && <li className="ui-meta px-3 py-2 text-muted-foreground">{query ? tUi("No chat matches.") : tUi("No chats yet.")}</li>}
             </ul>
           </div>
         </Portal>
       )}
       <ConfirmDialog
         open={!!deleting}
-        title="Delete this chat?"
-        body={deleting ? `"${deleting.title || "New chat"}" and its answers are deleted. This can't be undone.` : undefined}
-        confirmLabel="Delete chat"
+        title={tUi("Delete this chat?")}
+        body={deleting ? tUi('"{title}" and its answers are deleted. This can\'t be undone.', { title: deleting.title || tUi("New chat") }) : undefined}
+        confirmLabel={tUi("Delete chat")}
         tone="danger"
         onConfirm={() => {
           if (deleting) void store.getState().deleteChat(deleting.id);

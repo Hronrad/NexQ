@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useState } from "react";
 import { listMemory, listWorkspaceMeetings } from "../../lib/ipc";
 import type { MeetingSummary, MemoryItem, WorkspaceSummary } from "../../lib/types";
@@ -57,19 +58,21 @@ export function useExamples(workspaceId: string): string[] {
 
 /** The empty chat: the workspace's name and voiceprint, quietly. The composer below is the focus. */
 export function StartHeading({ workspace }: { workspace: WorkspaceSummary | null; }) {
+  const tUi = useT("workspace");
   return (
     <div className={`${COLUMN} flex items-center gap-2.5 px-0 pb-4`}>
       {workspace && <VoiceprintMark id={workspace.id} hue={workspace.color} size={18} />}
-      <h2 className="ui-section text-muted-foreground">{workspace?.name ?? "Workspace"}</h2>
+      <h2 className="ui-section text-muted-foreground">{workspace?.name ?? tUi("Workspace")}</h2>
     </div>
   );
 }
 
 export function ExampleQuestions({ questions, onPick }: { questions: string[]; onPick: (q: string) => void }) {
+  const tUi = useT("workspace");
   if (questions.length === 0) return null;
   return (
     <div className={`${COLUMN} pt-4`}>
-      <p className="ui-meta pb-1 text-muted-foreground">Try asking</p>
+      <p className="ui-meta pb-1 text-muted-foreground">{tUi("Try asking")}</p>
       <ul>
         {questions.map((q) => (
           <li key={q}>

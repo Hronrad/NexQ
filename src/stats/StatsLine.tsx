@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { ChevronRight } from "lucide-react";
 import { useWorkspaceStore } from "../stores/workspaceStore";
 import { statsLineText } from "./format";
@@ -8,6 +9,7 @@ import { useStatsLine } from "./useStats";
  * the way: nothing for a workspace with no meetings, nothing while it loads or if it cannot be read.
  */
 export function StatsLine({ workspaceId }: { workspaceId: string }) {
+  const tUi = useT("workspace");
   const line = useStatsLine(workspaceId);
   const setView = useWorkspaceStore((s) => s.setView);
   if (!line || !line.any) return null;
@@ -16,7 +18,7 @@ export function StatsLine({ workspaceId }: { workspaceId: string }) {
     <button
       type="button"
       onClick={() => setView("stats")}
-      aria-label={`${text}. Open stats`}
+      aria-label={tUi("{text}. Open stats", { text })}
       className="ui-meta group inline-flex max-w-full items-center gap-1 rounded text-muted-foreground outline-none transition-colors hover:text-foreground ui-focus ui-focus-sm"
     >
       <span className="truncate">{text}</span>

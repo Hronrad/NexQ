@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useState } from "react";
 import { Dialog, Button } from "../ui";
 import { useWorkspaceStore } from "../stores/workspaceStore";
@@ -33,6 +34,7 @@ export function DeleteWorkspaceDialog({
   workspace: WorkspaceSummary | null;
   onClose: (done: boolean) => void;
 }) {
+  const tUi = useT("workspace");
   const remove = useWorkspaceStore((s) => s.remove);
   const archive = useWorkspaceStore((s) => s.archive);
   const [choice, setChoice] = useState<Choice>("move");
@@ -66,13 +68,13 @@ export function DeleteWorkspaceDialog({
   const options: Array<{ id: Choice; title: string; body: string }> = [
     {
       id: "move",
-      title: "Move to General",
+      title: tUi("Move to General"),
       body: `${contents} go to General, with its talking points. ${memoryDeleted(memory)} Files stay in your library.`,
     },
-    { id: "archive", title: "Archive it instead", body: "Hides it from the list. Everything stays, memory included, and you can bring it back." },
+    { id: "archive", title: tUi("Archive it instead"), body: "Hides it from the list. Everything stays, memory included, and you can bring it back." },
     {
       id: "delete",
-      title: "Delete everything in it",
+      title: tUi("Delete everything in it"),
       body: `Permanently removes ${contents}, its talking points and its memory${memory ? ` (${memory} ${memory === 1 ? "item" : "items"})` : ""}. This can't be undone.`,
     },
   ];
@@ -95,24 +97,24 @@ export function DeleteWorkspaceDialog({
     <Dialog
       open
       onClose={() => !busy && onClose(false)}
-      title={`Delete ${workspace.name}?`}
-      description="Choose what happens to what is in it."
+      title={tUi("Delete {name}?", { name: workspace.name })}
+      description={tUi("Choose what happens to what is in it.")}
       dismissible={!busy}
       footer={
         <>
           <Button  onClick={() => onClose(false)} disabled={busy}>
-            Cancel
+            {tUi("Cancel")}
           </Button>
           <Button variant={choice === "delete" ? "danger" : "primary"}
             
             onClick={run}
             disabled={busy}>
-            {busy ? "Working" : confirmLabel}
+            {busy ? tUi("Working") : confirmLabel}
           </Button>
         </>
       }
     >
-      <div role="radiogroup" aria-label="What happens to what is in it" className="space-y-1">
+      <div role="radiogroup" aria-label={tUi("What happens to what is in it")} className="space-y-1">
         {options.map((o) => (
           <label
             key={o.id}

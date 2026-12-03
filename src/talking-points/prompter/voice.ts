@@ -1,3 +1,4 @@
+import { text } from "@/i18n";
 /**
  * The user's own voice, from the live transcript: finals and interims of the You
  * side only ("User"), never the other side. Pure; the panel connects it to the
@@ -84,13 +85,13 @@ export function followAvailability({ audioMode, mutedYou, youEngine }: FollowInp
     return {
       ok: false,
       reason: "in_person",
-      message: "In an in-person meeting only the room is transcribed, so your own voice is not separate.",
+      message: text("In an in-person meeting only the room is transcribed, so your own voice is not separate.", undefined, "meeting.In an in-person meeting only the room is transcribed, so your own voice is not separate."),
     };
   }
-  if (mutedYou) return { ok: false, reason: "muted", message: "Your microphone is muted. Unmute it to follow your voice." };
+  if (mutedYou) return { ok: false, reason: "muted", message: text("Your microphone is muted. Unmute it to follow your voice.", undefined, "meeting.Your microphone is muted. Unmute it to follow your voice.") };
   const e = (youEngine ?? "").trim().toLowerCase();
   if (e === "none" || e === "off" || e === "disabled") {
-    return { ok: false, reason: "no_engine", message: "Your side has no speech engine. Choose one in Settings, under Speech." };
+    return { ok: false, reason: "no_engine", message: text("Your side has no speech engine. Choose one in Settings, under Speech.", undefined, "meeting.Your side has no speech engine. Choose one in Settings, under Speech.") };
   }
   return { ok: true };
 }

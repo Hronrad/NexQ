@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Dialog, Kbd } from "../ui";
 import { VoiceprintMark } from "../voiceprint";
@@ -23,6 +24,7 @@ export function filterWorkspaces<T extends { name: string; description?: string 
  * readable the same way as everything else.
  */
 export function WorkspaceSwitcher({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const tUi = useT("workspace");
   const workspaces = useWorkspaceStore((s) => s.workspaces);
   const openId = useWorkspaceStore((s) => s.openId);
   const openWorkspace = useWorkspaceStore((s) => s.openWorkspace);
@@ -67,21 +69,21 @@ export function WorkspaceSwitcher({ open, onClose }: { open: boolean; onClose: (
   };
 
   return (
-    <Dialog open={open} onClose={onClose} title="Switch workspace" size="sm" initialFocusRef={input}>
+    <Dialog open={open} onClose={onClose} title={tUi("Switch workspace")} size="sm" initialFocusRef={input}>
       <input
         ref={input}
         role="combobox"
         aria-expanded="true"
         aria-controls={listId}
         aria-activedescendant={shown[active] ? `${listId}-${shown[active].id}` : undefined}
-        aria-label="Find a workspace"
+        aria-label={tUi("Find a workspace")}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         onKeyDown={onKey}
-        placeholder="Type to find a workspace"
+        placeholder={tUi("Type to find a workspace")}
         className={fieldClass}
       />
-      <ul id={listId} role="listbox" aria-label="Workspaces" className="mt-2 max-h-72 overflow-y-auto">
+      <ul id={listId} role="listbox" aria-label={tUi("Workspaces")} className="mt-2 max-h-72 overflow-y-auto">
         {shown.map((w, i) => (
           <li
             key={w.id}
@@ -97,13 +99,13 @@ export function WorkspaceSwitcher({ open, onClose }: { open: boolean; onClose: (
               <span className="ui-body block truncate font-medium text-foreground">{w.name}</span>
               {w.description && <span className={`${hintClass} block truncate`}>{w.description}</span>}
             </span>
-            {w.id === openId && <span className={hintClass}>Open</span>}
+            {w.id === openId && <span className={hintClass}>{tUi("Open")}</span>}
           </li>
         ))}
-        {shown.length === 0 && <li className="ui-body px-2.5 py-3 text-muted-foreground">No workspace matches that.</li>}
+        {shown.length === 0 && <li className="ui-body px-2.5 py-3 text-muted-foreground">{tUi("No workspace matches that.")}</li>}
       </ul>
       <p className={`${hintClass} mt-2`}>
-        <Kbd>{formatShortcut(SWITCHER_SHORTCUT)}</Kbd> opens this from anywhere in the launcher.
+        <Kbd>{formatShortcut(SWITCHER_SHORTCUT)}</Kbd>{" " + tUi("opens this from anywhere in the launcher.")}
       </p>
     </Dialog>
   );

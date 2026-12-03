@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
@@ -22,6 +23,7 @@ const FOCUSABLE =
  * had it when it opens.
  */
 export function SourcesModal({ title, onClose, children, wide, hideClose }: SourcesModalProps) {
+  const tUi = useT("workspace");
   const titleId = useId();
   const backdropRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -97,7 +99,7 @@ export function SourcesModal({ title, onClose, children, wide, hideClose }: Sour
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close"
+              aria-label={tUi("Close")}
               data-modal-close
               className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground"
             >

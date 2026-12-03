@@ -2,6 +2,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
 import "./index.css";
+import { initializeInterfaceLanguage } from "./i18n";
 import { installFrontendLogging } from "./lib/logger";
 import { registerAzureMaiSdk } from "./lib/azureMaiBridge";
 
@@ -10,6 +11,7 @@ const params = new URLSearchParams(window.location.search);
 const view = params.get("view");
 
 installFrontendLogging();
+void initializeInterfaceLanguage();
 
 if (import.meta.env.DEV && view === "ui-gallery") {
   // Review page for the UI kit. Dev builds only: the branch is removed from release bundles.

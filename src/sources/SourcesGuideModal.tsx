@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { SourcesModal } from "./SourcesModal";
 
 interface SourcesGuideModalProps {
@@ -57,14 +58,15 @@ const TOOLS_TOPICS: Topic[] = [
 ];
 
 export function SourcesGuideModal({ kind, onClose }: SourcesGuideModalProps) {
+  const tUi = useT("workspace");
   const topics = kind === "notes" ? NOTES_TOPICS : TOOLS_TOPICS;
   return (
-    <SourcesModal title={kind === "notes" ? "How notes folders work" : "How tools work"} onClose={onClose}>
+    <SourcesModal title={kind === "notes" ? tUi("How notes folders work") : tUi("How tools work")} onClose={onClose}>
       <dl className="space-y-3.5">
         {topics.map((t) => (
           <div key={t.title}>
-            <dt className="text-xs font-semibold text-foreground">{t.title}</dt>
-            <dd className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{t.body}</dd>
+            <dt className="text-xs font-semibold text-foreground">{tUi(t.title)}</dt>
+            <dd className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{tUi(t.body)}</dd>
           </div>
         ))}
       </dl>

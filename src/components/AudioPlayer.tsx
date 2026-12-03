@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 // AudioPlayer — Spotify-style sticky bottom bar audio player
 // Uses an invisible <audio> element for playback (streamed through Tauri's
 // asset protocol, so large recordings are range-requested, not loaded into JS)
@@ -131,6 +132,7 @@ function AudioPlayerImpl({
   bookmarks = NO_BOOKMARKS,
   topicSections = NO_TOPIC_SECTIONS,
 }: AudioPlayerProps) {
+  const ui = useT("shared");
   const audioRef = useRef<HTMLAudioElement>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const sourceNodeRef = useRef<MediaElementAudioSourceNode | null>(null);
@@ -335,7 +337,7 @@ function AudioPlayerImpl({
         className="flex-shrink-0 w-[30px] h-[30px] rounded-full flex items-center justify-center
           text-muted-foreground hover:text-foreground hover:bg-primary/15 active:bg-primary/25
           transition-colors duration-150 focus:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-        aria-label={isPlaying ? "Pause" : "Play"}
+        aria-label={isPlaying ? ui("Pause") : ui("Play")}
       >
         {isPlaying ? <PauseIcon /> : <PlayIcon />}
       </button>
@@ -388,8 +390,8 @@ function AudioPlayerImpl({
           value={Math.round(volume * 100)}
           onChange={(e) => setVolume(Number(e.target.value) / 100)}
           className="w-16 h-1 accent-primary cursor-pointer opacity-60 hover:opacity-100 transition-opacity"
-          title={`Volume: ${Math.round(volume * 100)}%`}
-          aria-label="Volume"
+          title={ui("Volume: {volume}%", { volume: Math.round(volume * 100) })}
+          aria-label={ui("Volume")}
         />
         <span className="text-[8px] text-muted-foreground/40 tabular-nums w-[26px]">
           {Math.round(volume * 100)}%
@@ -404,8 +406,8 @@ function AudioPlayerImpl({
           px-1.5 py-0.5 rounded transition-colors duration-150
           text-muted-foreground hover:text-foreground
           focus:outline-none focus-visible:ring-1 focus-visible:ring-white/20"
-        aria-label="Cycle playback speed"
-        title="Click to increase speed"
+        aria-label={ui("Cycle playback speed")}
+        title={ui("Click to increase speed")}
       >
         {playbackSpeed}x
       </button>
@@ -418,8 +420,8 @@ function AudioPlayerImpl({
           hover:bg-foreground/10 active:bg-foreground/15
           transition-colors duration-150
           focus:outline-none focus-visible:ring-1 focus-visible:ring-white/20"
-        aria-label="Download recording"
-        title="Download recording"
+        aria-label={ui("Download recording")}
+        title={ui("Download recording")}
       >
         <DownloadIcon />
       </button>
@@ -441,6 +443,7 @@ function AudioPlayerImpl({
 export const AudioPlayer = memo(AudioPlayerImpl);
 
 export function AudioPlayerSkeleton() {
+  const ui = useT("shared");
   return (
     <div className="border-t border-border/10 bg-card/95 backdrop-blur-xl px-5 py-2.5 flex items-center gap-3 select-none">
       {/* Play button placeholder */}
@@ -458,9 +461,7 @@ export function AudioPlayerSkeleton() {
       <div className="flex-shrink-0 w-[36px] h-[10px] rounded bg-foreground/10 animate-pulse" />
 
       {/* Processing label */}
-      <span className="flex-shrink-0 text-[10px] text-muted-foreground/40 animate-pulse">
-        Processing audio...
-      </span>
+      <span className="flex-shrink-0 text-[10px] text-muted-foreground/40 animate-pulse">{ui("Processing audio...")}</span>
     </div>
   );
 }

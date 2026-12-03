@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useMemo, useState } from "react";
 import { ContextWave, formatTokens, CONTEXT_LAYER_NAMES, type ContextSelection } from "../voiceprint";
 import { getContextBudget, listWorkspaceChats, previewChatContext } from "../lib/ipc";
@@ -42,6 +43,7 @@ import { IndexingNote } from "./IndexingNote";
  * estimate; without a chat there is nothing to estimate yet.
  */
 export function ContextMeter({ workspaceId }: { workspaceId: string }) {
+  const tUi = useT("workspace");
   const revision = useWorkspaceStore((s) => s.revision);
   const detail = useWorkspaceStore((s) => s.details[workspaceId]);
   const [state, setState] = useState<{ report: ContextReport | null; chat: boolean; error: string | null }>({
@@ -89,25 +91,25 @@ export function ContextMeter({ workspaceId }: { workspaceId: string }) {
   const estimate = useMemo(() => libraryEstimate(detail), [detail]);
   const estimated = estimate.reduce((n, b) => n + b.tokens, 0);
   return (
-    <section aria-label="What the AI would see" className="space-y-2">
-      <h3 className="ui-section text-foreground">Context</h3>
+    <section aria-label={tUi("What the AI would see")} className="space-y-2">
+      <h3 className="ui-section text-foreground">{tUi("Context")}</h3>
       <IndexingNote workspaceId={workspaceId} />
-      {state.error && <p className={`${hintClass} text-destructive`}>Couldn't estimate the context: {state.error}</p>}
+      {state.error && <p className={`${hintClass} text-destructive`}>{tUi("Couldn't estimate the context:") + " "}{state.error}</p>}
       {!report && !state.error && !state.chat && (
         <>
           {estimate.length > 0 ? (
             <>
               <ContextWave bars={estimate} window={fallback?.window ?? ESTIMATE_WINDOW} budget={fallback?.budget ?? ESTIMATE_BUDGET} height={52} />
               <p className={hintClass}>
-                About {formatTokens(estimated)} tokens from the instructions and files. Meetings and the conversation join in when you ask something.
+                {tUi("About") + " "}{formatTokens(estimated)}{" " + tUi("tokens from the instructions and files. Meetings and the conversation join in when you ask something.")}
               </p>
             </>
           ) : (
-            <p className={hintClass}>No files or instructions yet. The first question shows how much of the AI's window it would use.</p>
+            <p className={hintClass}>{tUi("No files or instructions yet. The first question shows how much of the AI's window it would use.")}</p>
           )}
         </>
       )}
-      {!report && !state.error && state.chat && <p className={hintClass}>Estimating</p>}
+      {!report && !state.error && state.chat && <p className={hintClass}>{tUi("Estimating")}</p>}
       {report && (
         <>
           <ContextWave bars={report.bars} window={report.window} budget={report.budget} used={report.used} layers={report.layers} onSelect={setSelection} height={52} />

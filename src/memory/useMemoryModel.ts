@@ -1,3 +1,4 @@
+import { text } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
 import type { MemorySettings } from "../lib/types";
 import { getMemorySettings, setMemorySettings } from "../lib/ipc";
@@ -18,7 +19,7 @@ export function useMemoryModel(): { value: ModelValue; change: (v: ModelValue) =
     let off: (() => void) | undefined;
     getMemorySettings()
       .then((s) => !gone && setValue(asValue(s)))
-      .catch(() => !gone && setError("Couldn't read the model for memory suggestions."));
+      .catch(() => !gone && setError(text("Couldn't read the model for memory suggestions.", undefined, "workspace.Couldn't read the model for memory suggestions.")));
     onMemorySettingsChanged((s) => setValue(asValue(s)))
       .then((u) => (gone ? u() : (off = u)))
       .catch(() => {});
@@ -36,7 +37,7 @@ export function useMemoryModel(): { value: ModelValue; change: (v: ModelValue) =
       setValue(asValue(await setMemorySettings({ provider: v.provider, model: v.model, effort: v.effort })));
     } catch {
       setValue(before);
-      setError("Couldn't save the model. Try again.");
+      setError(text("Couldn't save the model. Try again.", undefined, "workspace.Couldn't save the model. Try again."));
     }
   }, [value]);
 

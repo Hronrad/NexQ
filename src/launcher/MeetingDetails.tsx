@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useState, useEffect, useCallback } from "react";
 import type { Meeting, AIInteraction, TranscriptSegment } from "../lib/types";
 import { getMeeting } from "../lib/ipc";
@@ -27,6 +28,7 @@ interface MeetingDetailsProps {
 }
 
 export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
+  const tUi = useT("workspace");
   const [meeting, setMeeting] = useState<Meeting | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -75,7 +77,7 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3">
         <Loader2 className="h-6 w-6 animate-spin text-primary" />
-        <p className="text-sm text-muted-foreground">Loading meeting...</p>
+        <p className="text-sm text-muted-foreground">{tUi("Loading meeting...")}</p>
       </div>
     );
   }
@@ -83,12 +85,12 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
   if (error || !meeting) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3">
-        <p className="text-sm text-destructive">{error || "Meeting not found"}</p>
+        <p className="text-sm text-destructive">{error || tUi("Meeting not found")}</p>
         <button
           onClick={onBack}
           className="text-sm text-primary hover:underline"
         >
-          Go back
+          {tUi("Go back")}
         </button>
       </div>
     );
@@ -105,7 +107,7 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
         <button
           onClick={onBack}
           className="rounded-xl p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-          aria-label="Go back"
+          aria-label={tUi("Go back")}
         >
           <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -118,32 +120,32 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
             <span className="text-muted-foreground/60">&middot;</span>
             <span>{durationDisplay}</span>
             <span className="text-muted-foreground/60">&middot;</span>
-            <span>{meeting.transcript.length} segments</span>
+            <span>{meeting.transcript.length}{" " + tUi("segments")}</span>
           </div>
         </div>
       </div>
 
       {/* Tab bar */}
-      <div className="flex gap-1.5 border-b border-border/20 px-6 py-2.5" role="tablist" aria-label="Meeting sections">
+      <div className="flex gap-1.5 border-b border-border/20 px-6 py-2.5" role="tablist" aria-label={tUi("Meeting sections")}>
         <TabButton
           active={activeTab === "transcript"}
           onClick={() => setActiveTab("transcript")}
           icon={<FileText className="h-3.5 w-3.5" />}
-          label="Transcript"
+          label={tUi("Transcript")}
           count={meeting.transcript.length}
         />
         <TabButton
           active={activeTab === "ai"}
           onClick={() => setActiveTab("ai")}
           icon={<MessageSquare className="h-3.5 w-3.5" />}
-          label="AI Log"
+          label={tUi("AI Log")}
           count={meeting.ai_interactions.length}
         />
         <TabButton
           active={activeTab === "summary"}
           onClick={() => setActiveTab("summary")}
           icon={<Sparkles className="h-3.5 w-3.5" />}
-          label="Summary"
+          label={tUi("Summary")}
         />
       </div>
 
@@ -209,11 +211,12 @@ function TabButton({
 // -- Transcript View --
 
 function TranscriptView({ segments }: { segments: TranscriptSegment[] }) {
+  const tUi = useT("workspace");
   if (segments.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-muted-foreground/60">
         <FileText className="mb-4 h-7 w-7" />
-        <p className="text-sm font-medium">No transcript segments</p>
+        <p className="text-sm font-medium">{tUi("No transcript segments")}</p>
       </div>
     );
   }
@@ -248,11 +251,12 @@ function AIInteractionLog({
   expandedId: string | null;
   onToggle: (id: string) => void;
 }) {
+  const tUi = useT("workspace");
   if (interactions.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-muted-foreground/60">
         <MessageSquare className="mb-4 h-7 w-7" />
-        <p className="text-sm font-medium">No AI interactions recorded</p>
+        <p className="text-sm font-medium">{tUi("No AI interactions recorded")}</p>
       </div>
     );
   }
@@ -312,13 +316,14 @@ function AIInteractionLog({
 // -- Summary View --
 
 function SummaryView({ summary }: { summary: string | null }) {
+  const tUi = useT("workspace");
   if (!summary) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-muted-foreground/60">
         <Sparkles className="mb-4 h-7 w-7" />
-        <p className="text-sm font-medium">No summary available</p>
+        <p className="text-sm font-medium">{tUi("No summary available")}</p>
         <p className="mt-1.5 text-xs text-muted-foreground/60">
-          Summaries are generated when meetings end
+          {tUi("Summaries are generated when meetings end")}
         </p>
       </div>
     );

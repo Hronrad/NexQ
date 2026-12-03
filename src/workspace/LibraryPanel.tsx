@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { Library, Plus } from "lucide-react";
 import { ConfirmDialog, IconButton, Menu, Tooltip, type MenuItemSpec } from "../ui";
@@ -44,6 +45,7 @@ const FromLibraryDialog = lazyNamed(() => import("./LibraryDialogs"), "FromLibra
  * knowledge base actions. Removing a row removes it from this workspace only.
  */
 export function LibraryPanel({ workspaceId, inSheet = false }: { workspaceId: string; inSheet?: boolean }) {
+  const tUi = useT("workspace");
   const detail = useWorkspaceStore((s) => s.details[workspaceId]);
   const revision = useWorkspaceStore((s) => s.revision);
   const loadDetail = useWorkspaceStore((s) => s.loadDetail);
@@ -96,7 +98,7 @@ export function LibraryPanel({ workspaceId, inSheet = false }: { workspaceId: st
   const act = (what: string, run: () => Promise<unknown>) =>
     run()
       .then(() => useWorkspaceStore.getState().refresh())
-      .catch((e) => showToast(`Couldn't ${what}: ${messageOf(e)}`, "error"));
+      .catch((e) => showToast(tUi("Couldn't {what}: {value}", { what, value: messageOf(e) }), "error"));
 
   const addFolder = async () => {
     setProblem(null);
@@ -110,18 +112,18 @@ export function LibraryPanel({ workspaceId, inSheet = false }: { workspaceId: st
 
   const rowMenu = (i: WorkspaceItem): MenuItemSpec[] => {
     const menu: MenuItemSpec[] = [];
-    if (libraryKindOf(i) === "note") menu.push({ id: "edit", label: "Edit note", onSelect: () => openNote(i) });
+    if (libraryKindOf(i) === "note") menu.push({ id: "edit", label: tUi("Edit note"), onSelect: () => openNote(i) });
     if (i.kind === "document" && contextStrategy === "local_rag") {
       menu.push({
         id: "reindex",
-        label: "Index again",
+        label: tUi("Index again"),
         onSelect: () => {
           rebuildFileIndex(i.ref_id)
             .then(() => {
-              showToast(`Indexed ${itemTitle(i)} again`, "success");
+              showToast(tUi("Indexed {value} again", { value: itemTitle(i) }), "success");
               return useRagStore.getState().refreshIndexStatus();
             })
-            .catch(() => showToast("Couldn't index the file again. Try removing and adding it.", "error"));
+            .catch(() => showToast(tUi("Couldn't index the file again. Try removing and adding it."), "error"));
         },
       });
     }
@@ -129,21 +131,21 @@ export function LibraryPanel({ workspaceId, inSheet = false }: { workspaceId: st
     if (i.kind === "folder" && i.status !== "missing") {
       menu.push({
         id: "reindex-folder",
-        label: "Re-index now",
+        label: tUi("Re-index now"),
         onSelect: () => {
           rescanWorkspace(workspaceId)
-            .then(() => showToast(`Indexing ${itemTitle(i)} again`, "success"))
-            .catch(() => showToast("Couldn't start indexing. Try again in a moment.", "error"));
+            .then(() => showToast(tUi("Indexing {value} again", { value: itemTitle(i) }), "success"))
+            .catch(() => showToast(tUi("Couldn't start indexing. Try again in a moment."), "error"));
         },
       });
     }
-    menu.push({ id: "remove", label: "Remove from this workspace", onSelect: () => void removeHere(i) });
+    menu.push({ id: "remove", label: tUi("Remove from this workspace"), onSelect: () => void removeHere(i) });
     if (i.kind === "document") {
-      menu.push({ id: "delete", label: "Remove from library", danger: true, separatorBefore: true, onSelect: () => setConfirmLibraryRemove(i) });
+      menu.push({ id: "delete", label: tUi("Remove from library"), danger: true, separatorBefore: true, onSelect: () => setConfirmLibraryRemove(i) });
     } else {
       menu.push({
         id: "settings",
-        label: "Manage in Settings",
+        label: tUi("Manage in Settings"),
         separatorBefore: true,
         onSelect: () => useMeetingStore.getState().openSettings("personal_sources"),
       });
@@ -175,20 +177,20 @@ export function LibraryPanel({ workspaceId, inSheet = false }: { workspaceId: st
   };
 
   const addItems: MenuItemSpec[] = [
-    { id: "files", label: "From the library: files, notes, folders, tools", onSelect: () => setDialog("library") },
-    { id: "folder", label: "Folder", separatorBefore: true, onSelect: () => void addFolder() },
-    { id: "server", label: "Tool (MCP server)", onSelect: () => setDialog("server") },
-    { id: "paste", label: "Paste text as a note", onSelect: () => setDialog("paste") },
+    { id: "files", label: tUi("From the library: files, notes, folders, tools"), onSelect: () => setDialog("library") },
+    { id: "folder", label: tUi("Folder"), separatorBefore: true, onSelect: () => void addFolder() },
+    { id: "server", label: tUi("Tool (MCP server)"), onSelect: () => setDialog("server") },
+    { id: "paste", label: tUi("Paste text as a note"), onSelect: () => setDialog("paste") },
   ];
 
   const addMenu = (
     <Menu
-      label="Add to this workspace"
+      label={tUi("Add to this workspace")}
       items={addItems}
       align="end"
       renderTrigger={(props) => (
         <Tooltip content="Add to this workspace">
-          <IconButton {...props} aria-label="Add to this workspace">
+          <IconButton {...props} aria-label={tUi("Add to this workspace")}>
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           </IconButton>
         </Tooltip>
@@ -201,7 +203,7 @@ export function LibraryPanel({ workspaceId, inSheet = false }: { workspaceId: st
       <div className="min-h-0 flex-1 overflow-y-auto pb-3">
         {unavailable && (
           <p className="ui-meta m-3 rounded-lg bg-accent px-3 py-2 text-foreground" role="note">
-            Workspaces aren't available right now, so everything is in General and works as before.
+            {tUi("Workspaces aren't available right now, so everything is in General and works as before.")}
           </p>
         )}
         {problem && (
@@ -213,28 +215,28 @@ export function LibraryPanel({ workspaceId, inSheet = false }: { workspaceId: st
         <PanelSection
           id="library"
           icon={Library}
-          title={inSheet ? "Files, folders and tools" : "Library"}
-          label="Files, folders and tools"
+          title={inSheet ? tUi("Files, folders and tools") : tUi("Library")}
+          label={tUi("Files, folders and tools")}
           count={items.length}
           info="Files, folders and tools the AI can use in this workspace's meetings and chats. Removing one here removes it from this workspace only; the library keeps it."
           infoLabel="About the library"
           action={addMenu}
         >
           {items.length === 0 ? (
-            <PanelEmpty>Nothing here yet.</PanelEmpty>
+            <PanelEmpty>{tUi("Nothing here yet.")}</PanelEmpty>
           ) : (
-            <PanelList label="Library items" noun="library items" count={items.length} onShowAll={() => setShowAll(true)}>
+            <PanelList label={tUi("Library items")} noun="library items" count={items.length} onShowAll={() => setShowAll(true)}>
               {items.map((i) => libraryRow(i, false))}
             </PanelList>
           )}
           {otherSkipped.length > 0 && (
             <button
               type="button"
-              onClick={() => setSkippedOpen({ title: "your folders", files: otherSkipped })}
+              onClick={() => setSkippedOpen({ title: tUi("your folders"), files: otherSkipped })}
               aria-haspopup="dialog"
               className="ui-meta mt-1.5 rounded px-1 text-muted-foreground underline underline-offset-2 outline-none hover:text-foreground ui-focus ui-focus-sm"
             >
-              {otherSkipped.length} {otherSkipped.length === 1 ? "file" : "files"} skipped
+              {otherSkipped.length} {otherSkipped.length === 1 ? tUi("file") : tUi("files")}{" " + tUi("skipped")}
             </button>
           )}
           <FileUpload workspaceId={workspaceId} className="mt-2" compact />
@@ -258,7 +260,7 @@ export function LibraryPanel({ workspaceId, inSheet = false }: { workspaceId: st
       <ShowAllDialog
         open={showAll}
         onClose={() => setShowAll(false)}
-        title="Library"
+        title={tUi("Library")}
         noun="library items"
         items={items}
         keyOf={(i) => `${i.kind}:${i.ref_id}`}
@@ -278,9 +280,9 @@ export function LibraryPanel({ workspaceId, inSheet = false }: { workspaceId: st
       <ConfirmDialog
         open={confirmLibraryRemove !== null}
         tone="danger"
-        title={`Remove ${confirmLibraryRemove ? itemTitle(confirmLibraryRemove) : ""} from the library?`}
-        body="It leaves every workspace that uses it, and its index is removed. The file on your disk is not touched."
-        confirmLabel="Remove from library"
+        title={tUi("Remove {value} from the library?", { value: confirmLibraryRemove ? itemTitle(confirmLibraryRemove) : "" })}
+        body={tUi("It leaves every workspace that uses it, and its index is removed. The file on your disk is not touched.")}
+        confirmLabel={tUi("Remove from library")}
         onConfirm={() => {
           const i = confirmLibraryRemove;
           setConfirmLibraryRemove(null);

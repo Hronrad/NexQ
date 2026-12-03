@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import type { ReactNode } from "react";
 
 /**
@@ -7,10 +8,11 @@ import type { ReactNode } from "react";
  * the right (392 px and 300 px) so the three never cover each other, down to the 700 px minimum window.
  */
 export function NoticeStack({ children }: { children: ReactNode }) {
+  const ui = useT("shared");
   return (
     <div
       className="pointer-events-none fixed bottom-14 left-4 z-50 flex max-h-[calc(100vh-7rem)] w-[clamp(15rem,calc(100vw-28.5rem),21.25rem)] flex-col-reverse gap-2 overflow-y-auto [&>*]:pointer-events-auto"
-      aria-label="Notices"
+      aria-label={ui("Notices")}
     >
       {children}
     </div>

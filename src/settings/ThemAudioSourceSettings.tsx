@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useState } from "react";
 import { AudioAppIcon } from "../components/AudioAppIcon";
 import { useAudioApps, useThemSource } from "../hooks/useThemSource";
@@ -32,6 +33,7 @@ const CHOICES: { id: Choice; label: string; description: string }[] = [
  * on anything older the options are off and say why.
  */
 export function ThemAudioSourceSettings() {
+  const t = useT();
   const saved = useConfigStore((s) => s.themAudioSource);
   const setSource = useConfigStore((s) => s.setThemAudioSource);
   const { perApp } = useThemSource();
@@ -65,14 +67,10 @@ export function ThemAudioSourceSettings() {
   return (
     <div className="rounded-xl border border-border/20 bg-card/40 px-4 py-3">
       <div className="flex items-baseline justify-between gap-3">
-        <p className="text-xs font-medium text-foreground" id="them-source-heading">
-          Audio from the other side
-        </p>
+        <p className="text-xs font-medium text-foreground" id="them-source-heading">{t("Audio from the other side")}</p>
         {reason && <span className="text-meta text-muted-foreground/70">{reason}</span>}
       </div>
-      <p className="mt-0.5 text-meta text-muted-foreground/70">
-        Choose what "Them" listens to. Changing it in a meeting applies at once; transcription keeps running.
-      </p>
+      <p className="mt-0.5 text-meta text-muted-foreground/70">{t("Choose what \"Them\" listens to. Changing it in a meeting applies at once; transcription keeps running.")}</p>
 
       <div role="radiogroup" aria-labelledby="them-source-heading" className="mt-2 flex flex-col gap-1">
         {CHOICES.map((c) => {
@@ -117,7 +115,7 @@ export function ThemAudioSourceSettings() {
       </div>
 
       {choice === "app" && perApp.supported && (
-        <div role="radiogroup" aria-label="App to listen to" className="mt-2 flex max-h-48 flex-col overflow-y-auto rounded-lg border border-border/20 p-1">
+        <div role="radiogroup" aria-label={t("App to listen to")} className="mt-2 flex max-h-48 flex-col overflow-y-auto rounded-lg border border-border/20 p-1">
           {rows.map((app) => {
             const checked = savedApp?.exe === app.exe && !picking;
             return (
@@ -134,23 +132,18 @@ export function ThemAudioSourceSettings() {
                 <AudioAppIcon icon={app.icon} />
                 <span className="min-w-0 flex-1 truncate">{app.name}</span>
                 <span className="shrink-0 text-meta text-muted-foreground/60">
-                  {app.playing ? "Playing audio" : apps.some((a) => a.exe === app.exe) ? "Running" : "Not running"}
+                  {app.playing ? t("Playing audio") : apps.some((a) => a.exe === app.exe) ? t("Running") : t("Not running")}
                 </span>
               </button>
             );
           })}
           {loaded && rows.length === 0 && (
-            <p className="px-2 py-1.5 text-meta text-muted-foreground/60">
-              No call app is running and nothing else is playing audio. Start the app, then pick it here.
-            </p>
+            <p className="px-2 py-1.5 text-meta text-muted-foreground/60">{t("No call app is running and nothing else is playing audio. Start the app, then pick it here.")}</p>
           )}
         </div>
       )}
 
-      <p className="mt-2 text-meta text-muted-foreground/60">
-        Echo cancellation keeps using all system audio, so your microphone stays clean whichever you choose. If the
-        app goes quiet or closes, NexQ tells you in the meeting; it never switches on its own.
-      </p>
+      <p className="mt-2 text-meta text-muted-foreground/60">{t("Echo cancellation keeps using all system audio, so your microphone stays clean whichever you choose. If the app goes quiet or closes, NexQ tells you in the meeting; it never switches on its own.")}</p>
     </div>
   );
 }

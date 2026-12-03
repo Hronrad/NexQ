@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import { Check, MoreHorizontal } from "lucide-react";
 import type { TalkingPoint } from "../lib/types";
@@ -24,20 +25,21 @@ export function SaveStatus({
   onResolve?: (which: "mine" | "theirs") => void;
   onSeeBoth?: () => void;
 }) {
+  const tr = useT("meeting");
   if (state === "conflict") {
     const b = "rounded-md px-1.5 py-0.5 font-medium underline underline-offset-2 outline-none hover:bg-accent ui-focus ui-r-md";
     return (
       <span className="ui-meta inline-flex flex-wrap items-center gap-2 text-destructive" role="alert">
-        Changed in another window.
+        {tr("Changed in another window.")}
         <button type="button" className={b} onClick={() => onResolve?.("mine")}>
-          Keep mine
+          {tr("Keep mine")}
         </button>
         <button type="button" className={b} onClick={() => onResolve?.("theirs")}>
-          Use theirs
+          {tr("Use theirs")}
         </button>
         {onSeeBoth && (
           <button type="button" className={b} onClick={onSeeBoth}>
-            See both
+            {tr("See both")}
           </button>
         )}
       </span>
@@ -46,9 +48,9 @@ export function SaveStatus({
   if (state === "failed") {
     return (
       <span className="ui-meta inline-flex flex-wrap items-center gap-2 text-destructive" role="alert">
-        Not saved{error ? `: ${error}` : ""}. It keeps trying.
+        {tr("Not saved")}{error ? `: ${error}` : ""}. It keeps trying.
         <button type="button" onClick={onRetry} className="rounded-md px-1.5 py-0.5 font-medium underline underline-offset-2 outline-none hover:bg-accent ui-focus ui-r-md">
-          Try now
+          {tr("Try now")}
         </button>
       </span>
     );
@@ -95,6 +97,7 @@ const DEFAULT_TITLE = "Untitled note";
  * below, so they stay put while a long note scrolls.
  */
 export function NoteEditorPane({ note, autoFocusTitle = false }: { note: TalkingPoint; autoFocusTitle?: boolean }) {
+  const tr = useT("meeting");
   const edit = useTalkingPointsStore((s) => s.edit);
   const retry = useTalkingPointsStore((s) => s.retry);
   const setInContext = useTalkingPointsStore((s) => s.setInContext);
@@ -146,7 +149,7 @@ export function NoteEditorPane({ note, autoFocusTitle = false }: { note: Talking
   const trouble = state === "failed" || state === "conflict";
 
   return (
-    <section aria-label={`Editing ${note.title}`} className="flex min-h-0 flex-1 flex-col gap-3">
+    <section aria-label={tr("Editing {title}", { title: note.title })} className="flex min-h-0 flex-1 flex-col gap-3">
       {/* the note's own row: its title, whether the AI may draw on it, and its menu. The title is plain text. */}
       <div className="flex shrink-0 flex-wrap items-center gap-2">
         <input
@@ -154,7 +157,7 @@ export function NoteEditorPane({ note, autoFocusTitle = false }: { note: Talking
           type="text"
           value={title}
           maxLength={160}
-          aria-label="Note title"
+          aria-label={tr("Note title")}
           placeholder={DEFAULT_TITLE}
           onChange={(e) => {
             setTitle(e.target.value);
@@ -182,22 +185,22 @@ export function NoteEditorPane({ note, autoFocusTitle = false }: { note: Talking
             className="items-center gap-2 [&>button]:mt-0"
             checked={note.in_context}
             onChange={(v) => void setInContext(note.id, v)}
-            label={<span className={cn("font-medium", note.in_context && "text-primary-text")}>Use as AI context</span>}
+            label={<span className={cn("font-medium", note.in_context && "text-primary-text")}>{tr("Use as AI context")}</span>}
           />
-          <InfoTip label="About using this note as AI context">Live answers and the workspace chat can draw on this note.</InfoTip>
+          <InfoTip label={tr("About using this note as AI context")}>{tr("Live answers and the workspace chat can draw on this note.")}</InfoTip>
         </div>
         <Menu
-          label="More for this note"
+          label={tr("More for this note")}
           align="end"
           items={[
             {
               id: "export",
-              label: "Export as Markdown",
+              label: tr("Export as Markdown"),
               onSelect: () => void saveExportFile({ defaultName: note.title, extension: "md", filterLabel: "Markdown", content: markdown() }),
             },
             {
               id: "copy",
-              label: copied ? "Copied" : "Copy Markdown",
+              label: copied ? tr("Copied") : tr("Copy Markdown"),
               onSelect: () => {
                 void navigator.clipboard?.writeText(markdown()).then(() => {
                   setCopied(true);
@@ -207,7 +210,7 @@ export function NoteEditorPane({ note, autoFocusTitle = false }: { note: Talking
             },
           ]}
           renderTrigger={(props) => (
-            <Button variant="ghost" size="sm" {...props} aria-label="More for this note" className="h-9 w-9 shrink-0 px-0">
+            <Button variant="ghost" size="sm" {...props} aria-label={tr("More for this note")} className="h-9 w-9 shrink-0 px-0">
               <MoreHorizontal className="h-4 w-4" aria-hidden />
             </Button>
           )}
@@ -226,14 +229,14 @@ export function NoteEditorPane({ note, autoFocusTitle = false }: { note: Talking
             }}
           />
           {state === "conflict" && both && (
-            <p className="ui-body mt-2 max-h-32 overflow-y-auto whitespace-pre-wrap rounded-lg bg-muted p-2.5" aria-label="Their version">
-              {theirs ? theirs.plain_text || "(empty)" : "Loading their version"}
+            <p className="ui-body mt-2 max-h-32 overflow-y-auto whitespace-pre-wrap rounded-lg bg-muted p-2.5" aria-label={tr("Their version")}>
+              {theirs ? theirs.plain_text || "(empty)" : tr("Loading their version")}
             </p>
           )}
         </div>
       )}
       {/* the body: its formatting bar on its top edge (it stays while the text scrolls), the text, the count */}
-      <div role="group" aria-label="Note body" data-tp-body="" className="tp-field flex min-h-[14rem] min-w-0 flex-1 flex-col overflow-hidden rounded-xl">
+      <div role="group" aria-label={tr("Note body")} data-tp-body="" className="tp-field flex min-h-[14rem] min-w-0 flex-1 flex-col overflow-hidden rounded-xl">
         <div data-tp-toolbar-dock="" className="tp-body-band shrink-0 border-b border-border">
           <div ref={setToolbarHost} className="min-h-[2.75rem] min-w-0" />
         </div>

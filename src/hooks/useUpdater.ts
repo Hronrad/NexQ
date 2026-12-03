@@ -1,3 +1,4 @@
+import { text as interfaceText } from "@/i18n";
 // Discord-style updates: a single owner (the launcher window) checks 10 s after
 // launch and every 4 h, downloads silently when automatic updates are on, and
 // the footer pill opens the "what's new" dialog that installs it. Rust installs
@@ -289,7 +290,7 @@ async function installAfterEndingMeeting(): Promise<void> {
   if (!inDemo && useMeetingStore.getState().activeMeeting) {
     const { confirm } = await import("@tauri-apps/plugin-dialog");
     const ok = await confirm(
-      "Your meeting will be saved, then NexQ restarts on the new version.",
+      interfaceText("Your meeting will be saved, then NexQ restarts on the new version.", undefined, "shared.Your meeting will be saved, then NexQ restarts on the new version."),
       {
         title: "End meeting and update?",
         kind: "warning",
@@ -300,7 +301,7 @@ async function installAfterEndingMeeting(): Promise<void> {
     if (!ok) return cancelled();
 
     if (!(await endMeetingInAllWindows())) {
-      showToast("Couldn't finish saving the meeting. Update postponed.", "error");
+      showToast(interfaceText("Couldn't finish saving the meeting. Update postponed.", undefined, "shared.Couldn't finish saving the meeting. Update postponed."), "error");
       return cancelled();
     }
   }

@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import {
   useCallback,
   useEffect,
@@ -93,6 +94,7 @@ export function Dock({
   className,
   renderTabExtra,
 }: DockProps) {
+  const tr = useT("meeting");
   const layout = state.layout;
   const touchOnly = typeof window !== "undefined" && !!window.matchMedia?.("(hover: none)").matches;
   const rootRef = useRef<HTMLDivElement>(null);
@@ -235,10 +237,10 @@ export function Dock({
     // A locked layout says so on screen (not only to screen readers) and offers the way out.
     if (layout.locked) {
       return [
-        { id: "locked", label: "Layout is locked: panels can't move", disabled: true, onSelect: () => {} },
+        { id: "locked", label: tr("Layout is locked: panels can't move"), disabled: true, onSelect: () => {} },
         {
           id: "unlock",
-          label: "Unlock layout",
+          label: tr("Unlock layout"),
           onSelect: () => {
             setMenu(null);
             act({ type: "lock", locked: false }, "Layout unlocked");
@@ -263,7 +265,7 @@ export function Dock({
     if (st && layout.root !== st) {
       head.push({
         id: "collapse",
-        label: "Collapse to a strip",
+        label: tr("Collapse to a strip"),
         onSelect: () => {
           setMenu(null);
           act({ type: "collapse", stackId: st.id, collapsed: true }, `${title(panel)} collapsed`);
@@ -273,7 +275,7 @@ export function Dock({
     if (panels[panel]?.canHide !== false) {
       head.push({
         id: "hide",
-        label: `Hide ${title(panel)}`,
+        label: tr("Hide {panel}", { panel: title(panel) }),
         onSelect: () => {
           setMenu(null);
           act({ type: "hide", panel }, `${title(panel)} hidden`);
@@ -320,7 +322,7 @@ export function Dock({
       className={`nq-dock${className ? ` ${className}` : ""}`}
       style={rootStyle}
       role="group"
-      aria-label="Meeting panels"
+      aria-label={tr("Meeting panels")}
       data-locked={layout.locked || undefined}
     >
       <DockLayer
@@ -376,7 +378,7 @@ export function Dock({
 
       {menu && (
         <DockMenu
-          label={`Move ${title(menu.panel)}`}
+          label={tr("Move {panel}", { panel: title(menu.panel) })}
           items={menuItems(menu.panel)}
           style={menuStyle}
           onClose={() => {

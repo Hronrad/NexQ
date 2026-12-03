@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import {
   FileText,
   AlertCircle,
@@ -48,6 +49,7 @@ function formatBuildDate(dateStr: string): string {
 
 /** The app log: where it is, a copy of its end for bug reports, verbose mode. */
 function Diagnostics() {
+  const t = useT();
   const [info, setInfo] = useState<LogInfo | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -82,11 +84,8 @@ function Diagnostics() {
   return (
     <div className="rounded-xl border border-border/30 bg-card/50 p-5 space-y-5">
       <div>
-        <p className="text-sm font-medium text-foreground">Diagnostics</p>
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          NexQ keeps a log on this computer to help diagnose problems. API keys are removed
-          automatically; attach it when you report an issue.
-        </p>
+        <p className="text-sm font-medium text-foreground">{t("Diagnostics")}</p>
+        <p className="mt-0.5 text-xs text-muted-foreground">{t("NexQ keeps a log on this computer to help diagnose problems. API keys are removed automatically; attach it when you report an issue.")}</p>
         {info && (
           <p className="mt-2 truncate font-mono text-meta text-muted-foreground/60" title={info.file}>
             {info.file}
@@ -96,12 +95,10 @@ function Diagnostics() {
 
       <div className="flex flex-wrap gap-2">
         <button onClick={openFolder} disabled={!info} className={buttonClass}>
-          <FolderOpen className="h-3.5 w-3.5" />
-          Open log folder
-        </button>
+          <FolderOpen className="h-3.5 w-3.5" />{t("Open log folder")}</button>
         <button onClick={copyRecent} disabled={!info} className={buttonClass}>
           {copied ? <Check className="h-3.5 w-3.5 text-success" /> : <Copy className="h-3.5 w-3.5" />}
-          {copied ? "Copied" : "Copy recent log"}
+          {copied ? t("Copied") : t("Copy recent log")}
         </button>
       </div>
 
@@ -109,17 +106,15 @@ function Diagnostics() {
 
       <div className="flex items-center justify-between">
         <div>
-          <label className="text-sm font-medium text-foreground">Verbose logging</label>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            Records more detail while you reproduce a problem. Turn it off afterwards.
-          </p>
+          <label className="text-sm font-medium text-foreground">{t("Verbose logging")}</label>
+          <p className="mt-0.5 text-xs text-muted-foreground">{t("Records more detail while you reproduce a problem. Turn it off afterwards.")}</p>
         </div>
         <button
           onClick={toggleVerbose}
           disabled={!info}
           role="switch"
           aria-checked={!!info?.verbose}
-          aria-label="Toggle verbose logging"
+          aria-label={t("Toggle verbose logging")}
           className={`relative h-6 w-11 shrink-0 cursor-pointer rounded-full transition-all duration-200 disabled:opacity-50 ${
             info?.verbose ? "bg-primary shadow-[0_0_0_3px_hsl(var(--primary)/0.12)]" : "bg-muted"
           }`}
@@ -136,6 +131,7 @@ function Diagnostics() {
 }
 
 export function AboutSettings() {
+  const t = useT();
   const phase = useUpdaterStore((s) => s.phase);
   const version = useUpdaterStore((s) => s.version);
   const progress = useUpdaterStore((s) => s.progress);
@@ -203,9 +199,7 @@ export function AboutSettings() {
             <p className="text-xs text-muted-foreground">
               v{NEXQ_VERSION}
             </p>
-            <p className="mt-2 text-sm text-muted-foreground">
-              AI Meeting Assistant &amp; Real-Time Interview Copilot
-            </p>
+            <p className="mt-2 text-sm text-muted-foreground">{t("AI Meeting Assistant & Real-Time Interview Copilot")}</p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center rounded-full bg-secondary/50 px-3 py-1 text-meta font-medium text-muted-foreground">
                 Tauri 2
@@ -224,23 +218,23 @@ export function AboutSettings() {
       {/* Meta Grid (2x2) */}
       <div className="grid grid-cols-2 gap-3">
         <div className="rounded-xl border border-border/30 bg-card/50 p-4">
-          <p className="text-meta text-muted-foreground/60">Build Date</p>
+          <p className="text-meta text-muted-foreground/60">{t("Build Date")}</p>
           <p className="mt-1 text-sm font-medium text-foreground">
             {formatBuildDate(NEXQ_BUILD_DATE)}
           </p>
         </div>
         <div className="rounded-xl border border-border/30 bg-card/50 p-4">
-          <p className="text-meta text-muted-foreground/60">Developer</p>
+          <p className="text-meta text-muted-foreground/60">{t("Developer")}</p>
           <p className="mt-1 text-sm font-medium text-foreground">
             {NEXQ_DEVELOPER}
           </p>
         </div>
         <div className="rounded-xl border border-border/30 bg-card/50 p-4">
-          <p className="text-meta text-muted-foreground/60">Architecture</p>
+          <p className="text-meta text-muted-foreground/60">{t("Architecture")}</p>
           <p className="mt-1 text-sm font-medium text-foreground">x86_64</p>
         </div>
         <div className="rounded-xl border border-border/30 bg-card/50 p-4">
-          <p className="text-meta text-muted-foreground/60">License</p>
+          <p className="text-meta text-muted-foreground/60">{t("License")}</p>
           <p className="mt-1 text-sm font-medium text-foreground">MIT</p>
         </div>
       </div>
@@ -275,25 +269,21 @@ export function AboutSettings() {
           <button
             onClick={() => skipVersion(version)}
             className="text-xs text-muted-foreground transition-colors hover:text-foreground"
-          >
-            Skip this version
-          </button>
+          >{t("Skip this version")}</button>
         )}
 
         <div className="h-px bg-border/20" />
 
         <div className="flex items-center justify-between">
           <div>
-            <label className="text-sm font-medium text-foreground">Automatic updates</label>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              Download in the background and install when you quit
-            </p>
+            <label className="text-sm font-medium text-foreground">{t("Automatic updates")}</label>
+            <p className="mt-0.5 text-xs text-muted-foreground">{t("Download in the background and install when you quit")}</p>
           </div>
           <button
             onClick={() => setAutoUpdate(!autoUpdate)}
             role="switch"
             aria-checked={autoUpdate}
-            aria-label="Toggle automatic updates"
+            aria-label={t("Toggle automatic updates")}
             className={`relative h-6 w-11 shrink-0 cursor-pointer rounded-full transition-all duration-200 ${
               autoUpdate ? "bg-primary shadow-[0_0_0_3px_hsl(var(--primary)/0.12)]" : "bg-muted"
             }`}
@@ -325,43 +315,32 @@ export function AboutSettings() {
           className="flex flex-col items-center gap-2 rounded-xl border border-border/30 bg-card/50 p-4 transition-colors hover:bg-secondary/30"
         >
           <FileText className="h-4 w-4 text-muted-foreground" />
-          <span className="text-meta font-medium text-muted-foreground">
-            Changelog
-          </span>
+          <span className="text-meta font-medium text-muted-foreground">{t("Changelog")}</span>
         </button>
         <button
           onClick={() => open(`${GITHUB_URL}/issues/new/choose`)}
           className="flex flex-col items-center gap-2 rounded-xl border border-border/30 bg-card/50 p-4 transition-colors hover:bg-secondary/30"
         >
           <AlertCircle className="h-4 w-4 text-muted-foreground" />
-          <span className="text-meta font-medium text-muted-foreground">
-            Report Issue
-          </span>
+          <span className="text-meta font-medium text-muted-foreground">{t("Report Issue")}</span>
         </button>
         <button
           onClick={() => open(`${GITHUB_URL}/tree/main/docs/user-guide`)}
           className="flex flex-col items-center gap-2 rounded-xl border border-border/30 bg-card/50 p-4 transition-colors hover:bg-secondary/30"
         >
           <HelpCircle className="h-4 w-4 text-muted-foreground" />
-          <span className="text-meta font-medium text-muted-foreground">
-            Documentation
-          </span>
+          <span className="text-meta font-medium text-muted-foreground">{t("Documentation")}</span>
         </button>
       </div>
 
       {/* Footer */}
       <div className="rounded-xl border border-border/30 bg-card/50 p-5">
-        <p className="text-xs text-muted-foreground/60 leading-relaxed">
-          NexQ is an open desktop application. All processing can run locally
-          with Ollama or LM Studio, or optionally connect to cloud AI providers.
-        </p>
+        <p className="text-xs text-muted-foreground/60 leading-relaxed">{t("NexQ is an open desktop application. All processing can run locally with Ollama or LM Studio, or optionally connect to cloud AI providers.")}</p>
         <button
           type="button"
           onClick={() => open(`${GITHUB_URL}/blob/main/THIRD_PARTY_NOTICES.md`)}
           className="mt-2 text-xs text-muted-foreground underline underline-offset-2 transition-colors hover:text-foreground"
-        >
-          Open source licenses
-        </button>
+        >{t("Open source licenses")}</button>
       </div>
     </div>
   );

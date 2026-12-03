@@ -1,3 +1,4 @@
+import { useT, text } from "@/i18n";
 import { Fragment, useId } from "react";
 import { BookOpen, Wrench } from "lucide-react";
 import type { SourceChip } from "../lib/types";
@@ -13,7 +14,7 @@ function open(chip: SourceChip) {
   if (!chip.path) return;
   openSourceFile(chip.path).catch((e) => {
     const reason = typeof e === "string" ? e : e instanceof Error ? e.message : "it could not be opened";
-    showToast(`Couldn't open ${chip.label}: ${reason}`, "error");
+    showToast(text("Couldn't open {label}: {reason}", { label: chip.label, reason }, "workspace.Couldn't open {label}: {reason}"), "error");
   });
 }
 
@@ -22,11 +23,12 @@ function open(chip: SourceChip) {
  * when clicked; a tool is plain text.
  */
 export function SourceChips({ chips }: { chips: SourceChip[] }) {
+  const tUi = useT("workspace");
   const baseId = useId();
   const shown = chips.filter((c) => c.kind !== "notice");
   if (shown.length === 0) return null;
   return (
-    <div className="flex flex-wrap items-center gap-1.5 border-t border-border/10 pt-2" aria-label="Sources used">
+    <div className="flex flex-wrap items-center gap-1.5 border-t border-border/10 pt-2" aria-label={tUi("Sources used")}>
       {shown.map((chip, i) =>
         chip.kind === "notes" && chip.path ? (
           <Fragment key={`${chip.kind}-${chip.label}-${chip.path}-${i}`}>
@@ -41,7 +43,7 @@ export function SourceChips({ chips }: { chips: SourceChip[] }) {
             <span className="truncate">{chip.label}</span>
           </button>
           <span id={`${baseId}-${i}`} className="sr-only">
-            Opens {chip.path}
+            {tUi("Opens") + " "}{chip.path}
           </span>
           </Fragment>
         ) : (

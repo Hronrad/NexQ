@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import type { OpenRouterModel } from "../../lib/types";
 import { ModelCard } from "./ModelCard";
 
@@ -16,6 +17,7 @@ export function FavoritesSection({
   onSelect,
   onToggleFavorite,
 }: FavoritesSectionProps) {
+  const t = useT();
   const favoriteModels = favoriteIds
     .map((id) => models.find((m) => m.id === id))
     .filter(Boolean) as OpenRouterModel[];
@@ -24,9 +26,7 @@ export function FavoritesSection({
 
   return (
     <div>
-      <h4 className="text-[11px] uppercase tracking-wider text-muted-foreground/40 mb-2 pl-0.5">
-        ★ Favorites
-      </h4>
+      <h4 className="text-[11px] uppercase tracking-wider text-muted-foreground/40 mb-2 pl-0.5">{t("★ Favorites")}</h4>
       <div className="flex flex-col gap-1.5">
         {favoriteModels.map((m) => (
           <ModelCard

@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useState } from "react";
 import { Loader2, Plus, X } from "lucide-react";
 import type { ClaudeCodeMcpServer, FormPair, McpServer, McpServerForm } from "../lib/types";
@@ -50,6 +51,7 @@ function formOf(s: McpServer): { form: McpServerForm } {
 }
 
 export function AddMcpServerDialog({ onClose, onAdded, editing }: AddMcpServerDialogProps) {
+  const tUi = useT("workspace");
   const [tab, setTab] = useState<Tab>("json");
   const edit = editing ? formOf(editing).form : null;
 
@@ -84,11 +86,11 @@ export function AddMcpServerDialog({ onClose, onAdded, editing }: AddMcpServerDi
   }, [tab, ccServers, ccError]);
 
   const tabs: Array<{ id: Tab; label: string }> = editing
-    ? [{ id: "form", label: "Settings" }]
+    ? [{ id: "form", label: tUi("Settings") }]
     : [
-        { id: "json", label: "Paste JSON" },
-        { id: "form", label: "Form" },
-        { id: "claude", label: "Import from Claude Code" },
+        { id: "json", label: tUi("Paste JSON") },
+        { id: "form", label: tUi("Form") },
+        { id: "claude", label: tUi("Import from Claude Code") },
       ];
   const activeTab: Tab = editing ? "form" : tab;
 
@@ -201,9 +203,9 @@ export function AddMcpServerDialog({ onClose, onAdded, editing }: AddMcpServerDi
     "cursor-pointer rounded-lg bg-primary px-3.5 py-1.5 text-xs font-medium text-primary-foreground transition-all duration-150 hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50";
 
   return (
-    <SourcesModal title={editing ? `Edit ${editing.label}` : "Add a tool server"} onClose={onClose} wide>
+    <SourcesModal title={editing ? tUi("Edit {label}", { label: editing.label }) : tUi("Add a tool server")} onClose={onClose} wide>
       {!editing && (
-        <div role="tablist" aria-label="How to add a server" className="mb-4 flex rounded-lg border border-border/50 bg-secondary/30 p-0.5">
+        <div role="tablist" aria-label={tUi("How to add a server")} className="mb-4 flex rounded-lg border border-border/50 bg-secondary/30 p-0.5">
           {tabs.map((t) => (
             <button
               key={t.id}
@@ -224,12 +226,12 @@ export function AddMcpServerDialog({ onClose, onAdded, editing }: AddMcpServerDi
       {activeTab === "json" && (
         <div role="tabpanel" className="space-y-3">
           <p className="text-xs text-muted-foreground">
-            Paste the <span className="font-mono">mcpServers</span> JSON from the server's README. You can paste more than one server.
+            {tUi("Paste the") + " "}<span className="font-mono">mcpServers</span>{" " + tUi("JSON from the server's README. You can paste more than one server.")}
           </p>
           <textarea
             value={json}
             onChange={(e) => setJson(e.target.value)}
-            aria-label="Server JSON"
+            aria-label={tUi("Server JSON")}
             rows={9}
             spellCheck={false}
             placeholder={'{\n  "mcpServers": {\n    "notes": { "command": "node", "args": ["server.js"] }\n  }\n}'}
@@ -242,7 +244,7 @@ export function AddMcpServerDialog({ onClose, onAdded, editing }: AddMcpServerDi
           )}
           <div className="flex justify-end">
             <button type="button" onClick={submitJson} disabled={!json.trim() || busy === "json"} className={primaryButton}>
-              {busy === "json" ? "Adding…" : "Add servers"}
+              {busy === "json" ? tUi("Adding…") : tUi("Add servers")}
             </button>
           </div>
         </div>
@@ -252,12 +254,12 @@ export function AddMcpServerDialog({ onClose, onAdded, editing }: AddMcpServerDi
         <div role="tabpanel" className="space-y-3">
           <div>
             <label htmlFor="mcp-form-label" className={labelClass}>
-              Name
+              {tUi("Name")}
             </label>
             <input id="mcp-form-label" value={label} onChange={(e) => setLabel(e.target.value)} className={inputClass} placeholder="Mira" />
           </div>
 
-          <div className="flex rounded-lg border border-border/50 bg-secondary/30 p-0.5" role="radiogroup" aria-label="Server type">
+          <div className="flex rounded-lg border border-border/50 bg-secondary/30 p-0.5" role="radiogroup" aria-label={tUi("Server type")}>
             {(["stdio", "http"] as const).map((k) => (
               <button
                 key={k}
@@ -270,7 +272,7 @@ export function AddMcpServerDialog({ onClose, onAdded, editing }: AddMcpServerDi
                   kind === k ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                {k === "stdio" ? "Command" : "URL"}
+                {k === "stdio" ? tUi("Command") : "URL"}
               </button>
             ))}
           </div>
@@ -279,13 +281,13 @@ export function AddMcpServerDialog({ onClose, onAdded, editing }: AddMcpServerDi
             <>
               <div>
                 <label htmlFor="mcp-form-command" className={labelClass}>
-                  Command
+                  {tUi("Command")}
                 </label>
                 <input id="mcp-form-command" value={command} onChange={(e) => setCommand(e.target.value)} className={`${inputClass} font-mono`} placeholder="node" />
               </div>
               <div>
                 <label htmlFor="mcp-form-args" className={labelClass}>
-                  Arguments, one per line
+                  {tUi("Arguments, one per line")}
                 </label>
                 <textarea
                   id="mcp-form-args"
@@ -308,7 +310,7 @@ export function AddMcpServerDialog({ onClose, onAdded, editing }: AddMcpServerDi
           )}
 
           <PairList
-            title={kind === "http" ? "Headers" : "Environment variables"}
+            title={kind === "http" ? tUi("Headers") : tUi("Environment variables")}
             addLabel={kind === "http" ? "Add header" : "Add variable"}
             pairs={kind === "http" ? headers : env}
             onChange={kind === "http" ? setHeaders : setEnv}
@@ -343,10 +345,10 @@ export function AddMcpServerDialog({ onClose, onAdded, editing }: AddMcpServerDi
               className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-border/50 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent/40 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {busy === "check" && <Loader2 className="h-3 w-3 animate-spin" />}
-              Check these settings
+              {tUi("Check these settings")}
             </button>
             <button type="button" onClick={submitForm} disabled={!formReady || busy !== null} className={primaryButton}>
-              {busy === "form" ? "Saving…" : editing ? "Save" : "Add server"}
+              {busy === "form" ? tUi("Saving…") : editing ? tUi("Save") : tUi("Add server")}
             </button>
           </div>
         </div>
@@ -354,14 +356,14 @@ export function AddMcpServerDialog({ onClose, onAdded, editing }: AddMcpServerDi
 
       {activeTab === "claude" && (
         <div role="tabpanel" className="space-y-3">
-          <p className="text-xs text-muted-foreground">Pick the servers from your Claude Code setup to copy into NexQ.</p>
+          <p className="text-xs text-muted-foreground">{tUi("Pick the servers from your Claude Code setup to copy into NexQ.")}</p>
           {!ccServers && !ccError && (
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <Loader2 className="h-3 w-3 animate-spin" />
-              Looking…
+              {tUi("Looking…")}
             </div>
           )}
-          {ccServers && ccServers.length === 0 && <p className="text-xs text-muted-foreground">No servers found in Claude Code.</p>}
+          {ccServers && ccServers.length === 0 && <p className="text-xs text-muted-foreground">{tUi("No servers found in Claude Code.")}</p>}
           {ccServers && ccServers.length > 0 && (
             <ul className="space-y-1.5">
               {ccServers.map((s) => {
@@ -405,7 +407,7 @@ export function AddMcpServerDialog({ onClose, onAdded, editing }: AddMcpServerDi
           )}
           <div className="flex justify-end">
             <button type="button" onClick={submitClaude} disabled={picked.size === 0 || busy === "claude"} className={primaryButton}>
-              {busy === "claude" ? "Importing…" : "Import selected"}
+              {busy === "claude" ? tUi("Importing…") : tUi("Import selected")}
             </button>
           </div>
         </div>
@@ -427,6 +429,7 @@ interface PairListProps {
 }
 
 function PairList({ title, addLabel, pairs, onChange, isSecret, keepHint, invalidSecrets }: PairListProps) {
+  const tUi = useT("workspace");
   const set = (i: number, patch: Partial<FormPair>) => onChange(pairs.map((p, at) => (at === i ? { ...p, ...patch } : p)));
   return (
     <fieldset>
@@ -440,8 +443,8 @@ function PairList({ title, addLabel, pairs, onChange, isSecret, keepHint, invali
               <input
                 value={p.name}
                 onChange={(e) => set(i, { name: e.target.value })}
-                aria-label={`${title} name ${i + 1}`}
-                placeholder="NAME"
+                aria-label={tUi("{title} name {value}", { title, value: i + 1 })}
+                placeholder={tUi("NAME")}
                 className={`${inputClass} w-2/5 font-mono`}
               />
               <input
@@ -449,15 +452,15 @@ function PairList({ title, addLabel, pairs, onChange, isSecret, keepHint, invali
                 onChange={(e) => set(i, { value: e.target.value })}
                 type={secret ? "password" : "text"}
                 autoComplete="off"
-                aria-label={`${title} value ${i + 1}`}
+                aria-label={tUi("{title} value {value}", { title, value: i + 1 })}
                 aria-invalid={missing || undefined}
-                placeholder={secret ? (keepHint ? "Saved. Leave blank to keep it" : "Kept in Windows Credential Manager") : "value"}
+                placeholder={secret ? (keepHint ? tUi("Saved. Leave blank to keep it") : tUi("Kept in Windows Credential Manager")) : tUi("value")}
                 className={`${inputClass} flex-1 font-mono ${missing ? "border-destructive/60" : ""}`}
               />
               <button
                 type="button"
                 onClick={() => onChange(pairs.filter((_, at) => at !== i))}
-                aria-label={`Remove ${title.toLowerCase()} ${i + 1}`}
+                aria-label={tUi("Remove {value} {value1}", { value: title.toLowerCase(), value1: i + 1 })}
                 className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground/60 hover:bg-accent/40 hover:text-foreground"
               >
                 <X className="h-3.5 w-3.5" />

@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MoreHorizontal, Play, RefreshCw, Undo2 } from "lucide-react";
 import { Dialog, Kbd, Menu, Segmented, type MenuItemSpec, Button } from "../ui";
@@ -24,6 +25,7 @@ export function statusWords(run: NotetakerState | null, settings: NotetakerSetti
 
 /** The live notes panel of the meeting window. Takes no props. */
 export function NotesPanel() {
+  const tr = useT("meeting");
   const live = useMeetingStore((s) => s.activeMeeting?.id ?? "");
   // After the meeting ends the notes stay on show, read as they were.
   const last = useRef("");
@@ -98,7 +100,7 @@ export function NotesPanel() {
   }, [store, meetingId]);
 
   if (!meetingId) {
-    return <div className="rs-root"><p className="rs-empty text-muted-foreground">Notes appear here once a meeting has started.</p></div>;
+    return <div className="rs-root"><p className="rs-empty text-muted-foreground">{tr("Notes appear here once a meeting has started.")}</p></div>;
   }
 
   const stat = statusWords(run, settings);
@@ -118,53 +120,53 @@ export function NotesPanel() {
   const cap = run?.cap || settings?.cap || 0;
 
   const menu: MenuItemSpec[] = [
-    ...(enabled && can(run, "pause") ? [{ id: "pause", label: "Pause notes", onSelect: () => void store.getState().pause() }] : []),
-    { id: "copy", label: "Copy all as Markdown", disabled: !hasBlocks, onSelect: () => void copyText(docToMarkdown(doc), "Notes copied") },
+    ...(enabled && can(run, "pause") ? [{ id: "pause", label: tr("Pause notes"), onSelect: () => void store.getState().pause() }] : []),
+    { id: "copy", label: tr("Copy all as Markdown"), disabled: !hasBlocks, onSelect: () => void copyText(docToMarkdown(doc), "Notes copied") },
     {
       id: "mode",
-      label: settings?.update_mode === "manual" ? "Update automatically" : "Update only when I ask",
+      label: settings?.update_mode === "manual" ? tr("Update automatically") : tr("Update only when I ask"),
       onSelect: () => void store.getState().patchSettings({ update_mode: settings?.update_mode === "manual" ? "automatic" : "manual" }),
     },
-    { id: "colors", label: "Colour people and places", checked: colors, onSelect: () => void store.getState().patchSettings({ colors: !colors }) },
-    { id: "settings", label: "Model, detail and limit", separatorBefore: true, onSelect: () => setDialog(true) },
-    { id: "stop", label: "Stop notes for this meeting", danger: true, disabled: !enabled || run?.status === "finished" || run?.status === "off", onSelect: () => void store.getState().stop() },
+    { id: "colors", label: tr("Colour people and places"), checked: colors, onSelect: () => void store.getState().patchSettings({ colors: !colors }) },
+    { id: "settings", label: tr("Model, detail and limit"), separatorBefore: true, onSelect: () => setDialog(true) },
+    { id: "stop", label: tr("Stop notes for this meeting"), danger: true, disabled: !enabled || run?.status === "finished" || run?.status === "off", onSelect: () => void store.getState().stop() },
   ];
 
   return (
     <div className="rs-root" data-testid="notes-panel">
-      <RunStatusHeader title="Live notes" word={word} note={note}>
+      <RunStatusHeader title={tr("Live notes")} word={word} note={note}>
         {enabled && (can(run, "update") || busy) && (
           <button type="button" className="rs-tool rs-tool-solid" disabled={busy} onClick={() => void store.getState().updateNow()}>
             <RefreshCw className="h-3 w-3" aria-hidden />
-            Update now
+            {tr("Update now")}
             <Kbd>N</Kbd>
           </button>
         )}
         {enabled && can(run, "resume") && (
           <button type="button" className="rs-tool rs-tool-solid" onClick={() => void store.getState().resume()}>
             <Play className="h-3 w-3" aria-hidden />
-            Resume
+            {tr("Resume")}
           </button>
         )}
         {enabled && can(run, "start") && (
           <button type="button" className="rs-tool rs-tool-solid" onClick={() => void store.getState().start()}>
             <Play className="h-3 w-3" aria-hidden />
-            <span aria-hidden>Start again</span>
-            <span className="rs-sr">Start notes again</span>
+            <span aria-hidden>{tr("Start again")}</span>
+            <span className="rs-sr">{tr("Start notes again")}</span>
           </button>
         )}
         {!ended && !(settings?.enabled) && settings && hasBlocks && (
           <button type="button" className="rs-tool rs-tool-solid" onClick={() => void store.getState().turnOn(settings.scope)}>
             <Play className="h-3 w-3" aria-hidden />
-            Turn on notes
+            {tr("Turn on notes")}
           </button>
         )}
         <Menu
           items={menu}
-          label="Notes options"
+          label={tr("Notes options")}
           align="end"
           renderTrigger={(props) => (
-            <button {...props} type="button" className="rs-tool h-[1.625rem] w-[1.625rem] justify-center px-0" aria-label="Notes options">
+            <button {...props} type="button" className="rs-tool h-[1.625rem] w-[1.625rem] justify-center px-0" aria-label={tr("Notes options")}>
               <MoreHorizontal className="h-3.5 w-3.5" aria-hidden />
             </button>
           )}
@@ -175,19 +177,19 @@ export function NotesPanel() {
 
       {capped && (
         <div className="rs-notice" role="group" aria-labelledby="ln-cap-title">
-          <div id="ln-cap-title" className="rs-notice-title">Keep taking notes?</div>
+          <div id="ln-cap-title" className="rs-notice-title">{tr("Keep taking notes?")}</div>
           <p>
-            The notes used {formatTokens(used)} tokens, the limit you set. Keep going adds {formatTokens(cap)} more.
+            {tr("The notes used {used} tokens, the limit you set. Keep going adds {extra} more.", { used: formatTokens(used), extra: formatTokens(cap) })}
           </p>
           <div className="rs-notice-actions">
             {can(run, "keep_going") && (
               <Button variant="primary" size="sm" onClick={() => void store.getState().keepGoing(meetingId)}>
-                Keep going
+                {tr("Keep going")}
               </Button>
             )}
             {!ended && (
               <Button size="sm"  onClick={() => void store.getState().stop()}>
-                Stop
+                {tr("Stop")}
               </Button>
             )}
           </div>
@@ -196,18 +198,18 @@ export function NotesPanel() {
 
       {failed && !capped && (
         <div className="rs-notice" role="alert">
-          <div className="rs-notice-title">{run?.status === "error" ? "Notes stopped" : "Notes paused"}</div>
+          <div className="rs-notice-title">{run?.status === "error" ? tr("Notes stopped") : tr("Notes paused")}</div>
           <p>{run?.reason || "The model could not answer."}</p>
           <div className="rs-notice-actions">
-            <button type="button" className="rs-tool rs-tool-solid" onClick={() => setDialog(true)}>Change model</button>
-            {can(run, "try_again") && <button type="button" className="rs-tool" onClick={() => void store.getState().tryAgain()}>Try again</button>}
-            {can(run, "start") && !can(run, "try_again") && <button type="button" className="rs-tool" onClick={() => void store.getState().start()}>Start notes again</button>}
+            <button type="button" className="rs-tool rs-tool-solid" onClick={() => setDialog(true)}>{tr("Change model")}</button>
+            {can(run, "try_again") && <button type="button" className="rs-tool" onClick={() => void store.getState().tryAgain()}>{tr("Try again")}</button>}
+            {can(run, "start") && !can(run, "try_again") && <button type="button" className="rs-tool" onClick={() => void store.getState().start()}>{tr("Start notes again")}</button>}
           </div>
         </div>
       )}
 
       {ended && endedSentence(run?.ended) && !(run?.ended?.kind === "nothing_to_note" && !hasBlocks) && (
-        <div className="rs-notice" role="group" aria-label="How the notes ended">
+        <div className="rs-notice" role="group" aria-label={tr("How the notes ended")}>
           <div className="rs-notice-title">{endedWords(run)}</div>
           <p>{endedSentence(run?.ended)}</p>
         </div>
@@ -216,10 +218,10 @@ export function NotesPanel() {
       {missed && (
         <div className="rs-notice" role="group" aria-labelledby="ln-missed-title">
           <div id="ln-missed-title" className="rs-notice-title">{missed}</div>
-          <p>That part of the call is not in the notes yet.</p>
+          <p>{tr("That part of the call is not in the notes yet.")}</p>
           {(can(run, "update") || busy) && (
             <div className="rs-notice-actions">
-              <button type="button" className="rs-tool rs-tool-solid" disabled={busy} onClick={() => void store.getState().updateNow(meetingId)}>{busy ? "Updating" : "Update notes"}</button>
+              <button type="button" className="rs-tool rs-tool-solid" disabled={busy} onClick={() => void store.getState().updateNow(meetingId)}>{busy ? tr("Updating") : tr("Update notes")}</button>
             </div>
           )}
         </div>
@@ -227,60 +229,60 @@ export function NotesPanel() {
 
       {notice && (
         <div className="rs-notice" role="status">
-          <div className="rs-notice-title">Not updated</div>
+          <div className="rs-notice-title">{tr("Not updated")}</div>
           <p>{notice}</p>
           <div className="rs-notice-actions">
-            <button type="button" className="rs-tool" onClick={() => store.getState().clearError()}>Dismiss</button>
+            <button type="button" className="rs-tool" onClick={() => store.getState().clearError()}>{tr("Dismiss")}</button>
           </div>
         </div>
       )}
 
       {error && (
         <div className="rs-notice" role="alert">
-          <div className="rs-notice-title">That did not work</div>
+          <div className="rs-notice-title">{tr("That did not work")}</div>
           <p>{error}</p>
           <div className="rs-notice-actions">
-            <button type="button" className="rs-tool" onClick={() => store.getState().clearError()}>Dismiss</button>
+            <button type="button" className="rs-tool" onClick={() => store.getState().clearError()}>{tr("Dismiss")}</button>
           </div>
         </div>
       )}
 
       {!enabled && !ended && settings && !hasBlocks ? (
         <div className="rs-empty">
-          <h3>Live notes</h3>
-          <p>Turns the conversation into a tidy page of topics, decisions, tasks and questions while you talk. It sends only the transcript to your chosen model, nothing from your workspace.</p>
+          <h3>{tr("Live notes")}</h3>
+          <p>{tr("Turns the conversation into a tidy page of topics, decisions, tasks and questions while you talk. It sends only the transcript to your chosen model, nothing from your workspace.")}</p>
           <p data-testid="notes-model-line">{modelLine({ provider: settings?.provider ?? null, label: describeModel({ provider: settings?.provider ?? null, model: settings?.model ?? null, effort: null }) }, automatic)}</p>
           <div className="mt-3 flex flex-col gap-2">
             <Segmented
-              label="Turn on for"
+              label={tr("Turn on for")}
               value={scope}
               onChange={setScope}
               options={[
-                { value: "meeting", label: "This meeting" },
-                { value: "every", label: "Every meeting" },
+                { value: "meeting", label: tr("This meeting") },
+                { value: "every", label: tr("Every meeting") },
               ]}
             />
             <div>
               <Button variant="primary"  onClick={() => void store.getState().turnOn(scope)}>
-                Turn on notes
+                {tr("Turn on notes")}
               </Button>
             </div>
           </div>
         </div>
       ) : !hasBlocks && ended && run?.ended?.kind === "nothing_to_note" ? (
         <div className="rs-empty">
-          <h3>Nothing to note</h3>
+          <h3>{tr("Nothing to note")}</h3>
           <p>{endedSentence(run.ended)}</p>
         </div>
       ) : !hasBlocks && ended ? (
         <div className="rs-empty">
-          <h3>No notes for this meeting</h3>
-          <p>No live notes were taken while it ran.</p>
+          <h3>{tr("No notes for this meeting")}</h3>
+          <p>{tr("No live notes were taken while it ran.")}</p>
         </div>
       ) : !hasBlocks ? (
         <div className="rs-empty">
-          <h3>Nothing yet</h3>
-          <p>The first notes come after about a minute of talk.</p>
+          <h3>{tr("Nothing yet")}</h3>
+          <p>{tr("The first notes come after about a minute of talk.")}</p>
         </div>
       ) : (
         doc && (
@@ -301,11 +303,11 @@ export function NotesPanel() {
         <footer className="rs-foot">
           {enabled && cap > 0 && (
             <>
-              <span>{formatTokens(used)} of {formatTokens(cap)} tokens{run?.total_tokens ? `, ${formatTokens(run.total_tokens)} seen in all` : ""}</span>
+              <span>{tr("{used} of {limit} tokens", { used: formatTokens(used), limit: formatTokens(cap) })}{run?.total_tokens ? tr(", {count} seen in all", { count: formatTokens(run.total_tokens) }) : ""}</span>
               <div
                 className="rs-meter"
                 role="meter"
-                aria-label="Notes tokens used"
+                aria-label={tr("Notes tokens used")}
                 aria-valuemin={0}
                 aria-valuemax={cap}
                 aria-valuenow={Math.min(used, cap)}
@@ -318,7 +320,7 @@ export function NotesPanel() {
           {undoStack.length > 0 && (
             <button type="button" className="rs-tool ml-auto" onClick={() => void store.getState().undo(meetingId)}>
               <Undo2 className="h-3 w-3" aria-hidden />
-              Undo {undoStack[undoStack.length - 1].label.toLowerCase()}
+              {tr("Undo")} {undoStack[undoStack.length - 1].label.toLowerCase()}
             </button>
           )}
         </footer>
@@ -327,10 +329,10 @@ export function NotesPanel() {
       <Dialog
         open={dialog}
         onClose={() => setDialog(false)}
-        title="Live notes settings"
+        title={tr("Live notes settings")}
         footer={
           <Button variant="primary"  onClick={() => setDialog(false)}>
-            Done
+            {tr("Done")}
           </Button>
         }
       >

@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useState } from "react";
 import { useStreamStore, type StreamPhase } from "../stores/streamStore";
 import { useAgentStore } from "../stores/agentStore";
@@ -30,6 +31,7 @@ function useElapsed(start: number | null, running: boolean): number {
  * timer, and what was sent (model, provider, scope, transcript lines).
  */
 export function ResponseProgress() {
+  const tr = useT("meeting");
   const phase = useStreamStore((s) => s.phase);
   const mode = useStreamStore((s) => s.currentMode);
   const startedAt = useStreamStore((s) => s.requestStartedAt);
@@ -47,24 +49,26 @@ export function ResponseProgress() {
 
   const loadingSources =
     !!asked && (asked.library || asked.tools) && sourcesStarting && (phase === "sending" || phase === "waiting");
-  const phaseText = loadingSources ? "Loading your sources" : PHASE_TEXT[phase];
-  const label = mode ? actionLabel(mode) || getModeLabel(mode) : "Answer";
+  const phaseText = tr(loadingSources ? "Loading your sources" : PHASE_TEXT[phase]);
+  const defaultLabel = mode ? getModeLabel(mode) : "Answer";
+  const label = mode ? actionLabel(mode) || defaultLabel : defaultLabel;
+  const displayLabel = label === defaultLabel ? tr(label) : label;
   const details = meta
     ? [
         [meta.model, meta.provider].filter(Boolean).join(" · "),
-        meta.scopeLabel,
+        meta.scopeLabel ? tr(meta.scopeLabel) : null,
         linesLabel(meta.newLines, meta.sessionKey),
       ].filter((d): d is string => !!d)
     : [];
 
   return (
-    <div className="space-y-0.5" role="status" aria-live="polite" aria-label={`${label}: ${phaseText}`}>
+    <div className="space-y-0.5" role="status" aria-live="polite" aria-label={`${displayLabel}: ${phaseText}`}>
       <div className="flex items-center gap-2">
         <span
           aria-hidden="true"
           className={`h-1.5 w-1.5 shrink-0 rounded-full bg-primary ${phase === "writing" ? "opacity-80" : "progress-breathe"}`}
         />
-        <span className="text-meta font-semibold text-primary">{label}</span>
+        <span className="text-meta font-semibold text-primary">{displayLabel}</span>
         <span key={phaseText} className="progress-phase-enter min-w-0 truncate text-xs text-foreground/65">
           {phaseText}
         </span>

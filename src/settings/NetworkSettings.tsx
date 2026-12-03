@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useState } from "react";
 import { Globe } from "lucide-react";
 import { useConfigStore } from "../stores/configStore";
@@ -27,6 +28,7 @@ const INPUT =
 
 /** Settings → General: the proxy for every connection NexQ makes (AI, speech, translation, downloads, updates). */
 export function NetworkSettings() {
+  const t = useT();
   const proxy = useConfigStore((s) => s.proxy);
   const proxyError = useConfigStore((s) => s.proxyError);
   const setProxy = useConfigStore((s) => s.setProxy);
@@ -104,16 +106,12 @@ export function NetworkSettings() {
         <div className="flex gap-2.5">
           <Globe className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <div>
-            <span id="network-label" className="text-sm font-medium text-foreground">
-              Network
-            </span>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              How NexQ reaches AI, speech and translation services. Local apps such as Ollama and LM Studio never use a proxy.
-            </p>
+            <span id="network-label" className="text-sm font-medium text-foreground">{t("Network")}</span>
+            <p className="mt-0.5 text-xs text-muted-foreground">{t("How NexQ reaches AI, speech and translation services. Local apps such as Ollama and LM Studio never use a proxy.")}</p>
           </div>
         </div>
         <Segmented
-          label="Proxy mode"
+          label={t("Proxy mode")}
           value={proxy.mode}
           onChange={(mode) => update({ mode })}
           options={MODES}
@@ -126,9 +124,7 @@ export function NetworkSettings() {
       {proxy.mode === "manual" && (
         <div className="space-y-3">
           <div>
-            <label htmlFor="proxy-url" className="mb-1.5 block text-xs font-medium text-foreground/80">
-              Proxy address
-            </label>
+            <label htmlFor="proxy-url" className="mb-1.5 block text-xs font-medium text-foreground/80">{t("Proxy address")}</label>
             <input
               id="proxy-url"
               type="text"
@@ -140,13 +136,12 @@ export function NetworkSettings() {
               autoComplete="off"
               className={INPUT}
             />
-            <p className="mt-1 text-meta text-muted-foreground/60">http, https or socks5. Without a prefix, http is used.</p>
+            <p className="mt-1 text-meta text-muted-foreground/60">{t("http, https or socks5. Without a prefix, http is used.")}</p>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="proxy-user" className="mb-1.5 block text-xs font-medium text-foreground/80">
-                User name <span className="text-muted-foreground/60">(optional)</span>
+              <label htmlFor="proxy-user" className="mb-1.5 block text-xs font-medium text-foreground/80">{t("User name") + " "}<span className="text-muted-foreground/60">{t("(optional)")}</span>
               </label>
               <input
                 id="proxy-user"
@@ -160,16 +155,14 @@ export function NetworkSettings() {
               />
             </div>
             <div>
-              <label htmlFor="proxy-password" className="mb-1.5 block text-xs font-medium text-foreground/80">
-                Password
-              </label>
+              <label htmlFor="proxy-password" className="mb-1.5 block text-xs font-medium text-foreground/80">{t("Password")}</label>
               <input
                 id="proxy-password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 onBlur={() => void savePassword()}
-                placeholder={hasPassword ? "Saved. Type to replace" : ""}
+                placeholder={hasPassword ? t("Saved. Type to replace") : ""}
                 autoComplete="new-password"
                 className={INPUT}
               />
@@ -178,18 +171,15 @@ export function NetworkSettings() {
                   type="button"
                   onClick={() => void removePassword()}
                   className="mt-1 cursor-pointer text-meta text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
-                >
-                  Remove saved password
-                </button>
+                >{t("Remove saved password")}</button>
               )}
             </div>
           </div>
           {passwordError && <p className="text-meta text-destructive">{passwordError}</p>}
-          <p className="-mt-1 text-meta text-muted-foreground/60">The password is kept in the system credential store, not in settings.</p>
+          <p className="-mt-1 text-meta text-muted-foreground/60">{t("The password is kept in the system credential store, not in settings.")}</p>
 
           <div>
-            <label htmlFor="proxy-bypass" className="mb-1.5 block text-xs font-medium text-foreground/80">
-              Skip the proxy for <span className="text-muted-foreground/60">(optional)</span>
+            <label htmlFor="proxy-bypass" className="mb-1.5 block text-xs font-medium text-foreground/80">{t("Skip the proxy for") + " "}<span className="text-muted-foreground/60">{t("(optional)")}</span>
             </label>
             <input
               id="proxy-bypass"
@@ -197,12 +187,12 @@ export function NetworkSettings() {
               value={bypass}
               onChange={(e) => setBypass(e.target.value)}
               onBlur={() => bypass.trim() !== proxy.bypass && update({ bypass: bypass.trim() })}
-              placeholder="intranet.company.com, *.internal, 10.0.0.0/8"
+              placeholder={t("intranet.company.com, *.internal, 10.0.0.0/8")}
               spellCheck={false}
               autoComplete="off"
               className={INPUT}
             />
-            <p className="mt-1 text-meta text-muted-foreground/60">Separate with commas. Host names, *.domain, IP addresses and ranges work.</p>
+            <p className="mt-1 text-meta text-muted-foreground/60">{t("Separate with commas. Host names, *.domain, IP addresses and ranges work.")}</p>
           </div>
         </div>
       )}
@@ -215,16 +205,14 @@ export function NetworkSettings() {
 
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="quiet" size="sm" onClick={() => void test()} disabled={testing}>
-          {testing ? "Testing…" : "Test connection"}
+          {testing ? t("Testing…") : t("Test connection")}
         </Button>
         <div aria-live="polite" className="min-w-0 text-xs">
           {result?.ok && (
-            <span className="text-success">
-              Connected {result.via === "direct" ? "directly" : `through ${result.via}`} in {result.latency_ms} ms.
-            </span>
+            <span className="text-success">{t("Connected") + " "}{result.via === "direct" ? t("directly") : `through ${result.via}`}{" " + t("in") + " "}{result.latency_ms}{" " + t("ms.")}</span>
           )}
           {result && !result.ok && (
-            <span className="text-destructive">{result.error ?? "The connection failed."}</span>
+            <span className="text-destructive">{result.error ?? t("The connection failed.")}</span>
           )}
         </div>
       </div>

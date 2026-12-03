@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 // Sub-PRD 4 / Task 13: Individual transcript line component
 // Displays timestamp, speaker label, and text for a single transcript segment.
 // Speaker color is dynamic via speakerStore; confidence underline when enabled.
@@ -58,6 +59,7 @@ function pickKind(e: { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean }):
  * - Hover state showing full timestamp with milliseconds
  */
 export function TranscriptLine({ segment, searchQuery, selection }: TranscriptLineProps) {
+  const tr = useT("meeting");
   const ids = bubbleIds(segment);
   const [isHovered, setIsHovered] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -103,6 +105,12 @@ export function TranscriptLine({ segment, searchQuery, selection }: TranscriptLi
   const speakerLabel = isPending
     ? "..."
     : (speaker?.display_name ?? (remoteKey && segment.speaker_tag ? defaultRemoteSpeakerName(segment.speaker_tag) : speakerId));
+  const translatedSpeakerLabel =
+    speakerId === "you" || speakerId === "them" || speakerId === "room"
+      ? tr(speakerLabel)
+      : remoteKey && segment.speaker_tag && speakerLabel === defaultRemoteSpeakerName(segment.speaker_tag)
+        ? tr("Speaker {number}", { number: speakerLabel.replace(/^Speaker /, "") })
+        : speakerLabel;
   const speakerHex = isPending
     ? "#6b7280"
     : (speaker?.color ?? (remoteKey && segment.speaker_tag ? remoteSpeakerColor(segment.speaker_tag) : "#6b7280"));
@@ -315,7 +323,7 @@ export function TranscriptLine({ segment, searchQuery, selection }: TranscriptLi
           type="button"
           role="checkbox"
           aria-checked={selection.selected}
-          aria-label={`Select line by ${speakerLabel} at ${shortTimestamp}`}
+          aria-label={tr("Select line by {speaker} at {time}", { speaker: translatedSpeakerLabel, time: shortTimestamp })}
           data-no-transcript-select
           onMouseDown={(e) => e.preventDefault()}
           onClick={(e) => selection.onPick(pickKind(e))}
@@ -363,15 +371,15 @@ export function TranscriptLine({ segment, searchQuery, selection }: TranscriptLi
           style={{ color: tagColor }}
           onClick={startEditing}
           data-no-transcript-select
-          aria-label={canRename ? "Click to rename" : undefined}
+          aria-label={canRename ? tr("Click to rename") : undefined}
         >
-          {speakerLabel}
+          {translatedSpeakerLabel}
         </span>
       )}
 
       {/* Text content + translation + bookmark note */}
       <div className="flex-1 min-w-0 relative">
-        <Tooltip content={`Confidence: ${Math.round(segment.confidence * 100)}%`} disabled={!isLowConfidence}>
+        <Tooltip content={tr("Confidence: {percent}%", { percent: Math.round(segment.confidence * 100) })} disabled={!isLowConfidence}>
         <span
           className={`leading-[1.65] ${
             segment.is_final
@@ -397,7 +405,7 @@ export function TranscriptLine({ segment, searchQuery, selection }: TranscriptLi
         {displayMode === "inline" && (
           <div className="mt-1 leading-[1.5]" style={{ fontSize: `${translationFontSize}px`, color: readableOn(translationTextColor, isLight ? "light" : "dark", 5.4) }}>
             {isTranslating ? (
-              <span className="text-muted-foreground/40 animate-pulse">Translating...</span>
+              <span className="text-muted-foreground/40 animate-pulse">{tr("Translating...")}</span>
             ) : translation ? (
               translation.translated_text
             ) : null}
@@ -448,7 +456,7 @@ export function TranscriptLine({ segment, searchQuery, selection }: TranscriptLi
         <button
           onClick={handleToggleBookmark}
           className="-m-1 rounded p-1.5 hover:bg-accent/50 transition-colors ui-focus"
-          aria-label={`${isBookmarked ? "Remove bookmark" : "Bookmark this line"} by ${speakerLabel} at ${hours > 0 ? `${hours}:` : ""}${minutes}:${String(seconds).padStart(2, "0")}`}
+          aria-label={tr(isBookmarked ? "Remove bookmark by {speaker} at {time}" : "Bookmark this line by {speaker} at {time}", { speaker: translatedSpeakerLabel, time: `${hours > 0 ? `${hours}:` : ""}${minutes}:${String(seconds).padStart(2, "0")}` })}
         >
           <BookmarkIcon className={`h-3 w-3 ${isBookmarked ? "fill-primary text-primary" : "text-muted-foreground/40"}`} />
         </button>

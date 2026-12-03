@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import type { Meeting, MeetingBookmark, RecordingInfo, RetranscribeInfo, TranscriptSegment, TranscriptVersion, TranslationResult } from "../../lib/types";
 import { getMeeting, getRecordingInfo, getAllMeetingTranslations, translateSegments, startPastMeetingSession, closePastMeetingSession, cancelGeneration, renameSpeaker, listTranscriptVersions, getRetranscribeInfo } from "../../lib/ipc";
@@ -54,6 +55,7 @@ interface MeetingDetailsProps {
 }
 
 export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
+  const tUi = useT("workspace");
   const [meeting, setMeeting] = useState<Meeting | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -111,7 +113,7 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
       if (demoMeeting) {
         setMeeting(demoMeeting);
       } else {
-        setError("Demo meeting not found");
+        setError(tUi("Demo meeting not found"));
       }
       setLoading(false);
       return;
@@ -467,7 +469,7 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
     },
     onGone: () => {
       if (isDemoActive) return;
-      showToast("This meeting was removed by the clean-up you set in Settings", "info");
+      showToast(tUi("This meeting was removed by the clean-up you set in Settings"), "info");
       onBack();
     },
   });
@@ -483,7 +485,7 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
     if (isDemoActive) return;
     renameSpeaker(meetingId, speakerKey, name).catch((err) => {
       console.error("[MeetingDetails] Failed to save the speaker name:", err);
-      showToast("Couldn't save the speaker name", "error");
+      showToast(tUi("Couldn't save the speaker name"), "error");
     });
   }, [meetingId, isDemoActive]);
 
@@ -506,7 +508,7 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-2">
         <Loader2 className="h-5 w-5 animate-spin text-primary" />
-        <p className="text-xs text-muted-foreground">Loading meeting data...</p>
+        <p className="text-xs text-muted-foreground">{tUi("Loading meeting data...")}</p>
       </div>
     );
   }
@@ -514,8 +516,8 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
   if (error || !meeting) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-2">
-        <p className="text-xs text-red-400">{error || "Meeting not found"}</p>
-        <button onClick={onBack} className="text-xs text-primary hover:underline cursor-pointer">Go back</button>
+        <p className="text-xs text-red-400">{error || tUi("Meeting not found")}</p>
+        <button onClick={onBack} className="text-xs text-primary hover:underline cursor-pointer">{tUi("Go back")}</button>
       </div>
     );
   }
@@ -712,10 +714,10 @@ export function MeetingDetails({ meetingId, onBack }: MeetingDetailsProps) {
       />
       <ConfirmDialog
         open={offerSummary !== null && !!meeting.summary}
-        title="Regenerate the summary?"
-        body={offerSummary ? `You switched to "${offerSummary.label}". The summary was written from the transcript you had before.` : undefined}
-        confirmLabel="Regenerate summary"
-        cancelLabel="Not now"
+        title={tUi("Regenerate the summary?")}
+        body={offerSummary ? tUi('You switched to "{label}". The summary was written from the transcript you had before.', { label: offerSummary.label }) : undefined}
+        confirmLabel={tUi("Regenerate summary")}
+        cancelLabel={tUi("Not now")}
         onConfirm={() => {
           setOfferSummary(null);
           setActiveTab("summary");

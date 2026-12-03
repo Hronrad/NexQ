@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { Suspense, useEffect, useState } from "react";
 import { CheckCircle2, FlaskConical, Loader2, TriangleAlert, Zap } from "lucide-react";
 import { lazyNamed } from "../lib/lazyNamed";
@@ -19,6 +20,7 @@ import type { IndexProgress } from "./libraryStatus";
  * line. Only with the local knowledge base on. Folders keep themselves up to date.
  */
 export function LibraryFooter({ workspaceId, progress }: { workspaceId: string; progress?: IndexProgress | null }) {
+  const tUi = useT("workspace");
   const contextStrategy = useConfigStore((s) => s.contextStrategy);
   const resources = useContextStore((s) => s.resources);
   const indexStatus = useRagStore((s) => s.indexStatus);
@@ -60,11 +62,11 @@ export function LibraryFooter({ workspaceId, progress }: { workspaceId: string; 
   if (!ragOn && !progress && !recapFailed && !retried) return null;
 
   const hasIndex = (indexStatus?.total_chunks ?? 0) > 0;
-  const label = indexStale ? "Settings changed, rebuild the knowledge base" : !hasIndex ? "Build the knowledge base" : "Update the knowledge base";
+  const label = tUi(indexStale ? "Settings changed, rebuild the knowledge base" : !hasIndex ? "Build the knowledge base" : "Update the knowledge base");
   const Icon = indexStale ? TriangleAlert : !hasIndex ? Zap : CheckCircle2;
 
   return (
-    <div className="space-y-0.5 border-t border-border px-3 py-1.5" role="group" aria-label="Knowledge base">
+    <div className="space-y-0.5 border-t border-border px-3 py-1.5" role="group" aria-label={tUi("Knowledge base")}>
       <div className="px-2.5">
         <IndexingNote workspaceId={workspaceId} progress={progress ?? null} compact />
       </div>
@@ -78,25 +80,25 @@ export function LibraryFooter({ workspaceId, progress }: { workspaceId: string; 
       {rag === "updating" && (
         <p role="status" className="ui-body flex items-center gap-2 px-2.5 py-1.5 text-muted-foreground">
           <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-          Building the knowledge base
+          {tUi("Building the knowledge base")}
         </p>
       )}
       {rag === "done" && (
         <p role="status" className="ui-body flex items-center gap-2 px-2.5 py-1.5 text-success">
           <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-          Knowledge base updated
+          {tUi("Knowledge base updated")}
         </p>
       )}
       {ragOn && isAutoIndexing && rag === "idle" && (
         <p role="status" className="ui-meta flex items-center gap-2 px-2.5 text-muted-foreground">
           <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
-          Indexing a file
+          {tUi("Indexing a file")}
         </p>
       )}
       {ragOn && hasIndex && rag !== "updating" && (
         <Button variant="ghost" size="sm" onClick={() => setTesting(true)} className="w-full justify-start">
           <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
-          Test a search
+          {tUi("Test a search")}
         </Button>
       )}
       {testing && (

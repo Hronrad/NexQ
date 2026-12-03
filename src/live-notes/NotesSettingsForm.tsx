@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import type { NotetakerSettings } from "../lib/types";
 import { Segmented, Select, Switch } from "../ui";
 import { ModelField } from "../models/ModelField";
@@ -46,80 +47,81 @@ export function NotesSettingsForm({
   settings: NotetakerSettings;
   onChange: (patch: Partial<NotetakerSettings>) => void;
 }) {
+  const tr = useT("meeting");
   const caps = CAP_CHOICES.includes(settings.cap) ? CAP_CHOICES : [...CAP_CHOICES, settings.cap].sort((a, b) => a - b);
   return (
     <div className="flex flex-col gap-4">
       <Switch
         checked={settings.enabled}
         onChange={(enabled) => onChange({ enabled })}
-        label="Take live notes"
-        description="Sends only the transcript of the call to the model you choose. Never your documents, folders or workspace."
+        label={tr("Take live notes")}
+        description={tr("Sends only the transcript of the call to the model you choose. Never your documents, folders or workspace.")}
       />
       {settings.enabled && (
-        <Field label="Turn on for">
+        <Field label={tr("Turn on for")}>
           <Segmented
-            label="Turn on for"
+            label={tr("Turn on for")}
             value={settings.scope}
             onChange={(scope) => onChange({ scope })}
             options={[
-              { value: "meeting", label: "This meeting" },
-              { value: "every", label: "Every meeting" },
+              { value: "meeting", label: tr("This meeting") },
+              { value: "every", label: tr("Every meeting") },
             ]}
           />
         </Field>
       )}
-      <Field label="Updates">
+      <Field label={tr("Updates")}>
         <Segmented
-          label="Updates"
+          label={tr("Updates")}
           value={settings.update_mode}
           onChange={(update_mode) => onChange({ update_mode })}
           options={[
-            { value: "automatic", label: "Automatic" },
-            { value: "manual", label: "Manual" },
+            { value: "automatic", label: tr("Automatic") },
+            { value: "manual", label: tr("Manual") },
           ]}
         />
-        <p className="ui-meta text-muted-foreground">Manual updates when you press Update now or N in the meeting window.</p>
+        <p className="ui-meta text-muted-foreground">{tr("Manual updates when you press Update now or N in the meeting window.")}</p>
       </Field>
-      <Field label="Detail">
+      <Field label={tr("Detail")}>
         <Segmented
-          label="Detail"
+          label={tr("Detail")}
           value={settings.detail}
           onChange={(detail) => onChange({ detail })}
           options={[
-            { value: "brief", label: "Brief" },
-            { value: "standard", label: "Standard" },
-            { value: "detailed", label: "Detailed" },
+            { value: "brief", label: tr("Brief", undefined, "meeting.notes.detailBrief") },
+            { value: "standard", label: tr("Standard") },
+            { value: "detailed", label: tr("Detailed") },
           ]}
         />
       </Field>
-      <Field label="Language of the notes">
+      <Field label={tr("Language of the notes")}>
         <Select
-          label="Language of the notes"
+          label={tr("Language of the notes")}
           value={settings.language}
           onChange={(language) => onChange({ language })}
           options={LANGUAGES.map(([value, label]) => ({ value, label }))}
         />
       </Field>
-      <Field label="Model">
+      <Field label={tr("Model")}>
         <ModelField
           value={{ provider: settings.provider, model: settings.model, effort: settings.effort }}
           onChange={(c) => onChange(c)}
         />
       </Field>
-      <Field label="Limit per meeting">
+      <Field label={tr("Limit per meeting")}>
         <Select
-          label="Limit per meeting"
+          label={tr("Limit per meeting")}
           value={String(settings.cap)}
           onChange={(v) => onChange({ cap: Number(v) })}
-          options={caps.map((c) => ({ value: String(c), label: `${formatTokens(c)} tokens` }))}
+          options={caps.map((c) => ({ value: String(c), label: tr("{count} tokens", { count: formatTokens(c) }) }))}
         />
-        <p className="ui-meta text-muted-foreground">At the limit, notes pause and ask whether to keep going.</p>
+        <p className="ui-meta text-muted-foreground">{tr("At the limit, notes pause and ask whether to keep going.")}</p>
       </Field>
       <Switch
         checked={settings.colors}
         onChange={(colors) => onChange({ colors })}
-        label="Colour people and places"
-        description="Dates and numbers are set in heavier type either way."
+        label={tr("Colour people and places")}
+        description={tr("Dates and numbers are set in heavier type either way.")}
       />
     </div>
   );

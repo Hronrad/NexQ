@@ -1,3 +1,4 @@
+import { useT, text } from "@/i18n";
 import { Suspense, createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
 import type { MenuItemSpec } from "../ui";
 import { showToast } from "../stores/toastStore";
@@ -33,10 +34,11 @@ export function useWorkspaceActions(): WorkspaceActions {
   return v;
 }
 
-const fail = (what: string, e: unknown) => showToast(`Couldn't ${what}: ${messageOf(e)}`, "error");
+const fail = (what: string, e: unknown) => showToast(text("Couldn't {what}: {value}", { what, value: messageOf(e) }, "workspace.Couldn't {what}: {value}"), "error");
 
 /** Owns the create/settings, clone and delete dialogs once, for the rail, the switcher and the All workspaces page. */
 export function WorkspaceActionsProvider({ children }: { children: ReactNode }) {
+  const tUi = useT("workspace");
   const workspaces = useWorkspaceStore((s) => s.workspaces);
   const [editing, setEditing] = useState<{ id: string | null } | null>(null);
   const [detail, setDetail] = useState<WorkspaceDetail | null>(null);
@@ -85,28 +87,28 @@ export function WorkspaceActionsProvider({ children }: { children: ReactNode }) 
       },
       menuFor: (w, opts) => {
         const items: MenuItemSpec[] = [
-          { id: "edit", label: "Settings", onSelect: () => act.edit(w.id) },
-          { id: "pin", label: w.pinned ? "Unpin" : "Pin to the top", onSelect: () => act.togglePin(w.id) },
-          { id: "default", label: "Make default", checked: w.is_default, disabled: w.is_default || w.archived, onSelect: () => act.makeDefault(w.id) },
-          { id: "clone", label: "Clone", onSelect: () => act.clone(w.id) },
+          { id: "edit", label: tUi("Settings"), onSelect: () => act.edit(w.id) },
+          { id: "pin", label: tUi(w.pinned ? "Unpin" : "Pin to the top"), onSelect: () => act.togglePin(w.id) },
+          { id: "default", label: tUi("Make default"), checked: w.is_default, disabled: w.is_default || w.archived, onSelect: () => act.makeDefault(w.id) },
+          { id: "clone", label: tUi("Clone"), onSelect: () => act.clone(w.id) },
         ];
         if (opts?.canMove) {
           items.push(
-            { id: "up", label: "Move up", separatorBefore: true, onSelect: () => act.move(w.id, -1) },
-            { id: "down", label: "Move down", onSelect: () => act.move(w.id, 1) },
+            { id: "up", label: tUi("Move up"), separatorBefore: true, onSelect: () => act.move(w.id, -1) },
+            { id: "down", label: tUi("Move down"), onSelect: () => act.move(w.id, 1) },
           );
         }
         if (w.id !== GENERAL_ID) {
           items.push(
-            { id: "archive", label: w.archived ? "Bring back" : "Archive", separatorBefore: true, disabled: w.is_default && !w.archived, onSelect: () => act.archive(w.id, !w.archived) },
-            { id: "delete", label: "Delete", danger: true, disabled: w.is_default, onSelect: () => act.remove(w.id) },
+            { id: "archive", label: tUi(w.archived ? "Bring back" : "Archive"), separatorBefore: true, disabled: w.is_default && !w.archived, onSelect: () => act.archive(w.id, !w.archived) },
+            { id: "delete", label: tUi("Delete"), danger: true, disabled: w.is_default, onSelect: () => act.remove(w.id) },
           );
         }
         return items;
       },
     };
     return act;
-  }, [edit]);
+  }, [edit, tUi]);
 
   const editingWorkspace = editing?.id ? workspaces.find((w) => w.id === editing.id) ?? null : null;
 

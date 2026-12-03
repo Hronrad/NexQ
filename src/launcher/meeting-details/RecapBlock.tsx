@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useState } from "react";
 import { ConfirmDialog, Button } from "../../ui";
 import { deleteMeetingRecap, getMeetingRecap } from "../../lib/ipc";
@@ -16,6 +17,7 @@ export function recapDate(created_at: number): string {
  * it is not written again. Shows nothing when there is none.
  */
 export function RecapBlock({ meetingId }: { meetingId: string }) {
+  const tUi = useT("workspace");
   const [recap, setRecap] = useState<MeetingRecap | null>(null);
   const [asking, setAsking] = useState(false);
 
@@ -40,25 +42,25 @@ export function RecapBlock({ meetingId }: { meetingId: string }) {
       void useMeetingStore.getState().loadRecentMeetings();
       void useWorkspaceStore.getState().refresh();
     } catch (e) {
-      showToast(`Couldn't delete the recap: ${e instanceof Error ? e.message : String(e)}`, "error");
+      showToast(tUi("Couldn't delete the recap: {value}", { value: e instanceof Error ? e.message : String(e) }), "error");
     }
   };
 
   return (
-    <section aria-label="AI recap" className="mx-auto mb-4 max-w-3xl px-6 pt-4">
+    <section aria-label={tUi("AI recap")} className="mx-auto mb-4 max-w-3xl px-6 pt-4">
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="ui-section text-foreground">AI recap, {recapDate(recap.created_at)}</h3>
+        <h3 className="ui-section text-foreground">{tUi("AI recap,") + " "}{recapDate(recap.created_at)}</h3>
         <Button variant="ghost" size="sm" onClick={() => setAsking(true)}>
-          Delete
+          {tUi("Delete")}
         </Button>
       </div>
       <p className="ui-body ui-measure mt-1 whitespace-pre-wrap text-foreground">{recap.text}</p>
       <ConfirmDialog
         open={asking}
         tone="danger"
-        title="Delete this recap?"
-        body="It isn't written again for this meeting. Your transcript is not touched."
-        confirmLabel="Delete recap"
+        title={tUi("Delete this recap?")}
+        body={tUi("It isn't written again for this meeting. Your transcript is not touched.")}
+        confirmLabel={tUi("Delete recap")}
         onConfirm={() => void remove()}
         onCancel={() => setAsking(false)}
       />

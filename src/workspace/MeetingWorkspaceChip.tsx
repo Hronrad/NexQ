@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useMemo, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { Menu, type MenuItemSpec, Button } from "../ui";
@@ -35,6 +36,7 @@ function useNarrow(): boolean {
  * disabled with the reason.
  */
 export function MeetingWorkspaceChip({ meetingId, className }: { meetingId: string; className?: string }) {
+  const tUi = useT("workspace");
   const workspaces = useWorkspaceStore((s) => s.workspaces);
   const home = useMeetingStore((s) => (s.activeMeeting?.id === meetingId ? s.activeMeeting.workspace_id : undefined)) ?? GENERAL_ID;
   const borrowed = useMeetingStore((s) => s.activeBorrowed);
@@ -56,7 +58,7 @@ export function MeetingWorkspaceChip({ meetingId, className }: { meetingId: stri
   const unfiled = isUnfiledHome(home);
   const items = useMemo<MenuItemSpec[]>(() => {
     const open = workspaces.filter((w) => !w.archived);
-    const fail = (what: string) => (e: unknown) => showToast(`Couldn't ${what}: ${e instanceof Error ? e.message : String(e)}`, "error");
+    const fail = (what: string) => (e: unknown) => showToast(tUi("Couldn't {what}: {value}", { what, value: e instanceof Error ? e.message : String(e) }), "error");
     const filed: MenuItemSpec[] = open.map((w) => ({
       id: `home-${w.id}`,
       label: w.id === home ? `Filed in ${w.name}` : `File in ${w.name}`,
@@ -75,7 +77,7 @@ export function MeetingWorkspaceChip({ meetingId, className }: { meetingId: stri
         const on = borrowed.includes(w.id);
         return {
           id: `use-${w.id}`,
-          label: `Also use ${w.name}`,
+          label: tUi("Also use {name}", { name: w.name }),
           hint: blocked ?? undefined,
           checked: on,
           // Taking one back is always allowed.
@@ -97,7 +99,7 @@ export function MeetingWorkspaceChip({ meetingId, className }: { meetingId: stri
 
   return (
     <Menu
-      label="Workspace of this meeting"
+      label={tUi("Workspace of this meeting")}
       items={items}
       align="end"
       className={className}
@@ -106,7 +108,7 @@ export function MeetingWorkspaceChip({ meetingId, className }: { meetingId: stri
           {...props}
           variant="ghost"
           size="sm"
-          aria-label={`Workspace: ${name}${extra ? `, also using ${extra}` : ""}`}
+          aria-label={tUi("Workspace: {name}{value}", { name, value: extra ? tUi(", also using {extra}", { extra }) : "" })}
           className={cn("max-w-[11rem] font-normal text-foreground", state.open && "bg-accent")}
         >
           <VoiceprintMark id={home} hue={homeWs?.color} size={14} />

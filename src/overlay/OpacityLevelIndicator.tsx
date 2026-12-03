@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useState } from "react";
 import { OPACITY_LEVELS, levelIndex } from "./backing";
 
@@ -9,6 +10,7 @@ const SHOWN_MS = 1600;
  * little chip (never see-through) so it reads over whatever is behind the window.
  */
 export function OpacityLevelIndicator({ level, shownAt }: { level: number; shownAt: number }) {
+  const tr = useT("meeting");
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     if (!shownAt) return;
@@ -35,7 +37,7 @@ export function OpacityLevelIndicator({ level, shownAt }: { level: number; shown
           />
         ))}
       </span>
-      <span className="tabular-nums">{Math.round(level * 100)}% opaque</span>
+      <span className="tabular-nums">{Math.round(level * 100)}{tr("% opaque")}</span>
     </div>
   );
 }

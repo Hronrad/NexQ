@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import type { TranslationResult } from "../lib/types";
 import { Copy, X } from "lucide-react";
 
@@ -7,6 +8,7 @@ interface TranslationPopupProps {
 }
 
 export function TranslationPopup({ result, onClose }: TranslationPopupProps) {
+  const ui = useT("shared");
   const handleCopy = () => {
     navigator.clipboard.writeText(result.translated_text);
   };
@@ -32,9 +34,7 @@ export function TranslationPopup({ result, onClose }: TranslationPopupProps) {
           onClick={handleCopy}
           className="ml-auto flex items-center gap-1 text-primary/50 hover:text-primary transition-colors"
         >
-          <Copy className="h-3 w-3" />
-          Copy
-        </button>
+          <Copy className="h-3 w-3" />{ui("Copy")}</button>
       </div>
     </div>
   );

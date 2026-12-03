@@ -1,7 +1,9 @@
+import { useT } from "@/i18n";
 import { useContextStore } from "../stores/contextStore";
 import { AlertTriangle } from "lucide-react";
 
 export function TokenBudget() {
+  const tUi = useT("workspace");
   const tokenBudget = useContextStore((s) => s.tokenBudget);
 
   if (!tokenBudget || tokenBudget.limit === 0) {
@@ -33,7 +35,7 @@ export function TokenBudget() {
       <div className="mb-2.5 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="text-xs font-semibold text-muted-foreground">
-            Token Budget
+            {tUi("Token Budget")}
           </span>
           {(isWarning || isCritical) && (
             <AlertTriangle
@@ -44,7 +46,7 @@ export function TokenBudget() {
           )}
         </div>
         <span className="text-xs tabular-nums text-muted-foreground">
-          {formatNumber(usedTokens)} / {formatNumber(limit)} tokens used (
+          {formatNumber(usedTokens)} / {formatNumber(limit)}{" " + tUi("tokens used (")}
           {usagePercent.toFixed(0)}%)
         </span>
       </div>
@@ -53,7 +55,7 @@ export function TokenBudget() {
       <div
         className="h-2.5 w-full overflow-hidden rounded-full bg-muted/40"
         role="meter"
-        aria-label="Token budget usage"
+        aria-label={tUi("Token budget usage")}
         aria-valuenow={usedTokens}
         aria-valuemin={0}
         aria-valuemax={limit}
@@ -71,7 +73,7 @@ export function TokenBudget() {
                   backgroundColor: segment.color,
                   minWidth: widthPercent > 0 ? "2px" : "0",
                 }}
-                title={`${segment.label}: ~${formatNumber(segment.tokens)} tokens`}
+                title={tUi("{label}: ~{value} tokens", { label: segment.label, value: formatNumber(segment.tokens) })}
               />
             );
           })}

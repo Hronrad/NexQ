@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { anchorOf, placeBox } from "../ui/portal";
@@ -16,6 +17,7 @@ const MAX_LIST_HEIGHT = 224;
  * Renders nothing for "You" in an in-person meeting (the room is transcribed as "Room").
  */
 export function SideLanguagePicker({ side }: { side: LanguageSide }) {
+  const tr = useT("meeting");
   const languages = useSideLanguages();
   const info = languages[side];
   const setLanguage = languages.setLanguage;
@@ -28,7 +30,7 @@ export function SideLanguagePicker({ side }: { side: LanguageSide }) {
   const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const options = [
-    { value: SAME_AS_SHARED_LANGUAGE, label: `Default: ${info?.sharedLabel ?? ""}` },
+    { value: SAME_AS_SHARED_LANGUAGE, label: tr("Default: {language}", { language: info?.sharedLabel ?? "" }) },
     ...STT_LANGUAGES,
   ];
 
@@ -111,8 +113,8 @@ export function SideLanguagePicker({ side }: { side: LanguageSide }) {
   const shown = languageShortLabel(info.effective);
   const full = languageLabel(info.effective);
   const warning = info.notice?.tone === "warning";
-  const name = `${info.label} language`;
-  const summary = `${name}: ${full}${warning ? `. ${info.notice?.text}` : ""}${info.restarting ? ". Restarting" : ""}`;
+  const name = tr("{speaker} language", { speaker: tr(info.label) });
+  const summary = `${name}: ${full}${warning ? `. ${info.notice?.text}` : ""}${info.restarting ? `. ${tr("Restarting")}` : ""}`;
 
   return (
     <>
@@ -144,7 +146,7 @@ export function SideLanguagePicker({ side }: { side: LanguageSide }) {
           <Languages className="h-3 w-3" aria-hidden="true" />
         )}
         <span className={info.restarting ? "animate-pulse" : undefined}>
-          {info.restarting ? "Restarting…" : shown}
+          {info.restarting ? tr("Restarting…") : shown}
         </span>
       </button>
 
@@ -159,7 +161,7 @@ export function SideLanguagePicker({ side }: { side: LanguageSide }) {
             className="scope-pop-enter fixed z-50 rounded-xl border border-border/30 bg-popover p-1.5 shadow-2xl"
           >
             <p className="px-2 pb-1 pt-0.5 text-[0.6rem] font-medium uppercase tracking-widest text-muted-foreground/45">
-              {info.label} speaks
+              {tr("{speaker} speaks", { speaker: tr(info.label) })}
             </p>
             <div
               role="radiogroup"
@@ -195,7 +197,7 @@ export function SideLanguagePicker({ side }: { side: LanguageSide }) {
             </div>
             {info.restarting && (
               <p role="status" className="px-2 pt-1.5 text-meta text-muted-foreground/70">
-                Restarting {info.label}…
+                {tr("Restarting")} {tr(info.label)}…
               </p>
             )}
             {info.notice && (

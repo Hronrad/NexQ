@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { TOAST_EXIT_MS, toastDurationMs, useToastStore } from "../stores/toastStore";
 import type { Toast as ToastData } from "../stores/toastStore";
@@ -43,6 +44,7 @@ const progressMap = {
 };
 
 function ToastItem({ toast, onDismiss }: { toast: ToastData; onDismiss: () => void }) {
+  const ui = useT("shared");
   const Icon = iconMap[toast.type];
   const [exiting, setExiting] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout>>();
@@ -144,7 +146,7 @@ function ToastItem({ toast, onDismiss }: { toast: ToastData; onDismiss: () => vo
             ? "text-foreground/70 hover:text-foreground"
             : "text-muted-foreground/80 hover:text-foreground/70 group-hover:text-muted-foreground"
         }`}
-        aria-label="Dismiss notification"
+        aria-label={ui("Dismiss notification")}
       >
         <X className="h-3.5 w-3.5" />
       </button>
@@ -167,6 +169,7 @@ function ToastItem({ toast, onDismiss }: { toast: ToastData; onDismiss: () => vo
  * Mount once at the app root.
  */
 export function ToastContainer() {
+  const ui = useT("shared");
   const toasts = useToastStore((s) => s.toasts);
   const removeToast = useToastStore((s) => s.removeToast);
 
@@ -175,7 +178,8 @@ export function ToastContainer() {
   return (
     <div
       className="fixed bottom-4 right-4 z-[100] flex flex-col gap-2.5"
-      aria-label="Notifications"
+      data-toast-stack=""
+      aria-label={ui("Notifications")}
     >
       {toasts.map((toast) => (
         <ToastItem

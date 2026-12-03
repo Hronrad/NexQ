@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useRef } from "react";
 import { useKeepInWindow } from "../ui/portal";
 import { Bookmark, BookmarkX, MessageSquarePlus, Copy } from "lucide-react";
@@ -15,6 +16,7 @@ interface TranscriptContextMenuProps {
 export function TranscriptContextMenu({
   x, y, isBookmarked, onBookmark, onAddNote, onCopy, onClose,
 }: TranscriptContextMenuProps) {
+  const tr = useT("meeting");
   const ref = useRef<HTMLDivElement>(null);
   useKeepInWindow(ref);
 
@@ -51,17 +53,17 @@ export function TranscriptContextMenu({
   const items = [
     {
       icon: isBookmarked ? <BookmarkX className="h-3.5 w-3.5" /> : <Bookmark className="h-3.5 w-3.5" />,
-      label: isBookmarked ? "Remove Bookmark" : "Bookmark",
+      label: isBookmarked ? tr("Remove Bookmark") : tr("Bookmark"),
       onClick: () => { onBookmark(); onClose(); },
     },
     {
       icon: <MessageSquarePlus className="h-3.5 w-3.5" />,
-      label: "Add Note",
+      label: tr("Add Note"),
       onClick: () => { onAddNote(); onClose(); },
     },
     {
       icon: <Copy className="h-3.5 w-3.5" />,
-      label: "Copy Text",
+      label: tr("Copy Text"),
       onClick: () => { onCopy(); onClose(); },
     },
   ];

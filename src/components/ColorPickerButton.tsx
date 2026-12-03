@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useState, useRef, useEffect } from "react";
 import { useKeepInWindow } from "../ui/portal";
 import { createPortal } from "react-dom";
@@ -28,6 +29,7 @@ interface ColorPickerButtonProps {
 }
 
 export function ColorPickerButton({ value, onChange, label }: ColorPickerButtonProps) {
+  const ui = useT("shared");
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useKeepInWindow(ref);
@@ -60,7 +62,7 @@ export function ColorPickerButton({ value, onChange, label }: ColorPickerButtonP
         ref={btnRef}
         onClick={handleOpen}
         className="flex items-center gap-1 rounded-md px-1.5 py-1 hover:bg-white/5 transition-colors cursor-pointer"
-        aria-label={label || "Pick color"}
+        aria-label={label || ui("Pick color")}
       >
         <div
           className="h-3.5 w-3.5 rounded border border-input"
@@ -116,7 +118,7 @@ export function ColorPickerButton({ value, onChange, label }: ColorPickerButtonP
               }}
               className="w-14 bg-transparent text-[0.6rem] text-foreground/60 outline-none font-mono tracking-wider"
               maxLength={6}
-              placeholder="custom"
+              placeholder={ui("custom")}
             />
           </div>
         </div>,

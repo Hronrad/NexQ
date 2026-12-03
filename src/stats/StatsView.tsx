@@ -1,3 +1,4 @@
+import { useLocale, useT } from "@/i18n";
 import { useState, type ReactNode } from "react";
 import { ChevronLeft } from "lucide-react";
 import { Button, Segmented } from "../ui";
@@ -6,7 +7,7 @@ import { useWorkspaceStore } from "../stores/workspaceStore";
 import { formatBytes } from "../lib/retentionConfig";
 import type { StatsPeriod, StatsReport, WorkspaceSummary } from "../lib/types";
 import { Heatmap, PaceChart, SIDE_COLORS, Sparkline, SplitBar } from "./charts";
-import { formatHours, periodLabel, sharePercent } from "./format";
+import { formatHours, meetingCount, periodLabel, sharePercent } from "./format";
 import { useStats } from "./useStats";
 
 const PERIODS = [
@@ -14,8 +15,6 @@ const PERIODS = [
   { value: "quarter", label: "Quarter" },
   { value: "year", label: "Year" },
 ] as const;
-
-const plural = (n: number, one: string, many: string) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
@@ -34,6 +33,8 @@ function Dot({ color }: { color: string }) {
 }
 
 function Hours({ report }: { report: StatsReport }) {
+  const tUi = useT("workspace");
+  const locale = useLocale();
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
       <div>
@@ -41,31 +42,32 @@ function Hours({ report }: { report: StatsReport }) {
           {formatHours(report.seconds)}
         </p>
         <p className="ui-body mt-2 text-muted-foreground">
-          in {plural(report.meetings, "meeting", "meetings")}, {periodLabel(report.period, report.period_start)}
+          {tUi("in {meetings}, {period}", { meetings: meetingCount(report.meetings), period: periodLabel(report.period, report.period_start, locale) })}
         </p>
       </div>
       <div className="flex flex-col items-start gap-1 sm:items-end">
         <Sparkline weeks={report.weeks} />
-        <p className="ui-meta text-muted-foreground">Last 12 weeks</p>
+        <p className="ui-meta text-muted-foreground">{tUi("Last 12 weeks")}</p>
       </div>
     </div>
   );
 }
 
 function TalkBalance({ report }: { report: StatsReport }) {
+  const tUi = useT("workspace");
   const { you_words: you, them_words: them } = report.talk;
   const youPct = sharePercent(you, them);
-  if (youPct === null) return <p className="ui-body text-muted-foreground">No transcript to measure in this period.</p>;
+  if (youPct === null) return <p className="ui-body text-muted-foreground">{tUi("No transcript to measure in this period.")}</p>;
   const themPct = 100 - youPct;
   return (
     <div>
-      <SplitBar a={you} b={them} colorA={SIDE_COLORS.you} colorB={SIDE_COLORS.them} label={`Share of words: You ${youPct} percent, Them ${themPct} percent.`} />
+      <SplitBar a={you} b={them} colorA={SIDE_COLORS.you} colorB={SIDE_COLORS.them} label={tUi("Share of words: You {youPct} percent, Them {themPct} percent.", { youPct, themPct })} />
       <p className="ui-body mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-foreground">
         <span className="inline-flex items-center gap-1.5">
-          <Dot color={SIDE_COLORS.you} /> You {youPct}%
+          <Dot color={SIDE_COLORS.you} />{" " + tUi("You") + " "}{youPct}%
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <Dot color={SIDE_COLORS.them} /> Them {themPct}%
+          <Dot color={SIDE_COLORS.them} />{" " + tUi("Them") + " "}{themPct}%
         </span>
       </p>
     </div>
@@ -73,14 +75,15 @@ function TalkBalance({ report }: { report: StatsReport }) {
 }
 
 function Pace({ report }: { report: StatsReport }) {
+  const tUi = useT("workspace");
   if (report.pace.length === 0) {
-    return <p className="ui-body text-muted-foreground">Not enough of your speech in this period yet. A pace needs a meeting where you spoke at least 30 words.</p>;
+    return <p className="ui-body text-muted-foreground">{tUi("Not enough of your speech in this period yet. A pace needs a meeting where you spoke at least 30 words.")}</p>;
   }
   return (
     <div>
       <p className="mb-1 flex items-baseline gap-1.5">
         <span className="text-2xl font-semibold tracking-tight text-foreground">{report.pace_wpm}</span>
-        <span className="ui-body text-muted-foreground">words per minute</span>
+        <span className="ui-body text-muted-foreground">{tUi("words per minute")}</span>
       </p>
       <PaceChart points={report.pace} />
     </div>
@@ -88,18 +91,19 @@ function Pace({ report }: { report: StatsReport }) {
 }
 
 function FollowThrough({ report }: { report: StatsReport }) {
+  const tUi = useT("workspace");
   const { done, open } = report.follow;
   const total = done + open;
-  if (total === 0) return <p className="ui-body text-muted-foreground">No action items in this period.</p>;
+  if (total === 0) return <p className="ui-body text-muted-foreground">{tUi("No action items in this period.")}</p>;
   return (
     <div>
-      <SplitBar a={done} b={open} colorA={SIDE_COLORS.done} colorB={SIDE_COLORS.open} label={`Action items: ${done} of ${total} done, ${open} still open.`} />
+      <SplitBar a={done} b={open} colorA={SIDE_COLORS.done} colorB={SIDE_COLORS.open} label={tUi("Action items: {done} of {total} done, {open} still open.", { done, total, open })} />
       <p className="ui-body mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-foreground">
         <span className="inline-flex items-center gap-1.5">
-          <Dot color={SIDE_COLORS.done} /> {done} done
+          <Dot color={SIDE_COLORS.done} /> {done}{" " + tUi("done")}
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <Dot color={SIDE_COLORS.open} /> {open} open
+          <Dot color={SIDE_COLORS.open} /> {open}{" " + tUi("open")}
         </span>
       </p>
     </div>
@@ -107,14 +111,15 @@ function FollowThrough({ report }: { report: StatsReport }) {
 }
 
 function Storage({ report }: { report: StatsReport }) {
+  const tUi = useT("workspace");
   const { count, bytes } = report.recordings;
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <p className="ui-body text-foreground">
-        {count === 0 ? "No recordings kept." : `${formatBytes(bytes)} in ${plural(count, "recording", "recordings")}`}
+        {count === 0 ? tUi("No recordings kept.") : tUi("{size} in {recordings}", { size: formatBytes(bytes), recordings: tUi(count === 1 ? "{count} recording" : "{count} recordings", { count: count.toLocaleString() }) })}
       </p>
       <Button variant="ghost" size="sm" onClick={() => useMeetingStore.getState().openSettings("general")}>
-        Change how long recordings are kept
+        {tUi("Change how long recordings are kept")}
       </Button>
     </div>
   );
@@ -125,6 +130,7 @@ function Storage({ report }: { report: StatsReport }) {
  * recordings take. One column that reads top to bottom and fits the launcher at its smallest.
  */
 export function StatsView({ workspace }: { workspace: WorkspaceSummary }) {
+  const tUi = useT("workspace");
   const setView = useWorkspaceStore((s) => s.setView);
   const [scopeKind, setScopeKind] = useState<"workspace" | "all">("workspace");
   const [period, setPeriod] = useState<StatsPeriod>("month");
@@ -136,22 +142,22 @@ export function StatsView({ workspace }: { workspace: WorkspaceSummary }) {
       <div className="mx-auto max-w-3xl px-6 pb-12 pt-5">
         <Button variant="ghost" size="sm" onClick={() => setView("home")} className="-ml-2">
           <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          Back to {workspace.name}
+          {tUi("Back to") + " "}{workspace.name}
         </Button>
 
         <div className="mt-2 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-          <h1 className="ui-title text-foreground">Stats</h1>
+          <h1 className="ui-title text-foreground">{tUi("Stats")}</h1>
           <div className="flex flex-wrap items-center gap-2">
             <Segmented
-              label="Meetings to count"
+              label={tUi("Meetings to count")}
               value={scopeKind}
               onChange={setScopeKind}
               options={[
-                { value: "workspace", label: <span className="block max-w-[10rem] truncate">{workspace.name}</span>, ariaLabel: `This workspace: ${workspace.name}` },
-                { value: "all", label: "All workspaces" },
+                { value: "workspace", label: <span className="block max-w-[10rem] truncate">{workspace.name}</span>, ariaLabel: tUi("This workspace: {name}", { name: workspace.name }) },
+                { value: "all", label: tUi("All workspaces") },
               ]}
             />
-            <Segmented label="Period" value={period} onChange={setPeriod} options={PERIODS.map((p) => ({ ...p }))} />
+            <Segmented label={tUi("Period")} value={period} onChange={setPeriod} options={PERIODS.map((p) => ({ ...p, label: tUi(p.label) }))} />
           </div>
         </div>
 
@@ -161,31 +167,31 @@ export function StatsView({ workspace }: { workspace: WorkspaceSummary }) {
               {error}
             </p>
           )}
-          {!report && loading && <p className="ui-body text-muted-foreground">Counting...</p>}
+          {!report && loading && <p className="ui-body text-muted-foreground">{tUi("Counting...")}</p>}
           {report && (
             <>
               <Hours report={report} />
-              {report.meetings === 0 && <p className="ui-body text-muted-foreground">No meetings in this period. The charts below still show the year.</p>}
+              {report.meetings === 0 && <p className="ui-body text-muted-foreground">{tUi("No meetings in this period. The charts below still show the year.")}</p>}
 
-              <Section title="When" hint="Each square is a day; the darker, the more time in meetings.">
+              <Section title={tUi("When")} hint={tUi("Each square is a day; the darker, the more time in meetings.")}>
                 <Heatmap from={report.heatmap_from} today={report.today} days={report.days} />
               </Section>
 
               {report.meetings > 0 && (
                 <>
-                  <Section title="Who talked" hint="Share of words">
+                  <Section title={tUi("Who talked")} hint={tUi("Share of words")}>
                     <TalkBalance report={report} />
                   </Section>
-                  <Section title="Your pace" hint="Estimated from when your lines begin">
+                  <Section title={tUi("Your pace")} hint={tUi("Estimated from when your lines begin")}>
                     <Pace report={report} />
                   </Section>
-                  <Section title="Follow-through">
+                  <Section title={tUi("Follow-through")}>
                     <FollowThrough report={report} />
                   </Section>
                 </>
               )}
 
-              <Section title="Recordings on disk" hint={scopeKind === "all" ? "All workspaces" : workspace.name}>
+              <Section title={tUi("Recordings on disk")} hint={scopeKind === "all" ? tUi("All workspaces") : workspace.name}>
                 <Storage report={report} />
               </Section>
             </>

@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 // Sub-PRD 4: Rolling live transcript with auto-scroll and search
 // Displays transcript segments with auto-scroll behavior and search/filter.
 
@@ -23,6 +24,7 @@ import { ColorPickerButton } from "../components/ColorPickerButton";
 import type { TranscriptSegment } from "../lib/types";
 
 export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?: () => void; short?: boolean } = {}) {
+  const tr = useT("meeting");
   const segments = useTranscriptStore((s) => s.segments);
   const searchQuery = useTranscriptStore((s) => s.searchQuery);
   const autoScroll = useTranscriptStore((s) => s.autoScroll);
@@ -203,14 +205,14 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
                   <span className="absolute inline-flex h-full w-full animate-pulse rounded-full bg-primary opacity-40" />
                   <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-primary" />
                 </span>
-                <span className="text-xs font-medium text-primary">Capturing audio</span>
+                <span className="text-xs font-medium text-primary">{tr("Capturing audio")}</span>
               </div>
-              <p className="text-meta text-muted-foreground/50">Speech will appear as it&apos;s detected</p>
+              <p className="text-meta text-muted-foreground/50">{tr("Speech will appear as it's detected")}</p>
             </>
           ) : (
             <>
               <Mic className="h-5 w-5 text-muted-foreground/30" />
-              <p className="text-xs text-muted-foreground/50">Start a meeting to see the transcript</p>
+              <p className="text-xs text-muted-foreground/50">{tr("Start a meeting to see the transcript")}</p>
             </>
           )}
         </div>
@@ -220,7 +222,7 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
               <AudioActivityBar
                 icon={<Radio className="h-3.5 w-3.5" />}
                 mutedIcon={<MicOff className="h-3.5 w-3.5" />}
-                label="Room"
+                label={tr("Room")}
                 level={roomLevel}
                 colorClass="bg-purple-500"
                 trackClass="bg-purple-500/10"
@@ -233,7 +235,7 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
                 <AudioActivityBar
                   icon={<Mic className="h-3.5 w-3.5" />}
                   mutedIcon={<MicOff className="h-3.5 w-3.5" />}
-                  label="You"
+                  label={tr("You")}
                   level={micLevel}
                   colorClass="bg-speaker-user"
                   trackClass="bg-speaker-user/10"
@@ -244,7 +246,7 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
                 <AudioActivityBar
                   icon={<Volume2 className="h-3.5 w-3.5" />}
                   mutedIcon={<VolumeX className="h-3.5 w-3.5" />}
-                  label="Them"
+                  label={tr("Them")}
                   level={systemLevel}
                   colorClass="bg-speaker-interviewer"
                   trackClass="bg-speaker-interviewer/10"
@@ -272,20 +274,20 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Search transcript..."
-          aria-label="Search transcript"
+          placeholder={tr("Search transcript...")}
+          aria-label={tr("Search transcript")}
           maxLength={200}
           className="flex-1 bg-transparent text-xs text-foreground/90 placeholder:text-muted-foreground/50 outline-none"
         />
         {searchQuery && (
           <>
             <span className="text-meta text-muted-foreground/60">
-              {matchCount} match{matchCount !== 1 ? "es" : ""}
+              {tr(matchCount === 1 ? "{count} match" : "{count} matches", { count: matchCount })}
             </span>
             <button
               onClick={() => setSearchQuery("")}
               className="rounded-full p-0.5 text-muted-foreground/60 hover:text-foreground/70 hover:bg-accent/50"
-              aria-label="Clear search"
+              aria-label={tr("Clear search")}
             >
               <X className="h-3 w-3" aria-hidden="true" />
             </button>
@@ -327,21 +329,21 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
 
       {/* Typeset controls */}
       <div className={`flex flex-wrap items-center gap-x-2 gap-y-1 mx-1 mb-1 px-2.5 py-1 border-t border-border/10 ${short ? "hidden" : ""}`}>
-        <span className="text-[0.6rem] uppercase tracking-widest text-muted-foreground/40 font-medium">Text</span>
+        <span className="text-[0.6rem] uppercase tracking-widest text-muted-foreground/40 font-medium">{tr("Text")}</span>
         <div className="flex items-center gap-0.5">
-          <button aria-label="Smaller transcript text" onClick={() => setTranscriptFontSize(Math.max(10, transcriptFontSize - 1))} className="h-5 w-5 flex items-center justify-center rounded text-[0.6rem] text-muted-foreground/50 hover:bg-accent/40 transition-colors">A</button>
+          <button aria-label={tr("Smaller transcript text")} onClick={() => setTranscriptFontSize(Math.max(10, transcriptFontSize - 1))} className="h-5 w-5 flex items-center justify-center rounded text-[0.6rem] text-muted-foreground/50 hover:bg-accent/40 transition-colors">A</button>
           <span className="text-[0.6rem] tabular-nums text-muted-foreground/50 w-5 text-center">{transcriptFontSize}</span>
-          <button aria-label="Larger transcript text" onClick={() => setTranscriptFontSize(Math.min(20, transcriptFontSize + 1))} className="h-5 w-5 flex items-center justify-center rounded text-[0.75rem] font-medium text-muted-foreground/50 hover:bg-accent/40 transition-colors">A</button>
+          <button aria-label={tr("Larger transcript text")} onClick={() => setTranscriptFontSize(Math.min(20, transcriptFontSize + 1))} className="h-5 w-5 flex items-center justify-center rounded text-[0.75rem] font-medium text-muted-foreground/50 hover:bg-accent/40 transition-colors">A</button>
         </div>
-        <ColorPickerButton value={transcriptTextColor} onChange={setTranscriptTextColor} label="Text color" />
+        <ColorPickerButton value={transcriptTextColor} onChange={setTranscriptTextColor} label={tr("Text color")} />
         <div className="h-3 w-px bg-border/10" />
-        <span className="text-[0.6rem] uppercase tracking-widest text-muted-foreground/40 font-medium">Translation</span>
+        <span className="text-[0.6rem] uppercase tracking-widest text-muted-foreground/40 font-medium">{tr("Translation")}</span>
         <div className="flex items-center gap-0.5">
-          <button aria-label="Smaller translation text" onClick={() => setTranslationFontSize(Math.max(9, translationFontSize - 1))} className="h-5 w-5 flex items-center justify-center rounded text-[0.6rem] text-muted-foreground/50 hover:bg-accent/40 transition-colors">A</button>
+          <button aria-label={tr("Smaller translation text")} onClick={() => setTranslationFontSize(Math.max(9, translationFontSize - 1))} className="h-5 w-5 flex items-center justify-center rounded text-[0.6rem] text-muted-foreground/50 hover:bg-accent/40 transition-colors">A</button>
           <span className="text-[0.6rem] tabular-nums text-muted-foreground/50 w-5 text-center">{translationFontSize}</span>
-          <button aria-label="Larger translation text" onClick={() => setTranslationFontSize(Math.min(18, translationFontSize + 1))} className="h-5 w-5 flex items-center justify-center rounded text-[0.75rem] font-medium text-muted-foreground/50 hover:bg-accent/40 transition-colors">A</button>
+          <button aria-label={tr("Larger translation text")} onClick={() => setTranslationFontSize(Math.min(18, translationFontSize + 1))} className="h-5 w-5 flex items-center justify-center rounded text-[0.75rem] font-medium text-muted-foreground/50 hover:bg-accent/40 transition-colors">A</button>
         </div>
-        <ColorPickerButton value={translationTextColor} onChange={setTranslationTextColor} label="Translation color" />
+        <ColorPickerButton value={translationTextColor} onChange={setTranslationTextColor} label={tr("Translation color")} />
       </div>
 
       {/* Live audio activity indicators — mode-aware */}
@@ -351,7 +353,7 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
             <AudioActivityBar
               icon={<Radio className="h-3.5 w-3.5" />}
               mutedIcon={<MicOff className="h-3.5 w-3.5" />}
-              label="Room"
+              label={tr("Room")}
               level={roomLevel}
               colorClass="bg-purple-500"
               trackClass="bg-purple-500/10"
@@ -364,7 +366,7 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
               <AudioActivityBar
                 icon={<Mic className="h-3.5 w-3.5" />}
                 mutedIcon={<MicOff className="h-3.5 w-3.5" />}
-                label="You"
+                label={tr("You")}
                 level={micLevel}
                 colorClass="bg-speaker-user"
                 trackClass="bg-speaker-user/10"
@@ -375,7 +377,7 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
               <AudioActivityBar
                 icon={<Volume2 className="h-3.5 w-3.5" />}
                 mutedIcon={<VolumeX className="h-3.5 w-3.5" />}
-                label="Them"
+                label={tr("Them")}
                 level={systemLevel}
                 colorClass="bg-speaker-interviewer"
                 trackClass="bg-speaker-interviewer/10"
@@ -400,7 +402,7 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
           }}
           className="mx-auto mb-1.5 rounded-full bg-primary/10 px-4 py-1 text-meta font-medium text-primary shadow-sm transition-colors hover:bg-primary/20 fade-in-up"
         >
-          Scroll to latest
+          {tr("Scroll to latest")}
         </button>
       )}
     </div>
@@ -430,6 +432,7 @@ function AudioActivityBar({
   muted: boolean;
   onToggleMute: () => void;
 }) {
+  const tr = useT("meeting");
   const isActive = !muted && level > 0.02;
   // Logarithmic scaling: quiet → 15-50%, normal → 50-80%, loud → 80-100%
   const normalized = Math.min(1, level);
@@ -449,7 +452,7 @@ function AudioActivityBar({
             ? "bg-destructive/10 text-destructive hover:bg-destructive/20"
             : `hover:bg-accent/50 ${isActive ? textClass : "text-muted-foreground/60"}`
         }`}
-        aria-label={muted ? `Unmute ${label}` : `Mute ${label}`}
+        aria-label={muted ? tr("Unmute {speaker}", { speaker: label }) : tr("Mute {speaker}", { speaker: label })}
         aria-pressed={muted}
       >
         {muted ? mutedIcon : icon}
@@ -464,7 +467,7 @@ function AudioActivityBar({
       <div
         className={`flex-1 h-2.5 rounded-full overflow-hidden ${muted ? "bg-muted/30" : trackClass}`}
         role="meter"
-        aria-label={`${label} audio level`}
+        aria-label={tr("{speaker} audio level", { speaker: label })}
         aria-valuenow={muted ? 0 : barWidth}
         aria-valuemin={0}
         aria-valuemax={100}
@@ -483,7 +486,7 @@ function AudioActivityBar({
       <span className={`shrink-0 w-10 text-right text-meta font-medium tabular-nums transition-colors duration-150 ${
         muted ? "text-destructive/40" : isActive ? textClass : "text-muted-foreground/60"
       }`}>
-        {muted ? "Muted" : `${barWidth}%`}
+        {muted ? tr("Muted") : `${barWidth}%`}
       </span>
 
       {isActive && (
@@ -501,6 +504,7 @@ function AudioActivityBar({
 
 /** The You / Them meters as one slim line, for the tab bar of a transcript too short for the full bars. */
 export function TranscriptTabMeters() {
+  const tr = useT("meeting");
   const isRecording = useMeetingStore((s) => s.isRecording);
   const audioMode = useMeetingStore((s) => s.audioMode);
   const { micLevel, systemLevel } = useAudioLevel();
@@ -517,18 +521,18 @@ export function TranscriptTabMeters() {
         { label: "Them", level: systemLevel, muted: mutedThem, toggle: toggleMuteThem, color: "bg-speaker-interviewer" },
       ];
   return (
-    <div className="flex items-center gap-2 px-1" role="group" aria-label="Audio levels">
+    <div className="flex items-center gap-2 px-1" role="group" aria-label={tr("Audio levels")}>
       {items.map((m) => (
         <button
           key={m.label}
           type="button"
           onClick={m.toggle}
           aria-pressed={m.muted}
-          aria-label={m.muted ? `Unmute ${m.label}` : `Mute ${m.label}`}
+          aria-label={m.muted ? tr("Unmute {speaker}", { speaker: tr(m.label) }) : tr("Mute {speaker}", { speaker: tr(m.label) })}
           className="flex items-center gap-1 rounded px-1 text-[10px] font-medium text-muted-foreground/70 hover:text-foreground"
         >
-          <span>{m.label}</span>
-          <span className="h-1 w-8 overflow-hidden rounded-full bg-muted/30" role="meter" aria-label={`${m.label} audio level`} aria-valuenow={m.muted ? 0 : Math.round(m.level)} aria-valuemin={0} aria-valuemax={100}>
+          <span>{tr(m.label)}</span>
+          <span className="h-1 w-8 overflow-hidden rounded-full bg-muted/30" role="meter" aria-label={tr("{speaker} audio level", { speaker: tr(m.label) })} aria-valuenow={m.muted ? 0 : Math.round(m.level)} aria-valuemin={0} aria-valuemax={100}>
             <span className={`block h-full rounded-full ${m.muted ? "bg-destructive/40" : m.color}`} style={{ width: m.muted ? "100%" : `${Math.min(100, Math.round(m.level))}%` }} />
           </span>
         </button>

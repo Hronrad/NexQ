@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AlertTriangle, Volume2 } from "lucide-react";
@@ -45,6 +46,7 @@ function sourceOfStatus(status: ThemSourceStatus | null, saved: ThemAudioSource)
  * Them's capture: transcription and the recording keep running.
  */
 export function ThemSourcePicker() {
+  const tr = useT("meeting");
   const { saved, status, perApp, switchForMeeting } = useThemSource();
   const [open, setOpen] = useState(false);
   const [focusIdx, setFocusIdx] = useState(0);
@@ -60,18 +62,18 @@ export function ThemSourcePicker() {
 
   const reason = perApp.supported ? undefined : (perApp.reason ?? NEEDS_WINDOWS_11);
   const rows: Row[] = [
-    { key: "all", label: "All system audio", hint: "Everything this PC plays", source: ALL_SYSTEM_AUDIO },
+    { key: "all", label: tr("All system audio"), hint: tr("Everything this PC plays"), source: ALL_SYSTEM_AUDIO },
     {
       key: "auto",
-      label: "Call app (auto)",
-      hint: reason ?? "Follows the call NexQ detects",
+      label: tr("Call app (auto)"),
+      hint: reason ?? tr("Follows the call NexQ detects"),
       source: CALL_APP_AUTO,
       disabled: !perApp.supported,
     },
     ...apps.map<Row>((app) => ({
       key: `app:${app.exe}`,
       label: app.name,
-      hint: reason ?? (app.playing ? "Playing audio" : undefined),
+      hint: reason ?? (app.playing ? tr("Playing audio") : undefined),
       source: { mode: "app", exe: app.exe, name: app.name },
       disabled: !perApp.supported,
       app,
@@ -157,8 +159,8 @@ export function ThemSourcePicker() {
   };
 
   const quiet = status?.state === "no_audio" || status?.state === "closed";
-  const label = chipLabel(status, saved);
-  const description = chipDescription(status, saved);
+  const label = tr(chipLabel(status, saved));
+  const description = tr(chipDescription(status, saved));
 
   return (
     <>
@@ -176,7 +178,7 @@ export function ThemSourcePicker() {
         }}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={`Them audio source: ${description}`}
+        aria-label={tr("Them audio source: {description}", { description })}
         className={`flex max-w-[8.5rem] shrink-0 cursor-pointer items-center gap-1 rounded-full px-1.5 py-0.5 text-meta font-medium transition-colors duration-150 ${
           open
             ? "bg-accent/50 text-foreground"
@@ -198,17 +200,17 @@ export function ThemSourcePicker() {
           <div
             ref={popRef}
             role="dialog"
-            aria-label="Audio source for Them"
+            aria-label={tr("Audio source for Them")}
             onKeyDown={onPopoverKeyDown}
             style={{ top: pos.top, left: pos.left, width: POPOVER_WIDTH, maxHeight: pos.maxHeight, overflowY: "auto" }}
             className="scope-pop-enter fixed z-50 rounded-xl border border-border/30 bg-popover p-1.5 shadow-2xl"
           >
             <p className="px-2 pb-1 pt-0.5 text-[0.6rem] font-medium uppercase tracking-widest text-muted-foreground/45">
-              Listen to · this meeting only
+              {tr("Listen to · this meeting only")}
             </p>
             <div
               role="radiogroup"
-              aria-label="Audio source for Them"
+              aria-label={tr("Audio source for Them")}
               style={{ maxHeight: MAX_LIST_HEIGHT }}
               className="flex flex-col overflow-y-auto"
             >
@@ -218,7 +220,7 @@ export function ThemSourcePicker() {
                   <div key={row.key}>
                     {idx === FIRST_APP_ROW && (
                       <p className="px-2 pb-0.5 pt-1.5 text-[0.6rem] font-medium uppercase tracking-widest text-muted-foreground/45">
-                        Apps
+                        {tr("Apps")}
                       </p>
                     )}
                     <button
@@ -259,7 +261,7 @@ export function ThemSourcePicker() {
               })}
               {loaded && apps.length === 0 && (
                 <p className="px-2 py-1.5 text-meta text-muted-foreground/55">
-                  No call app is running and nothing else is playing audio.
+                  {tr("No call app is running and nothing else is playing audio.")}
                 </p>
               )}
             </div>

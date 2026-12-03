@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import { Dialog, Button } from "../ui";
 import { addWorkspaceItem, getWorkspaceNote, listLibrary } from "../lib/ipc";
@@ -20,6 +21,7 @@ export interface NoteTarget {
  * change it. The title follows the first line of the text until the person writes their own.
  */
 export function NoteDialog({ workspaceId, open, onClose, note }: { workspaceId: string; open: boolean; onClose: () => void; note?: NoteTarget | null }) {
+  const tUi = useT("workspace");
   const editing = !!note;
   const [title, setTitle] = useState("");
   const [titleTouched, setTitleTouched] = useState(false);
@@ -75,17 +77,17 @@ export function NoteDialog({ workspaceId, open, onClose, note }: { workspaceId: 
     <Dialog
       open={open}
       onClose={() => !busy && onClose()}
-      title={editing ? "Edit note" : "Add a note"}
-      description={editing ? "Every workspace that uses this note sees the change." : "Paste notes, a brief or an email thread. It is kept as a note in this workspace."}
+      title={editing ? tUi("Edit note") : tUi("Add a note")}
+      description={editing ? tUi("Every workspace that uses this note sees the change.") : tUi("Paste notes, a brief or an email thread. It is kept as a note in this workspace.")}
       initialFocusRef={editing ? bodyRef : titleRef}
       dismissible={!busy}
       footer={
         <>
           <Button onClick={onClose} disabled={busy}>
-            Cancel
+            {tUi("Cancel")}
           </Button>
           <Button variant="primary" onClick={save} disabled={!canSave}>
-            {busy ? "Saving" : editing ? "Save note" : "Add note"}
+            {busy ? tUi("Saving") : editing ? tUi("Save note") : tUi("Add note")}
           </Button>
         </>
       }
@@ -93,7 +95,7 @@ export function NoteDialog({ workspaceId, open, onClose, note }: { workspaceId: 
       <div className="space-y-4">
         <div>
           <label htmlFor="note-title" className={labelClass}>
-            Title
+            {tUi("Title")}
           </label>
           <input
             id="note-title"
@@ -104,14 +106,14 @@ export function NoteDialog({ workspaceId, open, onClose, note }: { workspaceId: 
               setTitleTouched(true);
             }}
             maxLength={NOTE_TITLE_MAX}
-            placeholder="Note"
+            placeholder={tUi("Note")}
             className={fieldClass}
           />
-          {!editing && !titleTouched && <p className={`${hintClass} mt-1`}>Taken from the first line. Change it if you like.</p>}
+          {!editing && !titleTouched && <p className={`${hintClass} mt-1`}>{tUi("Taken from the first line. Change it if you like.")}</p>}
         </div>
         <div>
           <label htmlFor="note-body" className={labelClass}>
-            Text
+            {tUi("Text")}
           </label>
           <textarea
             id="note-body"
@@ -120,7 +122,7 @@ export function NoteDialog({ workspaceId, open, onClose, note }: { workspaceId: 
             onChange={(e) => setText(e.target.value)}
             rows={9}
             disabled={loading}
-            placeholder={loading ? "Opening the note" : undefined}
+            placeholder={loading ? tUi("Opening the note") : undefined}
             className={`${fieldClass} resize-y`}
           />
         </div>
@@ -143,6 +145,7 @@ export function usedIn(ids: string[], workspaces: Array<{ id: string; name: stri
 
 /** "Add from library": things already in the library that this workspace doesn't use yet. */
 export function FromLibraryDialog({ workspaceId, open, onClose }: { workspaceId: string; open: boolean; onClose: () => void }) {
+  const tUi = useT("workspace");
   const refresh = useWorkspaceStore((s) => s.refresh);
   const workspaces = useWorkspaceStore((s) => s.workspaces);
   const [items, setItems] = useState<LibraryItem[] | null>(null);
@@ -186,24 +189,24 @@ export function FromLibraryDialog({ workspaceId, open, onClose }: { workspaceId:
     <Dialog
       open={open}
       onClose={() => !busy && onClose()}
-      title="Add from library"
-      description="Files, folders and tools you already added somewhere else. Each stays in the library once."
+      title={tUi("Add from library")}
+      description={tUi("Files, folders and tools you already added somewhere else. Each stays in the library once.")}
       dismissible={!busy}
       footer={
         <>
           <Button  onClick={onClose} disabled={busy}>
-            Cancel
+            {tUi("Cancel")}
           </Button>
           <Button variant="primary"  onClick={add} disabled={busy || picked.size === 0}>
-            {picked.size > 0 ? `Add ${picked.size}` : "Add"}
+            {picked.size > 0 ? tUi("Add {size}", { size: picked.size }) : tUi("Add")}
           </Button>
         </>
       }
     >
-      {items === null && !error && <p className="ui-body text-muted-foreground">Looking at the library</p>}
-      {items && items.length === 0 && <p className="ui-body text-muted-foreground">Everything in the library is already in this workspace.</p>}
+      {items === null && !error && <p className="ui-body text-muted-foreground">{tUi("Looking at the library")}</p>}
+      {items && items.length === 0 && <p className="ui-body text-muted-foreground">{tUi("Everything in the library is already in this workspace.")}</p>}
       {items && items.length > 0 && (
-        <ul className="max-h-72 space-y-0.5 overflow-y-auto" aria-label="Library items">
+        <ul className="max-h-72 space-y-0.5 overflow-y-auto" aria-label={tUi("Library items")}>
           {items.map((i) => {
             const k = key(i);
             const on = picked.has(k);
@@ -227,7 +230,7 @@ export function FromLibraryDialog({ workspaceId, open, onClose }: { workspaceId:
                     <span className="ui-body block truncate font-medium text-foreground">{readableName(i.kind, i.ref_id, i.name)}</span>
                     <span className={`${hintClass} block`}>
                       {KIND_LOOK[libraryKindOf(i)].word}
-                      {i.unfiled ? ", not in any workspace" : `, used in ${usedIn(i.workspace_ids, workspaces)}`}
+                      {i.unfiled ? tUi(", not in any workspace") : tUi(", used in {value}", { value: usedIn(i.workspace_ids, workspaces) })}
                     </span>
                   </span>
                 </label>
@@ -247,17 +250,18 @@ export function FromLibraryDialog({ workspaceId, open, onClose }: { workspaceId:
 
 /** The files the index left out of a folder, each with its reason (too large, a secret-looking name, hidden, over the limit). */
 export function SkippedFilesDialog({ folder, files, onClose }: { folder: string; files: SkippedFile[]; onClose: () => void }) {
+  const tUi = useT("workspace");
   return (
     <Dialog
       open
       onClose={onClose}
-      title={`Skipped in ${folder}`}
-      description="These files are not searched. Nothing was changed or removed."
+      title={tUi("Skipped in {folder}", { folder })}
+      description={tUi("These files are not searched. Nothing was changed or removed.")}
       footer={
-        <Button onClick={onClose}>Close</Button>
+        <Button onClick={onClose}>{tUi("Close")}</Button>
       }
     >
-      <ul aria-label="Skipped files" className="max-h-72 divide-y divide-border overflow-y-auto">
+      <ul aria-label={tUi("Skipped files")} className="max-h-72 divide-y divide-border overflow-y-auto">
         {files.map((f) => (
           <li key={f.path} className="py-2">
             <p className="ui-body break-all text-foreground">{f.path}</p>

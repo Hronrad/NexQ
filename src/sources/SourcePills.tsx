@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { Fragment, useEffect } from "react";
 import { AlertCircle, AlertTriangle, BookOpen, Loader2, Lock, RotateCcw, Wrench } from "lucide-react";
 import {
@@ -56,6 +57,7 @@ function styleOf(kind: PillKind, state: PillState): string {
  * something of its kind, and a pill that is off is a lock: nothing of it goes into the answer.
  */
 export function SourcePills({ scope, meetingId = null }: SourcePillsProps) {
+  const tUi = useT("workspace");
   const provider = useConfigStore((s) => s.llmProvider);
   const config = useSourcesStore((s) => s.config);
   const resources = useContextStore((s) => s.resources);
@@ -118,7 +120,7 @@ export function SourcePills({ scope, meetingId = null }: SourcePillsProps) {
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Knowledge and tools for your next answer">
+    <div className="flex flex-wrap items-center gap-1" role="group" aria-label={tUi("Knowledge and tools for your next answer")}>
       {shown.map((kind) => {
         const state = states[kind];
         const unavailable = state === "unavailable";
@@ -182,7 +184,7 @@ export function SourcePills({ scope, meetingId = null }: SourcePillsProps) {
             className="flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-meta font-medium text-destructive transition-colors hover:bg-destructive/10"
           >
             <RotateCcw className="h-3 w-3" aria-hidden="true" />
-            Retry
+            {tUi("Retry")}
           </button>
         </>
       )}
@@ -218,6 +220,7 @@ function PillCard({
   state: PillState;
   detail: string | null;
 }) {
+  const tUi = useT("workspace");
   const unavailable = state === "unavailable";
   return (
     <div className="flex w-[15.5rem] flex-col gap-1.5 py-0.5">
@@ -228,9 +231,9 @@ function PillCard({
       <p className="text-foreground/90">{includes}</p>
       {!unavailable && (
         <dl className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-muted-foreground">
-          <dt className="font-medium text-foreground">On</dt>
+          <dt className="font-medium text-foreground">{tUi("On")}</dt>
           <dd>{on}</dd>
-          <dt className="font-medium text-foreground">Off</dt>
+          <dt className="font-medium text-foreground">{tUi("Off")}</dt>
           <dd>{off}</dd>
         </dl>
       )}

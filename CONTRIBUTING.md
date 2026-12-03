@@ -12,6 +12,7 @@ By participating you agree to follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 - [Development setup](#development-setup)
 - [Project structure](#project-structure)
 - [Coding conventions](#coding-conventions)
+- [Interface translations](#interface-translations)
 - [Testing](#testing)
 - [Commit messages](#commit-messages)
 - [Branches and pull requests](#branches-and-pull-requests)
@@ -148,6 +149,12 @@ Please include before/after screenshots for any visual change. The full design c
 - **Web Speech hot-swap:** recreating `SpeechRecognition` mid-session breaks the browser API. Stop cleanly before switching.
 - **RAG is async:** indexing reports progress via `rag_index_progress` events and must never block the UI thread.
 - **Platform code:** gate OS-specific Rust with `#[cfg(target_os = "...")]` and keep both Windows and macOS compiling.
+
+## Interface translations
+
+Desktop Simplified Chinese catalogs live in `src/i18n/catalogs/`. Use `useT()` in React views so a language change updates open windows. Pass an area such as `useT("meeting")` when a phrase needs a translation specific to that part of the app. For a notification raised outside a React component, use `text()` when creating the notification.
+
+The English phrase supplied to the lookup is the reference text and fallback. Translate complete phrases and preserve named placeholders such as `{count}` so a translation can put them in the right order. Keep provider IDs, raw transcript text, and AI prompt strings out of the interface catalogs. Native menu and dialog labels live in the corresponding Rust modules.
 
 ## Testing
 

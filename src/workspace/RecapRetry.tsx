@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Button } from "../ui";
@@ -29,6 +30,7 @@ export function RecapRetry({
   onChange?: (failed: RecapFailed, recaps: number | null) => void;
   compact?: boolean;
 }) {
+  const tUi = useT("workspace");
   const [running, setRunning] = useState(false);
   const [outcome, setOutcome] = useState<string | null>(null);
   useEffect(() => setOutcome(null), [workspaceId]);
@@ -59,7 +61,7 @@ export function RecapRetry({
       {line && (
         <Button variant="ghost" size={compact ? "sm" : undefined} onClick={run} disabled={running} className="px-2">
           {running && <Loader2 className="h-3 w-3 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
-          {running ? "Trying again" : "Try again"}
+          {running ? tUi("Trying again") : tUi("Try again")}
         </Button>
       )}
       {outcome && !running && <span role="status" className="text-foreground">{outcome}</span>}

@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { Suspense, useEffect, useState } from "react";
 import { Dialog, Button } from "../ui";
 import { getLibraryFilePath, revealLibraryFile } from "../lib/ipc";
@@ -9,6 +10,7 @@ import { messageOf } from "../lib/plainError";
 
 /** A file inside a Library folder: its path as the backend checked it, and a way to show it. */
 function FolderFileDialog({ folderId, subPath, onClose }: { folderId: string; subPath: string; onClose: () => void }) {
+  const tUi = useT("workspace");
   const [path, setPath] = useState<string | null>(null);
   const [refused, setRefused] = useState<string | null>(null);
   const [revealError, setRevealError] = useState<string | null>(null);
@@ -37,32 +39,32 @@ function FolderFileDialog({ folderId, subPath, onClose }: { folderId: string; su
     <Dialog
       open
       onClose={onClose}
-      title="A file in your folder"
+      title={tUi("A file in your folder")}
       size="sm"
       footer={
         <>
           <Button  onClick={onClose}>
-            Close
+            {tUi("Close")}
           </Button>
           <Button variant="primary"  onClick={() => void reveal()} disabled={!path}>
-            Open folder
+            {tUi("Open folder")}
           </Button>
         </>
       }
     >
       {refused ? (
         <p role="alert" className="ui-body text-foreground">
-          This file can't be shown: {refused}
+          {tUi("This file can't be shown:") + " "}{refused}
         </p>
       ) : (
         <>
-          <p className="ui-body break-all text-foreground">{path ?? "Looking for the file"}</p>
-          <p className={`${hintClass} mt-2`}>This file is read from the folder in your Library. Opening the folder shows it in your file manager.</p>
+          <p className="ui-body break-all text-foreground">{path ?? tUi("Looking for the file")}</p>
+          <p className={`${hintClass} mt-2`}>{tUi("This file is read from the folder in your Library. Opening the folder shows it in your file manager.")}</p>
         </>
       )}
       {revealError && (
         <p role="alert" className="ui-body mt-2 text-destructive">
-          Couldn't open the folder: {revealError}
+          {tUi("Couldn't open the folder:") + " "}{revealError}
         </p>
       )}
     </Dialog>

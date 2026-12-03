@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useState, useCallback, useRef, useEffect } from "react";
 import type { Meeting, ActionItem } from "../../lib/types";
 import type { ActionItemsExtractionState } from "../../hooks/useActionItemsExtraction";
@@ -54,6 +55,7 @@ export function ActionItemRow({
   onDragEnd: () => void;
   isDragTarget: boolean;
 }) {
+  const tUi = useT("workspace");
   const isPlaying = useAudioPlayerStore((s) => s.isPlaying);
   const seekToTimestamp = useAudioPlayerStore((s) => s.seekToTimestamp);
   const [editing, setEditing] = useState(false);
@@ -99,7 +101,7 @@ export function ActionItemRow({
       <button
         onClick={() => onToggle(item.id, !item.completed)}
         className="mt-0.5 shrink-0 text-muted-foreground/50 hover:text-primary transition-colors cursor-pointer"
-        aria-label={item.completed ? "Mark incomplete" : "Mark complete"}
+        aria-label={item.completed ? tUi("Mark incomplete") : tUi("Mark complete")}
       >
         {item.completed ? (
           <CheckSquare className="h-4 w-4 text-success" />
@@ -126,7 +128,7 @@ export function ActionItemRow({
             />
             <button
               onClick={handleSave}
-              aria-label="Save edit"
+              aria-label={tUi("Save edit")}
               className="rounded p-0.5 text-success hover:bg-success/10 cursor-pointer"
             >
               <Check className="h-3.5 w-3.5" />
@@ -134,7 +136,7 @@ export function ActionItemRow({
             <button
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => { setEditText(item.text); setEditing(false); }}
-              aria-label="Cancel edit"
+              aria-label={tUi("Cancel edit")}
               className="rounded p-0.5 text-muted-foreground hover:bg-secondary cursor-pointer"
             >
               <X className="h-3.5 w-3.5" />
@@ -146,7 +148,7 @@ export function ActionItemRow({
             className={`text-sm leading-relaxed text-foreground/80 cursor-default ${
               item.completed ? "line-through text-muted-foreground/50" : ""
             }`}
-            title="Double-click to edit"
+            title={tUi("Double-click to edit")}
           >
             {item.text}
           </p>
@@ -158,7 +160,7 @@ export function ActionItemRow({
                 type="button"
                 onClick={() => { if (isPlaying) seekToTimestamp(item.timestamp_ms); }}
                 className={`tabular-nums transition-colors ${isPlaying ? "cursor-pointer hover:text-primary" : "cursor-default"}`}
-                title={isPlaying ? "Seek to this moment" : undefined}
+                title={isPlaying ? tUi("Seek to this moment") : undefined}
               >
                 {formatTimestamp(relativeMs)}
               </button>
@@ -183,14 +185,14 @@ export function ActionItemRow({
           <button
             onClick={() => { setEditText(item.text); setEditing(true); }}
             className="rounded-md p-1 text-muted-foreground/30 hover:text-foreground/60 hover:bg-secondary/30 transition-colors cursor-pointer"
-            title="Edit"
+            title={tUi("Edit")}
           >
             <Pencil className="h-3 w-3" />
           </button>
           <button
             onClick={() => onDelete(item.id)}
             className="rounded-md p-1 text-muted-foreground/30 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
-            title="Delete"
+            title={tUi("Delete")}
           >
             <Trash2 className="h-3 w-3" />
           </button>
@@ -208,6 +210,7 @@ export function ActionItemsTab({
   extraction,
   onItemsUpdated,
 }: ActionItemsTabProps) {
+  const tUi = useT("workspace");
   const items = meeting.action_items ?? [];
   const meetingStartMs = new Date(meeting.start_time).getTime();
   const isOtherStreaming = useStreamStore((s) => s.isStreaming);
@@ -245,10 +248,10 @@ export function ActionItemsTab({
         const itemsWithMeetingId = updated.map((a) => ({ ...a, meeting_id: meeting.id }));
         await saveMeetingActionItems(meeting.id, JSON.stringify(itemsWithMeetingId));
       } catch {
-        showToast("Failed to save edit", "error");
+        showToast(tUi("Failed to save edit"), "error");
       }
     },
-    [items, meeting.id, onItemsUpdated]
+    [items, meeting.id, onItemsUpdated, tUi]
   );
 
   // Delete
@@ -260,10 +263,10 @@ export function ActionItemsTab({
         await deleteActionItem(itemId);
       } catch {
         onItemsUpdated(prev);
-        showToast("Failed to delete", "error");
+        showToast(tUi("Failed to delete"), "error");
       }
     },
-    [items, onItemsUpdated]
+    [items, onItemsUpdated, tUi]
   );
 
   // Drag & drop reorder — container-level handlers for reliability
@@ -314,10 +317,10 @@ export function ActionItemsTab({
         const itemsWithMeetingId = reordered.map((a) => ({ ...a, meeting_id: meeting.id }));
         await saveMeetingActionItems(meeting.id, JSON.stringify(itemsWithMeetingId));
       } catch {
-        showToast("Failed to reorder", "error");
+        showToast(tUi("Failed to reorder"), "error");
       }
     },
-    [items, meeting.id, onItemsUpdated]
+    [items, meeting.id, onItemsUpdated, tUi]
   );
 
   const handleDragEnd = useCallback(() => {
@@ -333,8 +336,8 @@ export function ActionItemsTab({
     );
     const text = `# Action Items — ${meeting.title}\n\n${lines.join("\n")}`;
     navigator.clipboard.writeText(text);
-    showToast("Action items copied to clipboard", "success");
-  }, [items, meeting.title]);
+    showToast(tUi("Action items copied to clipboard"), "success");
+  }, [items, meeting.title, tUi]);
 
   // Re-extract
   const handleReextract = useCallback(() => {
@@ -353,11 +356,11 @@ export function ActionItemsTab({
       <div className="flex flex-col items-center justify-center py-16">
         <div className="rounded-xl border border-primary/20 bg-card/30 px-8 py-6 text-center">
           <Loader2 className="mx-auto mb-3 h-6 w-6 animate-spin text-primary" />
-          <p className="mb-1 text-sm font-medium text-foreground/70">Analyzing transcript...</p>
-          <p className="mb-4 text-[11px] text-muted-foreground/40">Extracting action items, assignments, and follow-ups</p>
+          <p className="mb-1 text-sm font-medium text-foreground/70">{tUi("Analyzing transcript...")}</p>
+          <p className="mb-4 text-[11px] text-muted-foreground/40">{tUi("Extracting action items, assignments, and follow-ups")}</p>
           <button onClick={extraction.cancel} className="flex items-center gap-1.5 mx-auto rounded-lg px-3 py-1.5 text-xs text-muted-foreground/50 hover:bg-secondary hover:text-foreground transition-colors cursor-pointer">
             <X className="h-3.5 w-3.5" />
-            Cancel
+            {tUi("Cancel")}
           </button>
         </div>
       </div>
@@ -372,7 +375,7 @@ export function ActionItemsTab({
           {extraction.error}
         </div>
         <button onClick={() => extraction.extract()} className="rounded-xl bg-primary/10 px-4 py-2 text-sm font-medium text-primary hover:bg-primary/20 cursor-pointer">
-          Try Again
+          {tUi("Try Again")}
         </button>
       </div>
     );
@@ -385,25 +388,25 @@ export function ActionItemsTab({
         {/* Header bar */}
         <div className="mb-2 flex items-center justify-between px-1">
           <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/40">
-            {completedCount} of {items.length} completed
+            {completedCount}{" " + tUi("of") + " "}{items.length}{" " + tUi("completed")}
           </span>
           <div className="flex items-center gap-1">
             <button
               onClick={handleExport}
               className="flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] text-muted-foreground/40 hover:bg-secondary hover:text-foreground transition-colors cursor-pointer"
-              title="Copy action items to clipboard"
+              title={tUi("Copy action items to clipboard")}
             >
               <Copy className="h-3 w-3" />
-              Copy
+              {tUi("Copy")}
             </button>
             <button
               onClick={handleReextract}
               disabled={isOtherStreaming || extraction.isExtracting}
               className="flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] text-muted-foreground/40 hover:bg-secondary hover:text-foreground transition-colors disabled:opacity-30 cursor-pointer"
-              title="Re-extract action items"
+              title={tUi("Re-extract action items")}
             >
               <RefreshCw className="h-3 w-3" />
-              Re-extract
+              {tUi("Re-extract")}
             </button>
           </div>
         </div>
@@ -450,18 +453,18 @@ export function ActionItemsTab({
   return (
     <div className="flex flex-col items-center justify-center py-16">
       <Sparkles className="mb-4 h-8 w-8 text-primary/20" />
-      <p className="mb-1 text-sm font-semibold text-muted-foreground/50">Extract Action Items</p>
+      <p className="mb-1 text-sm font-semibold text-muted-foreground/50">{tUi("Extract Action Items")}</p>
       <p className="mb-5 max-w-xs text-center text-xs text-muted-foreground/40">
-        AI will analyze the full transcript to find action items, assignments, and follow-ups
+        {tUi("AI will analyze the full transcript to find action items, assignments, and follow-ups")}
       </p>
       <button
         onClick={() => extraction.extract()}
         disabled={!hasTranscript || !hasLlm || isOtherStreaming}
         className="flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-md shadow-primary/10 transition-all duration-200 hover:shadow-lg hover:shadow-primary/20 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-        title={!hasTranscript ? "No transcript" : !hasLlm ? "Configure LLM" : isOtherStreaming ? "Wait for AI" : "Extract action items"}
+        title={!hasTranscript ? tUi("No transcript") : !hasLlm ? tUi("Configure LLM") : isOtherStreaming ? tUi("Wait for AI") : tUi("Extract action items")}
       >
         <Sparkles className="h-4 w-4" />
-        Extract Action Items
+        {tUi("Extract Action Items")}
       </button>
     </div>
   );

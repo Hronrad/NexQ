@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { MoreHorizontal } from "lucide-react";
 import { Dialog, IconButton, Menu, type MenuItemSpec } from "../ui";
@@ -140,6 +141,7 @@ export function PanelList({
   maxRem?: number | null;
   children: ReactNode;
 }) {
+  const tUi = useT("workspace");
   const [el, setEl] = useState<HTMLDivElement | null>(null);
   useRovingRows(el);
   return (
@@ -154,10 +156,10 @@ export function PanelList({
           type="button"
           onClick={onShowAll}
           aria-haspopup="dialog"
-          aria-label={`Show all ${count} ${noun ?? "items"}`}
+          aria-label={tUi("Show all {count} {value}", { count, value: noun ?? tUi("items") })}
           className="ui-meta mt-1 rounded-md px-1.5 py-0.5 font-medium text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground ui-focus ui-focus-sm"
         >
-          Show all {count}
+          {tUi("Show all") + " "}{count}
         </button>
       )}
     </>
@@ -186,6 +188,7 @@ export function ShowAllDialog<T>({
   keyOf: (item: T) => string;
   renderRow: (item: T) => ReactNode;
 }) {
+  const tUi = useT("workspace");
   const [query, setQuery] = useState("");
   useEffect(() => {
     if (!open) setQuery("");
@@ -202,15 +205,15 @@ export function ShowAllDialog<T>({
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          aria-label={`Search ${noun}`}
-          placeholder={`Search ${noun}`}
+          aria-label={tUi("Search {noun}", { noun })}
+          placeholder={tUi("Search {noun}", { noun })}
           className={cn(fieldClass, "h-8")}
         />
       </div>
       {shown.length === 0 ? (
-        <PanelEmpty>Nothing matches that.</PanelEmpty>
+        <PanelEmpty>{tUi("Nothing matches that.")}</PanelEmpty>
       ) : (
-        <PanelList label={`All ${noun}`} count={shown.length} maxRem={null}>
+        <PanelList label={tUi("All {noun}", { noun })} count={shown.length} maxRem={null}>
           {shown.map((i) => (
             <Fragment key={keyOf(i)}>{renderRow(i)}</Fragment>
           ))}

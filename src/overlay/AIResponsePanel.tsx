@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { readingTextColor } from "../lib/themeText";
 import { useState, useCallback, useRef, useEffect, useMemo } from "react";
 import { useStreamStore } from "../stores/streamStore";
@@ -24,7 +25,7 @@ import { formatDuration } from "./responseFormat";
 import { SourceChips } from "../sources/SourceChips";
 import { CHIP_BASE, CHIP_OFF } from "./chipStyles";
 import { Tooltip } from "../ui/Tooltip";
-import { revealSelection, selectedLinesLabel } from "../lib/transcriptSelection";
+import { revealSelection } from "../lib/transcriptSelection";
 import { SourceActivityLines, SourceNotices } from "../sources/SourceActivityLines";
 
 /** "current", "resp-<id>" (a history answer) or "pinned-<id>". */
@@ -35,6 +36,7 @@ const PREVIOUS_TABS = 4;
 
 // Sub-PRD 6: Streaming markdown, response history tabs, pin/copy
 export function AIResponsePanel({ short = false }: { short?: boolean } = {}) {
+  const tr = useT("meeting");
   const isStreaming = useStreamStore((s) => s.isStreaming);
   const phase = useStreamStore((s) => s.phase);
   const currentContent = useStreamStore((s) => s.currentContent);
@@ -161,16 +163,16 @@ export function AIResponsePanel({ short = false }: { short?: boolean } = {}) {
       {/* Tabs row */}
       {hasTabs && (
         <div className="mb-2 flex shrink-0 items-center gap-1.5 pb-1.5">
-          <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto" role="tablist" aria-label="AI response tabs">
+          <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto" role="tablist" aria-label={tr("AI response tabs")}>
             <TabButton
-              label="Current"
+              label={tr("Current")}
               active={activeTab === "current"}
               onClick={() => setActiveTab("current")}
             />
             {previousResponses.map((resp) => (
               <TabButton
                 key={resp.id}
-                label={getModeLabel(resp.mode)}
+                label={tr(getModeLabel(resp.mode))}
                 active={activeTab === `resp-${resp.id}`}
                 onClick={() => setActiveTab(`resp-${resp.id}`)}
                 secondary
@@ -179,7 +181,7 @@ export function AIResponsePanel({ short = false }: { short?: boolean } = {}) {
             {pinnedResponses.map((resp) => (
               <TabButton
                 key={resp.id}
-                label={`${getModeLabel(resp.mode)}`}
+                label={tr(getModeLabel(resp.mode))}
                 active={activeTab === `pinned-${resp.id}`}
                 onClick={() => setActiveTab(`pinned-${resp.id}`)}
                 pinned
@@ -193,7 +195,7 @@ export function AIResponsePanel({ short = false }: { short?: boolean } = {}) {
               onClick={() => (historyOpen ? closeHistory() : setHistoryOpen(true))}
               aria-expanded={historyOpen}
               aria-haspopup="dialog"
-              aria-label={`History, ${responseHistory.length} ${responseHistory.length === 1 ? "answer" : "answers"}`}
+              aria-label={tr(responseHistory.length === 1 ? "History, {count} answer" : "History, {count} answers", { count: responseHistory.length })}
               className={`flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-meta font-medium transition-colors duration-150 ${
                 historyOpen || openedFromHistory
                   ? "bg-primary/15 text-primary"
@@ -201,7 +203,7 @@ export function AIResponsePanel({ short = false }: { short?: boolean } = {}) {
               }`}
             >
               <History className="h-2.5 w-2.5" aria-hidden="true" />
-              History · <span className="tabular-nums">{responseHistory.length}</span>
+              {tr("History ·")} <span className="tabular-nums">{responseHistory.length}</span>
             </button>
           )}
         </div>
@@ -222,7 +224,7 @@ export function AIResponsePanel({ short = false }: { short?: boolean } = {}) {
           onClose={closeHistory}
         />
       )}
-      <div ref={scrollRef} className="absolute inset-0 overflow-y-auto" role="tabpanel" aria-label="AI response content">
+      <div ref={scrollRef} className="absolute inset-0 overflow-y-auto" role="tabpanel" aria-label={tr("AI response content")}>
         {/* Request in flight: progress, then the words as they arrive */}
         {activeTab === "current" && inFlight && (
           <div className="space-y-2.5" aria-atomic="false">
@@ -291,7 +293,7 @@ export function AIResponsePanel({ short = false }: { short?: boolean } = {}) {
           <div className="flex h-full flex-col items-center justify-center gap-2">
             <Sparkles className="h-5 w-5 text-primary/30" />
             <p className="text-xs text-muted-foreground/50">
-              Press <kbd className="mx-0.5 rounded border border-border/30 bg-secondary/30 px-1.5 py-0.5 font-mono text-meta text-foreground/70">{assistKey}</kbd> for AI assistance
+              {tr("Press")} <kbd className="mx-0.5 rounded border border-border/30 bg-secondary/30 px-1.5 py-0.5 font-mono text-meta text-foreground/70">{assistKey}</kbd> {tr("for AI assistance")}
             </p>
           </div>
         )}
@@ -302,29 +304,29 @@ export function AIResponsePanel({ short = false }: { short?: boolean } = {}) {
       <div className={`flex shrink-0 flex-col gap-1 border-t border-border/10 px-1 pt-1.5 ${short ? "hidden" : ""}`}>
         {/* Row 1: font size + color */}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="text-[0.6rem] uppercase tracking-widest text-muted-foreground/40 font-medium">AI Text</span>
+          <span className="text-[0.6rem] uppercase tracking-widest text-muted-foreground/40 font-medium">{tr("AI Text")}</span>
           <div className="flex items-center gap-1">
-            <button onClick={() => setAiResponseFontSize(Math.max(8, aiResponseFontSize - 1))} className="h-5 w-5 flex items-center justify-center rounded text-[0.6rem] text-muted-foreground/50 hover:bg-accent/40 hover:text-foreground/70 transition-colors" aria-label="Smaller AI text">A</button>
+            <button onClick={() => setAiResponseFontSize(Math.max(8, aiResponseFontSize - 1))} className="h-5 w-5 flex items-center justify-center rounded text-[0.6rem] text-muted-foreground/50 hover:bg-accent/40 hover:text-foreground/70 transition-colors" aria-label={tr("Smaller AI text")}>A</button>
             <span className="text-[0.6rem] tabular-nums text-muted-foreground/50 w-6 text-center">{aiResponseFontSize}</span>
-            <button onClick={() => setAiResponseFontSize(Math.min(32, aiResponseFontSize + 1))} className="h-5 w-5 flex items-center justify-center rounded text-[0.75rem] font-medium text-muted-foreground/50 hover:bg-accent/40 hover:text-foreground/70 transition-colors" aria-label="Larger AI text">A</button>
+            <button onClick={() => setAiResponseFontSize(Math.min(32, aiResponseFontSize + 1))} className="h-5 w-5 flex items-center justify-center rounded text-[0.75rem] font-medium text-muted-foreground/50 hover:bg-accent/40 hover:text-foreground/70 transition-colors" aria-label={tr("Larger AI text")}>A</button>
           </div>
-          <ColorPickerButton value={aiResponseTextColor} onChange={setAiResponseTextColor} label="AI text color" />
+          <ColorPickerButton value={aiResponseTextColor} onChange={setAiResponseTextColor} label={tr("AI text color")} />
         </div>
         {/* Row 2: line height + horizontal padding + text align */}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           {/* Line height */}
           <div className="flex items-center gap-1">
             <span className="text-[0.6rem] text-muted-foreground/40">LH</span>
-            <button onClick={() => setAiResponseLineHeight(Math.max(1.0, parseFloat((aiResponseLineHeight - 0.1).toFixed(1))))} className="h-5 w-5 flex items-center justify-center rounded text-[0.65rem] text-muted-foreground/50 hover:bg-accent/40 hover:text-foreground/70 transition-colors" aria-label="Decrease line height">−</button>
+            <button onClick={() => setAiResponseLineHeight(Math.max(1.0, parseFloat((aiResponseLineHeight - 0.1).toFixed(1))))} className="h-5 w-5 flex items-center justify-center rounded text-[0.65rem] text-muted-foreground/50 hover:bg-accent/40 hover:text-foreground/70 transition-colors" aria-label={tr("Decrease line height")}>−</button>
             <span className="text-[0.6rem] tabular-nums text-muted-foreground/50 w-6 text-center">{aiResponseLineHeight.toFixed(1)}</span>
-            <button onClick={() => setAiResponseLineHeight(Math.min(3.0, parseFloat((aiResponseLineHeight + 0.1).toFixed(1))))} className="h-5 w-5 flex items-center justify-center rounded text-[0.65rem] text-muted-foreground/50 hover:bg-accent/40 hover:text-foreground/70 transition-colors" aria-label="Increase line height">+</button>
+            <button onClick={() => setAiResponseLineHeight(Math.min(3.0, parseFloat((aiResponseLineHeight + 0.1).toFixed(1))))} className="h-5 w-5 flex items-center justify-center rounded text-[0.65rem] text-muted-foreground/50 hover:bg-accent/40 hover:text-foreground/70 transition-colors" aria-label={tr("Increase line height")}>+</button>
           </div>
           {/* Horizontal padding */}
           <div className="flex items-center gap-1">
             <span className="text-[0.6rem] text-muted-foreground/40">↔</span>
-            <button onClick={() => setAiResponseHPad(Math.max(0, aiResponseHPad - 4))} className="h-5 w-5 flex items-center justify-center rounded text-[0.65rem] text-muted-foreground/50 hover:bg-accent/40 hover:text-foreground/70 transition-colors" aria-label="Decrease margin">−</button>
+            <button onClick={() => setAiResponseHPad(Math.max(0, aiResponseHPad - 4))} className="h-5 w-5 flex items-center justify-center rounded text-[0.65rem] text-muted-foreground/50 hover:bg-accent/40 hover:text-foreground/70 transition-colors" aria-label={tr("Decrease margin")}>−</button>
             <span className="text-[0.6rem] tabular-nums text-muted-foreground/50 w-6 text-center">{aiResponseHPad}</span>
-            <button onClick={() => setAiResponseHPad(Math.min(80, aiResponseHPad + 4))} className="h-5 w-5 flex items-center justify-center rounded text-[0.65rem] text-muted-foreground/50 hover:bg-accent/40 hover:text-foreground/70 transition-colors" aria-label="Increase margin">+</button>
+            <button onClick={() => setAiResponseHPad(Math.min(80, aiResponseHPad + 4))} className="h-5 w-5 flex items-center justify-center rounded text-[0.65rem] text-muted-foreground/50 hover:bg-accent/40 hover:text-foreground/70 transition-colors" aria-label={tr("Increase margin")}>+</button>
           </div>
           {/* Text align */}
           <div className="flex items-center gap-0.5 rounded border border-border/20 overflow-hidden">
@@ -333,7 +335,7 @@ export function AIResponsePanel({ short = false }: { short?: boolean } = {}) {
                 key={a}
                 onClick={() => setAiResponseAlign(a)}
                 className={`flex h-6 min-w-6 items-center justify-center px-1.5 text-[0.6rem] font-medium transition-colors ui-focus ${aiResponseAlign === a ? "bg-primary/20 text-primary" : "text-muted-foreground/40 hover:text-muted-foreground/70"}`}
-                aria-label={`Align ${a}`}
+                aria-label={tr("Align {direction}", { direction: tr(a) })}
               >
                 {a === "left" ? "L" : a === "center" ? "C" : "R"}
               </button>
@@ -384,26 +386,27 @@ function AnswerHeader({
   onCopy: () => void;
   onPin?: () => void;
 }) {
+  const tr = useT("meeting");
   const total = response ? response.total_ms || response.latency_ms : null;
   const timing = [
     total ? formatDuration(total) : null,
-    response?.first_token_ms != null ? `first words ${formatDuration(response.first_token_ms)}` : null,
+    response?.first_token_ms != null ? tr("first words {duration}", { duration: formatDuration(response.first_token_ms) }) : null,
   ].filter(Boolean).join(" · ");
   return (
     <div className="flex items-center justify-between gap-2">
       <div className="flex min-w-0 items-center gap-2">
         <span className="shrink-0 rounded-full bg-primary/10 px-2.5 py-0.5 text-meta font-medium text-primary/80">
-          {getModeLabel(mode)}
+          {tr(getModeLabel(mode))}
         </span>
         {response?.about && (
           // What the answer was about: the lines picked in the transcript. Press to see them again.
-          <Tooltip content="Show these lines in the transcript">
+          <Tooltip content={tr("Show these lines in the transcript")}>
             <button
               type="button"
               onClick={() => revealSelection(response.about!.segmentIds)}
               className={`${CHIP_BASE} ${CHIP_OFF} shrink-0`}
             >
-              About {selectedLinesLabel(response.about.count)}
+              {tr("About")} {tr(response.about.count === 1 ? "{count} selected line" : "{count} selected lines", { count: response.about.count })}
             </button>
           </Tooltip>
         )}
@@ -416,14 +419,14 @@ function AnswerHeader({
       <div className="flex shrink-0 items-center gap-1">
         <ActionButton
           icon={copied ? Check : Copy}
-          title="Copy to clipboard"
+          title={tr("Copy to clipboard")}
           onClick={onCopy}
           active={copied}
         />
         {onPin && (
           <ActionButton
             icon={pinned ? PinOff : Pin}
-            title={pinned ? "Unpin" : "Pin response"}
+            title={pinned ? tr("Unpin") : tr("Pin response")}
             onClick={onPin}
           />
         )}

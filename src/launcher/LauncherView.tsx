@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { Suspense, useState, useCallback, useEffect, useRef } from "react";
 import { formatShortcut } from "../lib/shortcutLabel";
 import { useMeetingStore } from "../stores/meetingStore";
@@ -48,6 +49,7 @@ interface PendingSetup extends MeetingSetupChoice {
  * the workspace that is open.
  */
 export function LauncherView() {
+  const tUi = useT("workspace");
   const setCurrentView = useMeetingStore((s) => s.setCurrentView);
   const startMeetingFlow = useMeetingStore((s) => s.startMeetingFlow);
   const activeMeeting = useMeetingStore((s) => s.activeMeeting);
@@ -152,13 +154,13 @@ export function LauncherView() {
         throw new Error("Couldn't finish saving the meeting, so the new meeting was not started");
       }
       await startMeetingFlow(undefined, setup?.audioMode, setup?.scenario, setup ? { workspaceId: setup.workspaceId, borrowed: setup.borrowed } : undefined);
-      showToast("New meeting started", "success");
+      showToast(tUi("New meeting started"), "success");
     } catch (err) {
       if (!(err instanceof SttSetupBlockedError)) setStartError(err instanceof Error ? err.message : "Failed to start");
     } finally {
       setIsStarting(false);
     }
-  }, [startMeetingFlow]);
+  }, [startMeetingFlow, tUi]);
 
   const handleOpenMeeting = useCallback(
     (meetingId: string, atMs?: number | null) => {
@@ -195,7 +197,7 @@ export function LauncherView() {
             >
               <Radio className="h-3 w-3 shrink-0 text-success" aria-hidden="true" />
               <span className="ui-meta truncate font-medium text-foreground">{activeMeeting.title}</span>
-              <span className="ui-meta rounded-full bg-success/20 px-2 py-0.5 font-semibold text-success">Return to meeting</span>
+              <span className="ui-meta rounded-full bg-success/20 px-2 py-0.5 font-semibold text-success">{tUi("Return to meeting")}</span>
             </button>
           )}
 
@@ -204,7 +206,7 @@ export function LauncherView() {
             <button
               onClick={() => setCurrentView("settings")}
               className="cursor-pointer rounded-lg p-2 text-muted-foreground outline-none transition-colors hover:bg-secondary hover:text-foreground ui-focus ui-r-lg"
-              aria-label={`Settings (${formatShortcut("CmdOrCtrl+,")})`}
+              aria-label={tUi("Settings ({value})", { value: formatShortcut("CmdOrCtrl+,") })}
             >
               <Settings className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -230,7 +232,7 @@ export function LauncherView() {
           )}
         </div>
 
-        <footer id="region-footer" data-region tabIndex={-1} aria-label="Status" className="flex items-center justify-between border-t border-border outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/60">
+        <footer id="region-footer" data-region tabIndex={-1} aria-label={tUi("Status")} className="flex items-center justify-between border-t border-border outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/60">
           <ServiceStatusBar />
           <div className="flex shrink-0 items-center gap-2 whitespace-nowrap pr-5 ui-meta text-muted-foreground">
             <span className="hidden min-[900px]:inline">&copy; {new Date().getFullYear()} {NEXQ_DEVELOPER}</span>
@@ -252,13 +254,13 @@ export function LauncherView() {
         <Dialog
           open={showConflictPrompt}
           onClose={closeConflict}
-          title="Meeting in progress"
-          description={`"${activeMeeting?.title ?? "A meeting"}" is still running.`}
+          title={tUi("Meeting in progress")}
+          description={tUi("\"{value}\" is still running.", { value: activeMeeting?.title ?? tUi("A meeting") })}
           size="sm"
           footer={
             <>
               <Button  onClick={closeConflict}>
-                Cancel
+                {tUi("Cancel")}
               </Button>
               <Button
                 
@@ -266,10 +268,10 @@ export function LauncherView() {
                   closeConflict();
                   handleReturnToMeeting();
                 }}>
-                Return to current meeting
+                {tUi("Return to current meeting")}
               </Button>
               <Button variant="primary"  onClick={handleEndAndStartNew}>
-                End current and start new
+                {tUi("End current and start new")}
               </Button>
             </>
           }

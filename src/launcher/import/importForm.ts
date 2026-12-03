@@ -1,3 +1,4 @@
+import { workspaceText } from "../../workspace/locale";
 // The rules of "Add a meeting from a recording" that need no screen: which files
 // count as media, where a drop goes, what the dialog accepts, and the words of a job row.
 import type { ImportProviderChoice, ImportProviderOption, JobView, MediaInfo } from "../../lib/types";
@@ -44,14 +45,14 @@ export function dropOverlayFor(paths: string[]): "meeting" | "documents" | null 
 
 /** 1 h 02 min, 12 min 05 s, 45 s. */
 export function formatDuration(ms: number | null | undefined): string {
-  if (ms == null || !Number.isFinite(ms) || ms < 0) return "Length unknown";
+  if (ms == null || !Number.isFinite(ms) || ms < 0) return workspaceText("Length unknown");
   const total = Math.round(ms / 1000);
   const h = Math.floor(total / 3600);
   const m = Math.floor((total % 3600) / 60);
   const s = total % 60;
-  if (h > 0) return `${h} h ${String(m).padStart(2, "0")} min`;
-  if (m > 0) return `${m} min ${String(s).padStart(2, "0")} s`;
-  return `${s} s`;
+  if (h > 0) return workspaceText("{hours} h {minutes} min", { hours: h, minutes: String(m).padStart(2, "0") });
+  if (m > 0) return workspaceText("{minutes} min {seconds} s", { minutes: m, seconds: String(s).padStart(2, "0") });
+  return workspaceText("{seconds} s", { seconds: s });
 }
 
 export function formatSize(bytes: number): string {
@@ -93,15 +94,15 @@ export const MAX_TITLE = 200;
 /** What is wrong with the form, field by field (empty: it can be started). */
 export function validateImport(form: ImportForm, now: Date = new Date()): ImportErrors {
   const errors: ImportErrors = {};
-  if (!form.info) errors.file = "Choose a recording first.";
+  if (!form.info) errors.file = workspaceText("Choose a recording first.");
   const iso = fromLocalInput(form.when);
-  if (!iso) errors.when = "Enter the date and time of the recording.";
-  else if (new Date(iso).getTime() > now.getTime() + 24 * 3600 * 1000) errors.when = "The date is in the future.";
-  if (form.title.trim().length > MAX_TITLE) errors.title = `The title is longer than ${MAX_TITLE} characters.`;
-  if (!form.workspaceId) errors.workspace = "Pick a workspace.";
-  if (!form.language) errors.language = "Pick the language of the recording.";
-  if (!form.provider) errors.provider = "Pick how to transcribe it.";
-  else if (!form.provider.available) errors.provider = form.provider.unavailable_reason ?? "That option is not available.";
+  if (!iso) errors.when = workspaceText("Enter the date and time of the recording.");
+  else if (new Date(iso).getTime() > now.getTime() + 24 * 3600 * 1000) errors.when = workspaceText("The date is in the future.");
+  if (form.title.trim().length > MAX_TITLE) errors.title = workspaceText("The title is longer than {limit} characters.", { limit: MAX_TITLE });
+  if (!form.workspaceId) errors.workspace = workspaceText("Pick a workspace.");
+  if (!form.language) errors.language = workspaceText("Pick the language of the recording.");
+  if (!form.provider) errors.provider = workspaceText("Pick how to transcribe it.");
+  else if (!form.provider.available) errors.provider = form.provider.unavailable_reason ?? workspaceText("That option is not available.");
   return errors;
 }
 
@@ -131,14 +132,14 @@ export function jobStatusText(job: JobView): string {
     case "running": {
       const phase = job.phase ?? "Working";
       const shown = phase === "Transcribing in the cloud" ? "Transcribing" : phase;
-      return `${shown}… ${percent}%`;
+      return workspaceText("{phase}… {percent}%", { phase: workspaceText(shown), percent });
     }
     case "queued":
-      return job.waiting ?? "Waiting to start";
+      return workspaceText(job.waiting ?? "Waiting to start");
     case "failed":
-      return job.error ?? "It did not work.";
+      return job.error ?? workspaceText("It did not work.");
     case "interrupted":
-      return "Interrupted";
+      return workspaceText("Interrupted");
     default:
       return "";
   }

@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useState, useCallback, useEffect } from "react";
 import { useConfigStore } from "../stores/configStore";
 import { showToast } from "../stores/toastStore";
@@ -23,6 +24,7 @@ const FIXED_SHORTCUTS: ReadonlyArray<{ keys: string; action: string }> = [
 ];
 
 export function HotkeySettings() {
+  const t = useT();
   const hotkeys = useConfigStore((s) => s.hotkeys);
   const setHotkeys = useConfigStore((s) => s.setHotkeys);
   const assistShortcut = useConfigStore((s) => s.assistShortcut);
@@ -55,7 +57,7 @@ export function HotkeySettings() {
 
       const combo = hotkeyFromEvent(e);
       if (!combo) {
-        showToast("That key can't be used. Try a letter, number, Space, F-key or arrow.", "error");
+        showToast(t("That key can't be used. Try a letter, number, Space, F-key or arrow."), "error");
         return;
       }
       const taken = hotkeyConflict(combo, editingKey, hotkeys, {
@@ -84,7 +86,7 @@ export function HotkeySettings() {
   const handleResetDefaults = useCallback(() => {
     setHotkeys(DEFAULT_HOTKEYS);
     setEditingKey(null);
-    showToast("Hotkeys reset to defaults", "info");
+    showToast(t("Hotkeys reset to defaults"), "info");
   }, [setHotkeys]);
 
   const handleCancelEdit = useCallback(() => {
@@ -107,24 +109,17 @@ export function HotkeySettings() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Keyboard className="h-4 w-4 text-primary" />
-            <h3 className="text-sm font-semibold text-primary/80">
-              Keyboard Shortcuts
-            </h3>
+            <h3 className="text-sm font-semibold text-primary/80">{t("Keyboard Shortcuts")}</h3>
           </div>
           <button
             onClick={handleResetDefaults}
             className="flex items-center gap-1.5 rounded-lg border border-border/50 bg-secondary/30 px-3 py-2 text-xs font-medium text-muted-foreground transition-all duration-150 hover:bg-secondary hover:text-foreground hover:-translate-y-px active:translate-y-px active:scale-[0.97] cursor-pointer"
-            aria-label="Reset all hotkeys to defaults"
+            aria-label={t("Reset all hotkeys to defaults")}
           >
-            <RotateCcw className="h-3 w-3" />
-            Reset to Defaults
-          </button>
+            <RotateCcw className="h-3 w-3" />{t("Reset to Defaults")}</button>
         </div>
 
-        <p className="mt-2 text-xs text-muted-foreground">
-          These keys run the AI actions during a meeting while a NexQ window is focused. Click a
-          binding, then press the new key. Escape cancels.
-        </p>
+        <p className="mt-2 text-xs text-muted-foreground">{t("These keys run the AI actions during a meeting while a NexQ window is focused. Click a binding, then press the new key. Escape cancels.")}</p>
       </div>
 
       {/* Announces the recording state to screen readers (the region exists before its text changes). */}
@@ -139,12 +134,8 @@ export function HotkeySettings() {
         <table className="w-full text-xs">
           <thead>
             <tr className="border-b border-border/20 bg-secondary/20">
-              <th className="px-4 py-3 text-left font-medium text-muted-foreground">
-                Action
-              </th>
-              <th className="px-4 py-3 text-left font-medium text-muted-foreground">
-                Binding
-              </th>
+              <th className="px-4 py-3 text-left font-medium text-muted-foreground">{t("Action")}</th>
+              <th className="px-4 py-3 text-left font-medium text-muted-foreground">{t("Binding")}</th>
             </tr>
           </thead>
           <tbody>
@@ -168,9 +159,7 @@ export function HotkeySettings() {
                         className="cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
                       >
                         {isEditing ? (
-                          <span className="block animate-pulse rounded-lg bg-primary/20 px-2.5 py-1 font-mono text-primary">
-                            Press a key...
-                          </span>
+                          <span className="block animate-pulse rounded-lg bg-primary/20 px-2.5 py-1 font-mono text-primary">{t("Press a key...")}</span>
                         ) : (
                           <kbd className="block rounded-lg bg-secondary/60 px-2 py-1 font-mono text-xs text-foreground">
                             {binding}
@@ -182,9 +171,7 @@ export function HotkeySettings() {
                           type="button"
                           onClick={handleCancelEdit}
                           className="rounded-lg px-2 py-1 text-meta text-muted-foreground hover:bg-accent hover:text-foreground"
-                        >
-                          Cancel
-                        </button>
+                        >{t("Cancel")}</button>
                       )}
                     </span>
                   </td>
@@ -200,12 +187,8 @@ export function HotkeySettings() {
         <table className="w-full text-xs">
           <thead>
             <tr className="border-b border-border/20 bg-secondary/20">
-              <th className="px-4 py-3 text-left font-medium text-muted-foreground">
-                Other shortcuts
-              </th>
-              <th className="px-4 py-3 text-left font-medium text-muted-foreground">
-                Key
-              </th>
+              <th className="px-4 py-3 text-left font-medium text-muted-foreground">{t("Other shortcuts")}</th>
+              <th className="px-4 py-3 text-left font-medium text-muted-foreground">{t("Key")}</th>
             </tr>
           </thead>
           <tbody>
@@ -224,9 +207,7 @@ export function HotkeySettings() {
       </div>
 
       {/* Info */}
-      <p className="text-xs text-muted-foreground/70">
-        Changes are saved automatically. Action keys don't fire while you type in a text box.
-      </p>
+      <p className="text-xs text-muted-foreground/70">{t("Changes are saved automatically. Action keys don't fire while you type in a text box.")}</p>
     </div>
   );
 }

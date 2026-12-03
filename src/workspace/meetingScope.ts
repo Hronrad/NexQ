@@ -1,3 +1,4 @@
+import { text } from "@/i18n";
 import { getMeetingScope, moveMeeting, setMeetingScope } from "../lib/ipc";
 import { useMeetingStore } from "../stores/meetingStore";
 import { announceMeetingScope, useWorkspaceStore } from "../stores/workspaceStore";
@@ -10,10 +11,10 @@ import type { MeetingScope, WorkspaceSummary } from "../lib/types";
  */
 export function borrowBlocker(home: WorkspaceSummary | undefined, other: WorkspaceSummary): string | null {
   if (!home) return null;
-  if (other.id === home.id) return "This is its home";
-  if (other.archived) return "Archived";
-  if (home.keep_separate) return `${home.name} is kept separate`;
-  if (other.keep_separate) return "Kept separate";
+  if (other.id === home.id) return text("This is its home", undefined, "workspace.This is its home");
+  if (other.archived) return text("Archived", undefined, "workspace.Archived");
+  if (home.keep_separate) return text("{name} is kept separate", { name: home.name }, "workspace.{name} is kept separate");
+  if (other.keep_separate) return text("Kept separate", undefined, "workspace.Kept separate");
   return null;
 }
 

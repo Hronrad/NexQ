@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Info, Square } from "lucide-react";
 import { Segmented, Select, Button, buttonClasses } from "../../ui";
@@ -85,6 +86,7 @@ function selectionText(sel: Selection): string {
  * depth, effort and meetings behind one button) that grows only while focused or filled.
  */
 export function Composer(p: ComposerProps) {
+  const tUi = useT("workspace");
   const box = useRef<HTMLTextAreaElement | null>(null);
   const uid = useId();
   // The depth under the pointer or focus: its words replace the chosen depth's in the same fixed slot.
@@ -173,18 +175,18 @@ export function Composer(p: ComposerProps) {
   const action = p.writing ? (
     <Button onClick={p.onStop} disabled={p.stopping} className="shrink-0 gap-1.5">
       <Square className="h-3 w-3 fill-current" aria-hidden="true" />
-      {p.stopping ? "Stopping" : "Stop"}
+      {p.stopping ? tUi("Stopping") : tUi("Stop")}
     </Button>
   ) : (
     <Button variant="primary" onClick={send} disabled={!canSend} className="shrink-0">
-      Ask
+      {tUi("Ask")}
     </Button>
   );
 
   const textarea = (
     <>
       <label htmlFor={`${uid}-q`} className="sr-only">
-        Ask about this workspace
+        {tUi("Ask about this workspace")}
       </label>
       <textarea
         id={`${uid}-q`}
@@ -197,7 +199,7 @@ export function Composer(p: ComposerProps) {
           if (!p.chat) void p.ensureChat();
         }}
         onKeyDown={onKeyDown}
-        placeholder={compact ? "Ask a follow-up" : "Ask about your meetings, documents and notes"}
+        placeholder={compact ? tUi("Ask a follow-up") : tUi("Ask about your meetings, documents and notes")}
         aria-describedby={`${uid}-hint`}
         className={cn(
           "ui-body block w-full min-w-0 resize-none bg-transparent text-foreground outline-none focus-visible:outline-none placeholder:text-muted-foreground/70",
@@ -205,7 +207,7 @@ export function Composer(p: ComposerProps) {
         )}
       />
       <p id={`${uid}-hint`} className="sr-only">
-        Enter sends. Shift and Enter adds a line.
+        {tUi("Enter sends. Shift and Enter adds a line.")}
       </p>
     </>
   );
@@ -213,7 +215,7 @@ export function Composer(p: ComposerProps) {
   const modelPicker = (
     <ModelPicker
       value={{ provider: selection.provider, model: selection.model }}
-      label="Model"
+      label={tUi("Model")}
       onPick={p.onPickModel}
       onOpenSettings={p.onOpenSettings}
       disabled={p.writing}
@@ -227,20 +229,20 @@ export function Composer(p: ComposerProps) {
 
   const notices = (
     <div className={cn("space-y-1", compact ? "pb-1.5" : "pb-2", p.short && "max-h-[1.35rem] overflow-hidden [&_p]:truncate")} data-composer-notes>
-      {p.meetingActive && <Notice>A meeting is running. Answers here take turns, one at a time, so live answers stay fast.</Notice>}
-      {p.waitingForOther && !p.writing && <Notice>Another answer is still being written. Yours can go once it ends.</Notice>}
+      {p.meetingActive && <Notice>{tUi("A meeting is running. Answers here take turns, one at a time, so live answers stay fast.")}</Notice>}
+      {p.waitingForOther && !p.writing && <Notice>{tUi("Another answer is still being written. Yours can go once it ends.")}</Notice>}
       {caps && <CapabilityNotes caps={caps} />}
       {!caps && offTools && p.hasLibrary && (
         <Notice>
-          {providerLabel(selection.provider)} can't ask before it runs a tool yet. {TOOLS_OFF_TEXT}; it still reads folders and answers from your meetings.
+          {providerLabel(selection.provider)}{" " + tUi("can't ask before it runs a tool yet.") + " "}{TOOLS_OFF_TEXT}{tUi("; it still reads folders and answers from your meetings.")}
         </Notice>
       )}
       {!caps && cap === "passages" && p.hasLibrary && (
-        <Notice>{providerLabel(selection.provider)} can't open folders or use tools. It answers from the passages found in your meetings and documents.</Notice>
+        <Notice>{providerLabel(selection.provider)}{" " + tUi("can't open folders or use tools. It answers from the passages found in your meetings and documents.")}</Notice>
       )}
       <ReportNotices notices={withoutSessionNote(report?.notices)} className="space-y-0.5" />
       {!(report?.notices ?? []).some((n) => /^still indexing/i.test(n)) && <IndexingNote workspaceId={p.workspaceId} />}
-      {smallWindow && report && <Notice>This model's window is small ({report.window.toLocaleString()} tokens), so answers see less of your material.</Notice>}
+      {smallWindow && report && <Notice>{tUi("This model's window is small (")}{report.window.toLocaleString()}{" " + tUi("tokens), so answers see less of your material.")}</Notice>}
     </div>
   );
 
@@ -290,10 +292,10 @@ export function Composer(p: ComposerProps) {
           {selection.efforts.length > 0 && selection.effort && (
             <span className="inline-flex items-center gap-1">
               <span className="ui-meta text-muted-foreground" aria-hidden="true">
-                Effort:
+                {tUi("Effort:")}
               </span>
               <Select
-                label="Effort"
+                label={tUi("Effort")}
                 value={selection.effort}
                 onChange={p.onEffort}
                 disabled={p.writing}
@@ -312,7 +314,7 @@ export function Composer(p: ComposerProps) {
             onMouseLeave={() => setPeek(null)}
             className="shrink-0"
           >
-            <Segmented label="Depth" value={depth} onChange={p.onDepth} options={DEPTHS.map((d) => ({ value: d.value, label: d.label, disabled: p.writing }))} />
+            <Segmented label={tUi("Depth")} value={depth} onChange={p.onDepth} options={DEPTHS.map((d) => ({ value: d.value, label: tUi(d.label), disabled: p.writing }))} />
           </div>
           <span className="ui-meta ml-auto min-w-[9rem] text-right tabular-nums text-muted-foreground" aria-live="polite">
             {estimate}
@@ -325,7 +327,7 @@ export function Composer(p: ComposerProps) {
           className="ui-meta line-clamp-2 h-[2.625rem] overflow-hidden border-t border-border/60 px-3 py-1 text-muted-foreground"
           aria-live="polite"
         >
-          {DEPTHS.find((d) => d.value === (peek ?? depth))?.label}: {depthText(peek ?? depth, report?.depth_budgets)}
+          {tUi(DEPTHS.find((d) => d.value === (peek ?? depth))?.label ?? "")}: {depthText(peek ?? depth, report?.depth_budgets)}
         </p>
       </div>
     </div>

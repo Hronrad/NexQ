@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { lazy, Suspense } from "react";
 import type { RichEditorProps } from "./RichEditor";
 
@@ -10,11 +11,12 @@ const RichEditor = lazy(() => import("./RichEditor"));
 export type { RichEditorHandle, RichEditorProps } from "./RichEditor";
 
 export function LazyRichEditor(props: RichEditorProps) {
+  const tr = useT("meeting");
   return (
     <Suspense
       fallback={
         <div className="ui-body py-6 text-muted-foreground" role="status">
-          Opening the editor
+          {tr("Opening the editor")}
         </div>
       }
     >

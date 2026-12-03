@@ -1,3 +1,4 @@
+import { text as interfaceText } from "@/i18n";
 import { useState, useCallback, useRef, useEffect } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import {
@@ -146,7 +147,7 @@ export function useActionItemsExtraction(
             const items = parseActionItemsJSON(contentRef.current);
 
             if (items.length === 0) {
-              showToast("No action items found in this meeting", "info");
+              showToast(interfaceText("No action items found in this meeting", undefined, "shared.No action items found in this meeting"), "info");
             } else {
               // Persist to DB — Rust struct requires meeting_id on each item
               const itemsWithMeetingId = items.map((item) => ({

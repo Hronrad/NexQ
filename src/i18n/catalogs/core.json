@@ -1,0 +1,10 @@
+{
+  "Interface language": "界面语言",
+  "Follow system": "跟随系统",
+  "Applies to menus and controls. Transcription and translation keep their own language settings.": "应用于菜单和操作界面。转录和翻译各自保留原有的语言设置。",
+  "Could not save the interface language. Try again.": "无法保存界面语言，请重试。",
+  "Just now": "刚刚",
+  "{count}m ago": "{count} 分钟前",
+  "{count}h ago": "{count} 小时前",
+  "{count}d ago": "{count} 天前"
+}

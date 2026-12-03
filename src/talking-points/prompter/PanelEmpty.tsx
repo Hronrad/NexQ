@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { EmptyState, Button } from "../../ui";
 import { cn } from "../../lib/utils";
 
@@ -13,21 +14,22 @@ export function PanelEmpty({
   onRetry: () => void;
   onStart: () => void;
 }) {
+  const tr = useT("meeting");
   if (loading) {
     return (
       <div className="ui-body p-4 text-muted-foreground" role="status">
-        Loading your notes
+        {tr("Loading your notes")}
       </div>
     );
   }
   if (error) {
     return (
       <EmptyState
-        title="Your notes did not load"
+        title={tr("Your notes did not load")}
         body={error}
         action={
           <Button variant="primary"  onClick={onRetry}>
-            Try again
+            {tr("Try again")}
           </Button>
         }
       />
@@ -36,11 +38,11 @@ export function PanelEmpty({
   return (
     <div className="flex h-full items-center">
       <EmptyState
-        title="Write your first talking points"
+        title={tr("Write your first talking points")}
         body="Keep what you want to say in front of you. NexQ can follow your voice and tick off what you have covered."
         action={
           <Button variant="primary"  onClick={onStart}>
-            Write a note
+            {tr("Write a note")}
           </Button>
         }
       />

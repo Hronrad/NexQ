@@ -1,3 +1,4 @@
+import { useT, text } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { Plug } from "lucide-react";
 import { getMcpStatus, installMcpApp, removeMcpApp, setMcpAccess } from "../lib/ipc";
@@ -30,17 +31,18 @@ const STORE_BUILD = /Microsoft Store/;
 /** Where the text goes once another app has read it. */
 export const DATA_FLOW_NOTE = "Apps you connect send what they read to their own AI service.";
 
-async function copy(text: string, what: string) {
+async function copy(content: string, what: string) {
   try {
-    await navigator.clipboard.writeText(text);
+    await navigator.clipboard.writeText(content);
     showToast(`${what} copied`, "success");
   } catch {
-    showToast("Couldn't copy. Select the text and copy it yourself.", "error");
+    showToast(text("Couldn't copy. Select the text and copy it yourself."), "error");
   }
 }
 
 /** Settings → Intelligence: let other AI apps read the meetings, and add NexQ to them. */
 export function OtherAppsSettings() {
+  const t = useT();
   const workspaces = useWorkspaceStore((s) => s.workspaces);
   const [status, setStatus] = useState<McpStatus | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -111,7 +113,7 @@ export function OtherAppsSettings() {
   if (!status) {
     return (
       <p className="ui-body text-muted-foreground" role={loadError ? "alert" : "status"}>
-        {loadError ?? "Loading…"}
+        {loadError ?? t("Loading…")}
       </p>
     );
   }
@@ -120,26 +122,24 @@ export function OtherAppsSettings() {
 
   return (
     <div className="flex flex-col gap-8">
-      <section aria-label="Use NexQ in other AI apps" className="flex flex-col gap-3">
+      <section aria-label={t("Use NexQ in other AI apps")} className="flex flex-col gap-3">
         <div className="flex flex-col gap-1.5">
-          <p className="ui-body text-muted-foreground">
-            Claude, Cursor, Codex and OpenCode can search your meetings, read summaries and read transcripts, even when NexQ is closed. They only read; NexQ changes nothing.
-          </p>
-          <p className="ui-body text-muted-foreground">{DATA_FLOW_NOTE}</p>
+          <p className="ui-body text-muted-foreground">{t("Claude, Cursor, Codex and OpenCode can search your meetings, read summaries and read transcripts, even when NexQ is closed. They only read; NexQ changes nothing.")}</p>
+          <p className="ui-body text-muted-foreground">{t(DATA_FLOW_NOTE)}</p>
         </div>
         <div className="rounded-xl border border-border/30 bg-card/50 p-5 flex flex-col gap-4">
           <Switch
             checked={status.enabled}
             onChange={(on) => void saveAccess(on, status.workspace_ids)}
-            label="Let other AI apps read your meetings"
-            description="Off until you turn it on. While it is off, those apps get an error that says how to turn it on."
+            label={t("Let other AI apps read your meetings")}
+            description={t("Off until you turn it on. While it is off, those apps get an error that says how to turn it on.")}
           />
           {status.enabled && (
             <div>
-              <span className="text-xs font-medium text-foreground/80">Workspaces they can read</span>
+              <span className="text-xs font-medium text-foreground/80">{t("Workspaces they can read")}</span>
               <div className="mt-2">
                 <Segmented<"all" | "only">
-                  label="Workspaces other apps can read"
+                  label={t("Workspaces other apps can read")}
                   value={onlyThese ? "only" : "all"}
                   onChange={(v) => (v === "all" ? chooseAll() : chooseOnly())}
                   options={[
@@ -149,7 +149,7 @@ export function OtherAppsSettings() {
                 />
               </div>
               {onlyThese && (
-                <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Workspaces other apps can read">
+                <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label={t("Workspaces other apps can read")}>
                   {live.map((w) => {
                     const on = status.workspace_ids.includes(w.id);
                     const last = on && status.workspace_ids.length === 1;
@@ -175,8 +175,8 @@ export function OtherAppsSettings() {
               )}
               <p className="mt-1.5 text-meta text-muted-foreground/70">
                 {onlyThese
-                  ? "Only the picked workspaces can be read. Other meetings do not show up at all. To stop all access, turn the switch off."
-                  : "Every workspace can be read."}
+                  ? t("Only the picked workspaces can be read. Other meetings do not show up at all. To stop all access, turn the switch off.")
+                  : t("Every workspace can be read.")}
               </p>
             </div>
           )}
@@ -185,10 +185,8 @@ export function OtherAppsSettings() {
 
       <section aria-labelledby="oa-apps" className="flex flex-col gap-3">
         <div>
-          <h2 id="oa-apps" className="ui-dialog-title">Add NexQ to an app</h2>
-          <p className="ui-body text-muted-foreground">
-            Each button shows the file first and changes nothing until you confirm. Your other entries stay as they are, and a dated copy of the file is saved next to it before it is changed.
-          </p>
+          <h2 id="oa-apps" className="ui-dialog-title">{t("Add NexQ to an app")}</h2>
+          <p className="ui-body text-muted-foreground">{t("Each button shows the file first and changes nothing until you confirm. Your other entries stay as they are, and a dated copy of the file is saved next to it before it is changed.")}</p>
         </div>
         <ul className="flex flex-col gap-2">
           {status.apps.map((app) => {
@@ -203,7 +201,7 @@ export function OtherAppsSettings() {
                     <span
                       className={`ml-2 text-meta ${app.state === "installed" ? "text-primary" : "text-muted-foreground"}`}
                     >
-                      {STATE_LABEL[app.state]}
+                      {t(STATE_LABEL[app.state])}
                     </span>
                   </div>
                   <div className="flex shrink-0 gap-2">
@@ -215,7 +213,7 @@ export function OtherAppsSettings() {
                         onClick={() => setPending({ app: app.id, action: "add" })}
                         aria-label={`${app.state === "different" ? "Update" : "Add to"} ${app.name}`}
                       >
-                        {app.state === "different" ? "Update" : "Add"}
+                        {app.state === "different" ? t("Update") : t("Add")}
                       </Button>
                     )}
                     {installed && (
@@ -225,9 +223,7 @@ export function OtherAppsSettings() {
                         disabled={busy || !!app.problem}
                         onClick={() => setPending({ app: app.id, action: "remove" })}
                         aria-label={`Remove from ${app.name}`}
-                      >
-                        Remove
-                      </Button>
+                      >{t("Remove")}</Button>
                     )}
                   </div>
                 </div>
@@ -242,55 +238,48 @@ export function OtherAppsSettings() {
                       {app.problem}
                     </p>
                     <Button size="sm" variant="quiet" className="shrink-0" aria-label={`Copy config for ${app.name}`} onClick={() => void copy(status.config_json, "Config")}>
-                      <Plug className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-                      Copy config
-                    </Button>
+                      <Plug className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />{t("Copy config")}</Button>
                   </div>
                 )}
                 {asking && (
                   <div className="rounded-lg border border-border/40 bg-secondary/20 p-3 flex flex-col gap-2" role="group" aria-label={`Confirm for ${app.name}`}>
                     <p className="ui-body">
-                      {asking === "add" ? "NexQ will add itself to" : "NexQ will take itself out of"}{" "}
+                      {asking === "add" ? t("NexQ will add itself to") : t("NexQ will take itself out of")}{" "}
                       <span className="break-all font-medium">{app.path}</span>
                       {app.method === "cli" && ` using ${app.name}'s own command`}.
-                      {app.file_exists ? " The file as it is now is copied first." : " The file does not exist yet and will be created."}
+                      {app.file_exists ? " " + t("The file as it is now is copied first.") : " " + t("The file does not exist yet and will be created.")}
                     </p>
                     <div className="flex gap-2">
                       <Button size="sm" variant="primary" disabled={busy} onClick={() => void run(app, asking)}>
-                        {asking === "add" ? "Add NexQ" : "Remove NexQ"}
+                        {asking === "add" ? t("Add NexQ") : t("Remove NexQ")}
                       </Button>
-                      <Button size="sm" variant="ghost" disabled={busy} onClick={() => setPending(null)}>
-                        Cancel
-                      </Button>
+                      <Button size="sm" variant="ghost" disabled={busy} onClick={() => setPending(null)}>{t("Cancel")}</Button>
                     </div>
                   </div>
                 )}
                 {note && (
                   <p className={`text-meta break-all ${note.ok ? "text-muted-foreground" : "text-destructive"}`} role={note.ok ? "status" : "alert"}>
                     {note.text}
-                    {!note.ok && " You can copy the config below and add it yourself."}
+                    {!note.ok && " " + t("You can copy the config below and add it yourself.")}
                   </p>
                 )}
               </li>
             );
           })}
         </ul>
-        <p className="text-meta text-muted-foreground/70">Restart the app after adding NexQ so it picks the change up.</p>
+        <p className="text-meta text-muted-foreground/70">{t("Restart the app after adding NexQ so it picks the change up.")}</p>
       </section>
 
       <section aria-labelledby="oa-copy" className="flex flex-col gap-3">
         <div>
-          <h2 id="oa-copy" className="ui-dialog-title">Any other app</h2>
-          <p className="ui-body text-muted-foreground">
-            For an app that takes MCP servers from a JSON file, copy this. It starts <code>{status.exe_path}</code> with <code>--mcp</code>.
+          <h2 id="oa-copy" className="ui-dialog-title">{t("Any other app")}</h2>
+          <p className="ui-body text-muted-foreground">{t("For an app that takes MCP servers from a JSON file, copy this. It starts") + " "}<code>{status.exe_path}</code>{" " + t("with") + " "}<code>--mcp</code>.
           </p>
         </div>
         <pre className="rounded-xl border border-border/30 bg-card/50 p-4 text-xs overflow-x-auto select-text">{status.config_json}</pre>
         <div>
           <Button size="sm" onClick={() => void copy(status.config_json, "Config")}>
-            <Plug className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-            Copy config
-          </Button>
+            <Plug className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />{t("Copy config")}</Button>
         </div>
       </section>
     </div>

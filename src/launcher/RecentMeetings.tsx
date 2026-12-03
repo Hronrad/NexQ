@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import type { MeetingSummary, WorkspaceSummary } from "../lib/types";
 import { groupMeetingsByDate } from "../workspace/meetingGroups";
 import { MeetingCard } from "./MeetingCard";
@@ -29,13 +30,14 @@ export function RecentMeetings({
   empty,
   workspaces,
 }: RecentMeetingsProps) {
+  const tUi = useT("workspace");
   if (meetings.length === 0) {
     return (
       <div className="px-3 py-8 text-center">
         {empty ?? (
           <>
-            <p className="ui-section text-foreground">No meetings yet</p>
-            <p className="ui-meta mt-1 text-muted-foreground">Start a meeting and it will be kept here.</p>
+            <p className="ui-section text-foreground">{tUi("No meetings yet")}</p>
+            <p className="ui-meta mt-1 text-muted-foreground">{tUi("Start a meeting and it will be kept here.")}</p>
           </>
         )}
       </div>
@@ -45,8 +47,8 @@ export function RecentMeetings({
   return (
     <div className="space-y-4">
       {groupMeetingsByDate(meetings).map((group) => (
-        <section key={group.label} aria-label={group.label}>
-          <h3 className="ui-meta mb-1 px-2 font-medium text-muted-foreground">{group.label}</h3>
+        <section key={group.label} aria-label={tUi(group.label)}>
+          <h3 className="ui-meta mb-1 px-2 font-medium text-muted-foreground">{tUi(group.label)}</h3>
           <div className="space-y-0.5">
             {group.meetings.map((meeting) => (
               <MeetingCard

@@ -1,3 +1,4 @@
+import { text as interfaceText } from "@/i18n";
 import { useEffect } from "react";
 import { deleteMeeting, detectedMeetingStarted, dismissMeetingPrompt } from "../lib/ipc";
 import { onMeetingAutostart, onOpenDetectedMeeting, onStartDetectedMeeting, onUndoDetectedMeeting } from "../lib/events";
@@ -87,11 +88,11 @@ export function useDetectedMeetings(enabled: boolean) {
         refresh: () => void useMeetingStore.getState().loadRecentMeetings(),
       }).then((undone) => {
         if (!undone && tooLateToUndo(meetingId, meetingClock)) {
-          showToast("Too late to undo. You can end the meeting instead.", "info");
+          showToast(interfaceText("Too late to undo. You can end the meeting instead.", undefined, "shared.Too late to undo. You can end the meeting instead."), "info");
         }
       }).catch((err) => {
         console.error("[detectedMeetings] Undo failed:", err);
-        showToast(err instanceof Error ? err.message : "Couldn't undo the meeting", "error");
+        showToast(err instanceof Error ? err.message : interfaceText("Couldn't undo the meeting", undefined, "shared.Couldn't undo the meeting"), "error");
       });
     }).then(keep).catch(() => {});
     onOpenDetectedMeeting(() => void showMeetingOverlay().catch(() => {})).then(keep).catch(() => {});

@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useId, useRef, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { Button } from "../../ui";
@@ -56,6 +57,7 @@ const CLOSED: Record<string, string> = {
  * button, so a stray Enter can't allow), and gives it back to the composer when answered.
  */
 export function ApprovalCard({ approval }: { approval: Approval }) {
+  const tUi = useT("workspace");
   const id = useId();
   const card = useRef<HTMLDivElement | null>(null);
   const [open, setOpen] = useState(true);
@@ -96,10 +98,10 @@ export function ApprovalCard({ approval }: { approval: Approval }) {
       className="rounded-lg border border-border bg-card px-3.5 py-3 outline-none ui-focus ui-r-lg"
     >
       <p id={`${id}-t`} className="ui-section text-foreground">
-        {pending ? "Needs your answer" : "Tool request"}
+        {pending ? tUi("Needs your answer") : tUi("Tool request")}
       </p>
       <p id={`${id}-d`} className="ui-body mt-0.5 text-foreground/90">
-        The model wants to run <span className="font-semibold">{approval.tool}</span> on <span className="font-semibold">{approval.server}</span>.
+        {tUi("The model wants to run") + " "}<span className="font-semibold">{approval.tool}</span>{" " + tUi("on") + " "}<span className="font-semibold">{approval.server}</span>.
       </p>
       <button
         type="button"
@@ -109,19 +111,19 @@ export function ApprovalCard({ approval }: { approval: Approval }) {
         className="ui-meta mt-2 inline-flex items-center gap-1 rounded text-muted-foreground outline-none hover:text-foreground ui-focus ui-focus-sm"
       >
         <ChevronRight className={cn("h-3 w-3 transition-transform motion-reduce:transition-none", open && "rotate-90")} aria-hidden="true" />
-        {open ? "Hide arguments" : "Show arguments"}
+        {open ? tUi("Hide arguments") : tUi("Show arguments")}
       </button>
       {approval.truncated && (
-        <p className="ui-meta mt-1.5 text-foreground">Not everything is shown: these arguments were cut. Deny it unless you are sure.</p>
+        <p className="ui-meta mt-1.5 text-foreground">{tUi("Not everything is shown: these arguments were cut. Deny it unless you are sure.")}</p>
       )}
       {approval.redacted && (
-        <p className="ui-meta mt-1.5 text-foreground">Secrets are hidden in these arguments, so this isn't exactly what runs.</p>
+        <p className="ui-meta mt-1.5 text-foreground">{tUi("Secrets are hidden in these arguments, so this isn't exactly what runs.")}</p>
       )}
       {open && (
         <pre
           id={`${id}-a`}
           tabIndex={0}
-          aria-label="Exact arguments"
+          aria-label={tUi("Exact arguments")}
           className="ui-meta mt-1.5 max-h-56 overflow-auto whitespace-pre-wrap break-words rounded-md bg-muted/60 px-2.5 py-2 text-foreground/90 outline-none ui-focus ui-r-md"
         >
           {prettyArgs(approval.args)}
@@ -131,13 +133,13 @@ export function ApprovalCard({ approval }: { approval: Approval }) {
         {pending || approval.state === "sending" ? (
           <>
             <Button variant={partial ? "quiet" : "primary"} disabled={!pending} onClick={() => respond(true)}>
-              Allow once
+              {tUi("Allow once")}
             </Button>
             <Button variant={partial ? "primary" : "quiet"} data-deny disabled={!pending} onClick={() => respond(false)}>
-              Deny
+              {tUi("Deny")}
             </Button>
-            <span className="ui-meta ml-auto tabular-nums text-muted-foreground" role="timer" aria-label={`${left} seconds left`}>
-              {approval.state === "sending" ? "Sending" : `Denied automatically in ${left} s`}
+            <span className="ui-meta ml-auto tabular-nums text-muted-foreground" role="timer" aria-label={tUi("{left} seconds left", { left })}>
+              {approval.state === "sending" ? tUi("Sending") : tUi("Denied automatically in {left} s", { left })}
             </span>
           </>
         ) : (

@@ -5,6 +5,7 @@
 
 import { invoke } from "@tauri-apps/api/core";
 import type {
+  InterfaceLanguage, InterfaceLanguageState,
   AutomaticModel, BriefSettings, BriefSheet, BriefState, NotetakerState, ChatCapabilities, DbIntegrityFinding, DbProblem, RetryOpenResult, ItemPref, ChatItemPrefValue, ChatMeetingPref, DeleteWorkspaceMode, ContextReport, ContextBudget, ContextDepth, IndexStatus, MeetingRecap, LibraryItem, MeetingScope, NoteText,
   MemoryItem, MemorySettings, NoteDoc, NoteEdit, NotetakerSettings, PointProgress, PointSaid,
   TalkingPoint, TalkingPointPatch, WorkspaceChat, WorkspaceChatPatch, WorkspaceDetail, WorkspaceInput, WorkspaceItemKind,
@@ -1830,4 +1831,12 @@ export async function getMeetingStats(scope: string, period: StatsPeriod): Promi
 /** The quiet line on the home: this month's meetings, hours and open action items. */
 export async function getStatsLine(scope: string): Promise<StatsLine> {
   return invoke<StatsLine>("get_stats_line", { scope });
+}
+
+export function getInterfaceLanguage(): Promise<InterfaceLanguageState> {
+  return invoke("get_interface_language");
+}
+
+export function setInterfaceLanguage(preference: InterfaceLanguage): Promise<InterfaceLanguageState> {
+  return invoke("set_interface_language", { preference });
 }

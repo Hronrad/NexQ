@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FilePlus2, Loader2 } from "lucide-react";
 import { open } from "@tauri-apps/plugin-dialog";
@@ -76,6 +77,7 @@ export function describeAdd(added: number, failed: number, skipped: number): str
  * (see `useTauriFileDrop`, wired where the window's content lives).
  */
 export function FileUpload({ workspaceId: given, className, compact = false }: { workspaceId?: string; className?: string; compact?: boolean }) {
+  const tUi = useT("workspace");
   const openId = useWorkspaceStore((s) => s.openId);
   const workspaceId = given ?? openId;
   const [busy, setBusy] = useState(false);
@@ -123,11 +125,11 @@ export function FileUpload({ workspaceId: given, className, compact = false }: {
         >
           {busy ? <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" /> : <FilePlus2 className="h-4 w-4 shrink-0" aria-hidden="true" />}
           <span className="min-w-0">
-            <span className="block font-medium text-foreground">{busy ? "Adding files" : "Choose files"}</span>
+            <span className="block font-medium text-foreground">{busy ? tUi("Adding files") : tUi("Choose files")}</span>
             {!compact && <span className="ui-meta block">{hint}</span>}
           </span>
         </button>
-        {compact && <InfoTip label="About adding files">{hint}</InfoTip>}
+        {compact && <InfoTip label={tUi("About adding files")}>{hint}</InfoTip>}
       </div>
       {message && (
         <p role="status" className="ui-meta mt-1.5 text-muted-foreground">

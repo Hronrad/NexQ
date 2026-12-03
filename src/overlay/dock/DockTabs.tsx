@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useRef, useState, type KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { MoreHorizontal } from "lucide-react";
 import { Tooltip, TooltipBubble } from "../../ui/Tooltip";
@@ -48,17 +49,18 @@ export function DockTabs({
   locked = false,
   touch = false,
 }: Props) {
+  const tr = useT("meeting");
   const pointerFocus = useRef(false);
   const [kbTip, setKbTip] = useState<PanelId | null>(null);
   const tip = locked ? (
     <>
-      <div className="font-medium">Layout is locked</div>
-      <div className="text-muted-foreground">Click the lock for the unlock option</div>
+      <div className="font-medium">{tr("Layout is locked")}</div>
+      <div className="text-muted-foreground">{tr("Click the lock for the unlock option")}</div>
     </>
   ) : (
     <>
-      <div className="font-medium">Drag to move</div>
-      <div className="text-muted-foreground">Right-click or Shift+F10 for options</div>
+      <div className="font-medium">{tr("Drag to move")}</div>
+      <div className="text-muted-foreground">{tr("Right-click or Shift+F10 for options")}</div>
     </>
   );
   const kbAnchor =
@@ -77,7 +79,7 @@ export function DockTabs({
               data-dock-strip={s.id}
               data-thin={s.stripThin ?? "x"}
               className="nq-dock-strip"
-              aria-label={`Expand ${s.panels.map(title).join(", ")} panel`}
+              aria-label={tr("Expand {panels} panel", { panels: s.panels.map(title).join(", ") })}
               style={rectStyle(s.rect)}
               onClick={() => act({ type: "activate", panel: s.active }, `${title(s.active)} expanded`)}
             >
@@ -87,7 +89,7 @@ export function DockTabs({
             <div key={s.id} data-dock-tabbar={s.id} className="nq-dock-tabbar" style={rectStyle(s.tabBar)}>
               <div
                 role="tablist"
-                aria-label={`${title(s.active)} panels`}
+                aria-label={tr("{panel} panels", { panel: title(s.active) })}
                 aria-orientation="horizontal"
                 className="nq-dock-tabscroll"
                 onWheel={(e) => {
@@ -173,7 +175,7 @@ export function DockTabs({
                 <button
                   type="button"
                   className="nq-dock-more"
-                  aria-label={`Move ${title(s.active)}`}
+                  aria-label={tr("Move {panel}", { panel: title(s.active) })}
                   aria-haspopup="menu"
                   aria-expanded={menuPanel === s.active}
                   onClick={() => (menuPanel ? toggleMenu() : openMenu(s.active))}

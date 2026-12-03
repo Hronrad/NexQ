@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 // Unified "Meeting Audio" settings tab — per-party device + STT configuration.
 // Two-panel layout: YOU (left) | THEM (right), with monitor + sessions below.
 
@@ -203,6 +204,7 @@ const PARTY_CONFIG = {
 } as const;
 
 export function MeetingAudioSettings() {
+  const t = useT();
   const {
     meetingAudioConfig,
     setMeetingAudioConfig,
@@ -258,7 +260,7 @@ export function MeetingAudioSettings() {
   const youLanguage = sideLanguage(config.you, sttLanguage);
   const themLanguage = sideLanguage(config.them, sttLanguage);
   const themLabel = inPerson ? "Room" : "Them";
-  const sharedLanguageLabel = STT_LANGUAGES.find((l) => l.value === sttLanguage)?.label ?? sttLanguage;
+  const sharedLanguageLabel = t(STT_LANGUAGES.find((l) => l.value === sttLanguage)?.label ?? sttLanguage);
   const sideProblems = (party: PartyAudioConfig, language: string, label: string) =>
     sideLanguageProblems(party, language, autoModels, label);
   // In an in-person meeting only the room microphone ("Them") is transcribed.
@@ -377,12 +379,12 @@ export function MeetingAudioSettings() {
     try {
       await setRecordingEnabled(enabled);
       showToast(
-        enabled ? "Audio recording enabled" : "Audio recording disabled",
+        enabled ? t("Audio recording enabled") : t("Audio recording disabled"),
         "success"
       );
     } catch (err) {
       console.error("Failed to set recording:", err);
-      showToast("Failed to toggle recording", "error");
+      showToast(t("Failed to toggle recording"), "error");
     }
   }
 
@@ -395,7 +397,7 @@ export function MeetingAudioSettings() {
       if (language) resolved[side] = { ...resolved[side], language };
     }
     setMeetingAudioConfig(resolved);
-    showToast(`Preset "${preset.name}" applied`, "success");
+    showToast(t('Preset "{name}" applied', { name: t(preset.name) }), "success");
   }
 
   const allDevices: { device: AudioDevice; group: string }[] = [
@@ -409,27 +411,23 @@ export function MeetingAudioSettings() {
       {/* ── Quick Presets ── */}
       <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border/20 bg-card/40 px-4 py-2.5">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-          <span className="mr-1 shrink-0 text-meta font-semibold uppercase tracking-wider text-muted-foreground/60">
-            Presets
-          </span>
+          <span className="mr-1 shrink-0 text-meta font-semibold uppercase tracking-wider text-muted-foreground/60">{t("Presets")}</span>
           {BUILT_IN_PRESETS.map((preset) => (
             <button
               key={preset.name}
               onClick={() => handlePresetSelect(preset)}
-              title={preset.description}
+              title={t(preset.description)}
               className={`cursor-pointer rounded-lg border px-3 py-1 text-xs font-medium transition-all duration-150 active:scale-95 ${
                 config.preset_name === preset.name
                   ? "border-primary/50 bg-primary/10 text-primary shadow-sm shadow-primary/10"
                   : "border-border/30 text-muted-foreground/70 hover:border-border/60 hover:bg-accent/40 hover:text-foreground"
               }`}
             >
-              {preset.name}
+              {t(preset.name)}
             </button>
           ))}
         </div>
-        <label className="flex shrink-0 items-center gap-2 text-meta font-semibold uppercase tracking-wider text-muted-foreground/60">
-          Transcription language
-          <select
+        <label className="flex shrink-0 items-center gap-2 text-meta font-semibold uppercase tracking-wider text-muted-foreground/60">{t("Transcription language")}<select
             value={sttLanguage}
             onChange={(e) => setSTTLanguage(e.target.value)}
             aria-describedby={sttLanguage === AUTO_STT_LANGUAGE ? "audio-stt-auto-description" : undefined}
@@ -437,7 +435,7 @@ export function MeetingAudioSettings() {
           >
             {STT_LANGUAGES.map((lang) => (
               <option key={lang.value} value={lang.value}>
-                {lang.label}
+                {t(lang.label)}
               </option>
             ))}
           </select>
@@ -452,17 +450,17 @@ export function MeetingAudioSettings() {
                 (!inPerson && youLanguage === AUTO_STT_LANGUAGE && config.you.stt_provider === "azure_mai_streaming") ||
                 (themLanguage === AUTO_STT_LANGUAGE && config.them.stt_provider === "azure_mai_streaming")
               )
-              ? "Azure MAI Streaming uses multilingual mode with automatic language detection by default."
-              : "For speech that switches languages mid-sentence, use Deepgram Nova-3."}
+              ? t("Azure MAI Streaming uses multilingual mode with automatic language detection by default.")
+              : t("For speech that switches languages mid-sentence, use Deepgram Nova-3.")}
         </p>
       )}
 
       {/* ── Main two-panel: YOU | THEM ── */}
       <div className="grid grid-cols-2 gap-4">
         <PartyPanel
-          label="You"
-          description="Your microphone — used in online meetings"
-          badge="Online meetings only"
+          label={t("You")}
+          description={t("Your microphone — used in online meetings")}
+          badge={t("Online meetings only")}
           role="you"
           icon={<Mic className="h-4 w-4" />}
           party={config.you}
@@ -485,9 +483,9 @@ export function MeetingAudioSettings() {
           onChange={(updates) => updateParty("you", updates)}
         />
         <PartyPanel
-          label="Them"
+          label={t("Them")}
           labelSuffix={<span className="text-xs font-semibold uppercase tracking-wide text-purple-400">/&nbsp;Room</span>}
-          description="Remote party (online) or room microphone (in-person)"
+          description={t("Remote party (online) or room microphone (in-person)")}
           role="them"
           icon={<Volume2 className="h-4 w-4" />}
           party={config.them}
@@ -516,9 +514,8 @@ export function MeetingAudioSettings() {
       ) && (
         <div className="flex items-center justify-between rounded-xl border border-border/20 bg-card/40 px-4 py-3">
           <div>
-            <p className="text-xs font-medium text-foreground">Speaker Diarization</p>
-            <p className="mt-0.5 text-meta text-muted-foreground/70">
-              Separate speakers in in-person mode (supported by{" "}
+            <p className="text-xs font-medium text-foreground">{t("Speaker Diarization")}</p>
+            <p className="mt-0.5 text-meta text-muted-foreground/70">{t("Separate speakers in in-person mode (supported by")}{" "}
               {[
                 config.you.stt_provider === "deepgram" || config.them.stt_provider === "deepgram" ? "Deepgram" : null,
                 config.you.stt_provider === "azure_speech" || config.them.stt_provider === "azure_speech" ? "Azure" : null,
@@ -530,7 +527,7 @@ export function MeetingAudioSettings() {
             onClick={() => setDiarizationEnabled(!diarizationEnabled)}
             role="switch"
             aria-checked={diarizationEnabled}
-            aria-label="Toggle speaker diarization"
+            aria-label={t("Toggle speaker diarization")}
             className={`relative h-5 w-9 cursor-pointer rounded-full transition-all duration-200 ${
               diarizationEnabled ? "bg-primary shadow-[0_0_0_3px_hsl(var(--primary)/0.12)]" : "bg-muted"
             }`}
@@ -547,14 +544,14 @@ export function MeetingAudioSettings() {
       {/* ── Recording Toggle (full-width row) ── */}
       <div className="flex items-center justify-between rounded-xl border border-border/20 bg-card/40 px-4 py-3">
         <div>
-          <p className="text-xs font-medium text-foreground">Record to file</p>
-          <p className="mt-0.5 text-meta text-muted-foreground/70">Save meeting audio as WAV</p>
+          <p className="text-xs font-medium text-foreground">{t("Record to file")}</p>
+          <p className="mt-0.5 text-meta text-muted-foreground/70">{t("Save meeting audio as WAV")}</p>
         </div>
         <button
           onClick={() => handleRecordingToggle(!config.recording_enabled)}
           role="switch"
           aria-checked={config.recording_enabled}
-          aria-label="Toggle recording"
+          aria-label={t("Toggle recording")}
           className={`relative h-5 w-9 cursor-pointer rounded-full transition-all duration-200 ${
             config.recording_enabled ? "bg-primary shadow-[0_0_0_3px_hsl(var(--primary)/0.12)]" : "bg-muted"
           }`}
@@ -574,16 +571,14 @@ export function MeetingAudioSettings() {
       {!config.them.is_input_device && (
         <div className="flex items-center justify-between rounded-xl border border-border/20 bg-card/40 px-4 py-3">
           <div>
-            <p className="text-xs font-medium text-foreground">Echo cancellation</p>
-            <p className="mt-0.5 text-meta text-muted-foreground/70">
-              Remove the other side's voice that your microphone picks up from the speakers, so it isn't transcribed as you
-            </p>
+            <p className="text-xs font-medium text-foreground">{t("Echo cancellation")}</p>
+            <p className="mt-0.5 text-meta text-muted-foreground/70">{t("Remove the other side's voice that your microphone picks up from the speakers, so it isn't transcribed as you")}</p>
           </div>
           <button
             onClick={() => setEchoCancellation(!echoCancellation)}
             role="switch"
             aria-checked={echoCancellation}
-            aria-label="Toggle echo cancellation"
+            aria-label={t("Toggle echo cancellation")}
             className={`relative h-5 w-9 shrink-0 cursor-pointer rounded-full transition-all duration-200 ${
               echoCancellation ? "bg-primary shadow-[0_0_0_3px_hsl(var(--primary)/0.12)]" : "bg-muted"
             }`}
@@ -604,8 +599,8 @@ export function MeetingAudioSettings() {
         <div className="flex flex-col rounded-xl border border-border/20 bg-card/40 p-4">
           <div className="mb-3 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-foreground">Live Monitor</span>
-              <div className="h-1.5 w-1.5 rounded-full bg-success animate-pulse" title="Monitoring all devices" />
+              <span className="text-xs font-semibold text-foreground">{t("Live Monitor")}</span>
+              <div className="h-1.5 w-1.5 rounded-full bg-success animate-pulse" title={t("Monitoring all devices")} />
             </div>
             <button
               onClick={loadDevices}
@@ -637,9 +632,7 @@ export function MeetingAudioSettings() {
               />
             ))}
           </div>
-          <p className="mt-2 shrink-0 text-meta text-muted-foreground/60">
-            All devices streaming live (~60 fps)
-          </p>
+          <p className="mt-2 shrink-0 text-meta text-muted-foreground/60">{t("All devices streaming live (~60 fps)")}</p>
         </div>
 
         {/* Right column: Audio Sessions */}
@@ -648,7 +641,7 @@ export function MeetingAudioSettings() {
           {/* Audio Sessions */}
           <div className="flex flex-col rounded-xl border border-border/20 bg-card/40 p-4">
             <div className="mb-3 flex items-center justify-between">
-              <span className="text-xs font-semibold text-foreground">Audio Sessions</span>
+              <span className="text-xs font-semibold text-foreground">{t("Audio Sessions")}</span>
               <button
                 onClick={loadSessions}
                 disabled={loadingSessions}
@@ -659,7 +652,7 @@ export function MeetingAudioSettings() {
             </div>
             {sessions.length === 0 ? (
               <p className="text-xs text-muted-foreground/70">
-                {loadingSessions ? "Scanning audio sessions..." : "No active audio sessions detected"}
+                {loadingSessions ? t("Scanning audio sessions...") : t("No active audio sessions detected")}
               </p>
             ) : (
               <div className="space-y-1">
@@ -686,7 +679,7 @@ export function MeetingAudioSettings() {
                               device_id: matchingDevice.id,
                               is_input_device: false,
                             });
-                            showToast(`"Them" source set to ${matchingDevice.name}`, "success");
+                            showToast(t('"Them" source set to {device}', { device: matchingDevice.name }), "success");
                           } else {
                             showToast("Could not find matching output device", "error");
                           }
@@ -698,7 +691,7 @@ export function MeetingAudioSettings() {
                             : "bg-accent text-foreground hover:bg-primary/10 hover:text-primary"
                         }`}
                       >
-                        {isSelectedDevice ? "Active" : "Use"}
+                        {isSelectedDevice ? t("Active") : t("Use")}
                       </button>
                     </div>
                   );
@@ -713,10 +706,8 @@ export function MeetingAudioSettings() {
       <div className="flex items-start gap-3 rounded-xl border border-border/20 bg-card/40 px-4 py-3">
         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground/60" />
         <p className="text-xs text-muted-foreground/70">
-          <span className="font-medium text-foreground">Dual-purpose audio:</span>{" "}
-          In <span className="text-sky-400 font-medium">online meetings</span>, "You" captures your mic and "Them" captures remote audio via system loopback.
-          In <span className="text-purple-400 font-medium">in-person meetings</span>, both sources share the room microphone and speaker diarization separates voices.
-        </p>
+          <span className="font-medium text-foreground">{t("Dual-purpose audio:")}</span>{" "}
+          In <span className="text-sky-400 font-medium">{t("online meetings")}</span>{t(", \"You\" captures your mic and \"Them\" captures remote audio via system loopback. In") + " "}<span className="text-purple-400 font-medium">{t("in-person meetings")}</span>{t(", both sources share the room microphone and speaker diarization separates voices.")}</p>
       </div>
     </div>
   );
@@ -779,6 +770,7 @@ function PartyPanel({
   sharedLanguageLabel: string;
   onChange: (updates: Partial<PartyAudioConfig>) => void;
 }) {
+  const t = useT();
   const c = PARTY_CONFIG[role];
   const inputDevices = allDevices.filter((d) => d.group === "Microphones");
   const outputDevices = allDevices.filter((d) => d.group === "Speakers / Output");
@@ -838,7 +830,7 @@ function PartyPanel({
           {description ? (
             <p className="mt-0.5 text-meta text-muted-foreground/60">{description}</p>
           ) : (
-            <p className="mt-0.5 text-meta text-muted-foreground/60">Audio source & recognition</p>
+            <p className="mt-0.5 text-meta text-muted-foreground/60">{t("Audio source & recognition")}</p>
           )}
           {badge && (
             <span className="mt-1 inline-block rounded px-1.5 py-0.5 text-[10px] font-medium bg-sky-500/10 text-sky-400 border border-sky-500/20">
@@ -865,9 +857,7 @@ function PartyPanel({
 
         {/* Source device */}
         <div>
-          <label className="mb-1.5 block text-meta font-semibold uppercase tracking-wider text-muted-foreground/60">
-            Source
-          </label>
+          <label className="mb-1.5 block text-meta font-semibold uppercase tracking-wider text-muted-foreground/60">{t("Source")}</label>
           <select
             value={JSON.stringify([party.is_input_device, party.device_id])}
             onChange={(e) => handleDeviceChange(e.target.value)}
@@ -875,22 +865,22 @@ function PartyPanel({
             className="w-full cursor-pointer rounded-lg border border-border/40 bg-background/60 px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
           >
             <option value={JSON.stringify([role === "you", "default"])}>
-              {loadingDevices ? "Loading..." : "Default"}
+              {loadingDevices ? t("Loading...") : t("Default")}
             </option>
             {inputDevices.length > 0 && (
-              <optgroup label="Microphones">
+              <optgroup label={t("Microphones")}>
                 {inputDevices.map((d) => (
                   <option key={d.device.id} value={JSON.stringify([d.device.is_input, d.device.id])}>
-                    {d.device.name}{d.device.is_default ? " (Default)" : ""}
+                    {d.device.name}{d.device.is_default ? " " + t("(Default)") : ""}
                   </option>
                 ))}
               </optgroup>
             )}
             {outputDevices.length > 0 && (
-              <optgroup label="Speakers / Output">
+              <optgroup label={t("Speakers / Output")}>
                 {outputDevices.map((d) => (
                   <option key={d.device.id} value={JSON.stringify([d.device.is_input, d.device.id])}>
-                    {d.device.name}{d.device.is_default ? " (Default)" : ""}
+                    {d.device.name}{d.device.is_default ? " " + t("(Default)") : ""}
                   </option>
                 ))}
               </optgroup>
@@ -914,9 +904,7 @@ function PartyPanel({
 
         {/* STT Provider */}
         <div>
-          <label className="mb-1.5 block text-meta font-semibold uppercase tracking-wider text-muted-foreground/60">
-            Speech to Text
-          </label>
+          <label className="mb-1.5 block text-meta font-semibold uppercase tracking-wider text-muted-foreground/60">{t("Speech to Text")}</label>
           <ProviderSelect
             ariaLabel={`${sideName} speech-to-text provider`}
             value={party.stt_provider}
@@ -941,7 +929,7 @@ function PartyPanel({
             <p className="text-meta leading-relaxed text-amber-200/80">
               <span className="font-semibold text-amber-400">{STT_SETUP_SHORT}.</span>{" "}
               {setupIssue.short}. {STT_SETUP_BLOCK_MESSAGE}
-              {setupIssue.reason === "model" ? " (STT Providers)." : "."}
+              {setupIssue.reason === "model" ? " " + t("(STT Providers).") : "."}
             </p>
           </div>
         )}
@@ -952,9 +940,7 @@ function PartyPanel({
             <label
               htmlFor={`party-language-${role}`}
               className="mb-1.5 block text-meta font-semibold uppercase tracking-wider text-muted-foreground/60"
-            >
-              Language
-            </label>
+            >{t("Language")}</label>
             <select
               id={`party-language-${role}`}
               aria-label={`${sideName} language`}
@@ -962,10 +948,10 @@ function PartyPanel({
               onChange={(e) => onChange({ language: e.target.value || undefined })}
               className="w-full cursor-pointer rounded-lg border border-border/40 bg-background/60 px-3 py-2 text-xs text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/20"
             >
-              <option value={SAME_AS_SHARED_LANGUAGE}>Default: {sharedLanguageLabel}</option>
+              <option value={SAME_AS_SHARED_LANGUAGE}>{t("Default:") + " "}{sharedLanguageLabel}</option>
               {STT_LANGUAGES.map((lang) => (
                 <option key={lang.value} value={lang.value}>
-                  {lang.label}
+                  {t(lang.label)}
                 </option>
               ))}
             </select>
@@ -999,11 +985,8 @@ function PartyPanel({
           <div className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2">
             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
             <p className="text-meta leading-relaxed text-amber-200/80">
-              <span className="font-semibold text-amber-400">Device override active.</span>{" "}
-              {party.stt_provider === "web_speech" ? "Web Speech" : "Windows Speech"} always
-              uses the system default mic. During meetings, your system default will be
-              temporarily switched to the selected device and restored when the meeting ends.
-            </p>
+              <span className="font-semibold text-amber-400">{t("Device override active.")}</span>{" "}
+              {party.stt_provider === "web_speech" ? "Web Speech" : "Windows Speech"}{" " + t("always uses the system default mic. During meetings, your system default will be temporarily switched to the selected device and restored when the meeting ends.")}</p>
           </div>
         )}
       </div>
@@ -1032,6 +1015,7 @@ function ProviderSelect({
   otherPartyLabel: string;
   onChange: (val: STTProviderType) => void;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [stealTarget, setStealTarget] = useState<STTProviderType | null>(null);
   const ref = useRef<HTMLDivElement>(null);
@@ -1095,7 +1079,7 @@ function ProviderSelect({
 
     const fallback = findExclusiveFallback();
     if (!fallback) {
-      showToast("No fallback STT engine available. Configure an API key or download a local model first.", "error");
+      showToast(t("No fallback STT engine available. Configure an API key or download a local model first."), "error");
       setStealTarget(null);
       return;
     }
@@ -1162,7 +1146,7 @@ function ProviderSelect({
               <div className="flex items-center gap-1.5 border-b border-border/20 bg-muted/30 px-3 py-1.5">
                 <GroupIcon id={group.id} />
                 <span className="text-meta font-semibold uppercase tracking-wider text-muted-foreground">
-                  {group.menuLabel}
+                  {t(group.menuLabel)}
                 </span>
               </div>
               {group.options.map((opt) => {
@@ -1189,9 +1173,9 @@ function ProviderSelect({
                       {opt.icon}
                     </span>
                     <span className="flex-1 text-left">
-                      {opt.label}
+                      {t(opt.label)}
                       {locked && (
-                        <span className="block text-meta text-muted-foreground/50">In use by {otherPartyLabel}</span>
+                        <span className="block text-meta text-muted-foreground/50">{t("In use by") + " "}{otherPartyLabel}</span>
                       )}
                     </span>
                     {value === opt.value && !locked && (
@@ -1204,19 +1188,15 @@ function ProviderSelect({
           ))}
 
           {!hasAny && (
-            <p className="px-3 py-3 text-meta text-muted-foreground">
-              No providers ready — configure in STT Keys tab
-            </p>
+            <p className="px-3 py-3 text-meta text-muted-foreground">{t("No providers ready — configure in STT Keys tab")}</p>
           )}
 
           {stealTarget && (
             <div className="border-t border-border/20 bg-amber-500/5 px-3 py-2.5">
               <p className="text-meta leading-relaxed text-amber-200/80 mb-2">
                 <span className="font-semibold text-amber-400">
-                  {STT_OPTIONS.find(o => o.value === stealTarget)?.label}
-                </span>{" "}
-                can only run on one source at a time. Switch to this party?
-                The other party will fall back to{" "}
+                  {t(STT_OPTIONS.find(o => o.value === stealTarget)?.label ?? "")}
+                </span>{" "}{t("can only run on one source at a time. Switch to this party? The other party will fall back to")}{" "}
                 <span className="font-medium">
                   {(() => {
                     const fb = findExclusiveFallback();
@@ -1229,16 +1209,12 @@ function ProviderSelect({
                   type="button"
                   onClick={handleStealConfirm}
                   className="rounded-lg bg-amber-500/20 border border-amber-500/30 px-3 py-1 text-meta font-semibold text-amber-400 hover:bg-amber-500/30 cursor-pointer"
-                >
-                  Switch
-                </button>
+                >{t("Switch")}</button>
                 <button
                   type="button"
                   onClick={() => setStealTarget(null)}
                   className="rounded-lg bg-muted/30 px-3 py-1 text-meta font-medium text-muted-foreground hover:bg-muted/50 cursor-pointer"
-                >
-                  Cancel
-                </button>
+                >{t("Cancel")}</button>
               </div>
             </div>
           )}

@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import { Pencil, ScrollText } from "lucide-react";
 import { Button, Dialog } from "../ui";
@@ -15,6 +16,7 @@ export const estimateTokens = (text: string) => Math.ceil(text.length / 4);
  * a dialog to read and edit. Saved only when asked.
  */
 export function InstructionsBlock({ workspaceId, instructions }: { workspaceId: string; instructions: string }) {
+  const tUi = useT("workspace");
   const update = useWorkspaceStore((s) => s.update);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(instructions);
@@ -36,7 +38,7 @@ export function InstructionsBlock({ workspaceId, instructions }: { workspaceId: 
       await update(workspaceId, { instructions: draft });
       setEditing(false);
     } catch (e) {
-      showToast(`Couldn't save the instructions: ${e instanceof Error ? e.message : String(e)}`, "error");
+      showToast(tUi("Couldn't save the instructions: {value}", { value: e instanceof Error ? e.message : String(e) }), "error");
     } finally {
       setBusy(false);
     }
@@ -47,10 +49,10 @@ export function InstructionsBlock({ workspaceId, instructions }: { workspaceId: 
     <PanelSection
       id="instructions"
       icon={ScrollText}
-      title="Instructions"
+      title={tUi("Instructions")}
       info="How the AI should work in this workspace: who the people are, what to focus on, how to answer. It reads them before every answer here."
       infoLabel="About instructions"
-      action={<PanelAction label="Edit instructions" icon={Pencil} onClick={() => setEditing(true)} />}
+      action={<PanelAction label={tUi("Edit instructions")} icon={Pencil} onClick={() => setEditing(true)} />}
     >
       {preview ? (
         <button
@@ -62,23 +64,23 @@ export function InstructionsBlock({ workspaceId, instructions }: { workspaceId: 
           {preview}
         </button>
       ) : (
-        <PanelEmpty>None yet.</PanelEmpty>
+        <PanelEmpty>{tUi("None yet.")}</PanelEmpty>
       )}
       <Dialog
         open={editing}
         onClose={close}
         dismissible={!busy}
-        title="Instructions"
-        description="How the AI should work in this workspace."
+        title={tUi("Instructions")}
+        description={tUi("How the AI should work in this workspace.")}
         initialFocusRef={field}
         footer={
           <>
-            <span className={`${hintClass} mr-auto`}>About {estimateTokens(draft)} tokens</span>
+            <span className={`${hintClass} mr-auto`}>{tUi("About") + " "}{estimateTokens(draft)}{" " + tUi("tokens")}</span>
             <Button onClick={close} disabled={busy}>
-              Cancel
+              {tUi("Cancel")}
             </Button>
             <Button variant="primary" onClick={save} disabled={busy || draft === instructions}>
-              {busy ? "Saving" : "Save"}
+              {busy ? tUi("Saving") : tUi("Save")}
             </Button>
           </>
         }
@@ -88,9 +90,9 @@ export function InstructionsBlock({ workspaceId, instructions }: { workspaceId: 
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           rows={10}
-          aria-label="Instructions for the AI"
+          aria-label={tUi("Instructions for the AI")}
           className={`${fieldClass} resize-y`}
-          placeholder="Who the people are, what to focus on, how to answer."
+          placeholder={tUi("Who the people are, what to focus on, how to answer.")}
         />
       </Dialog>
     </PanelSection>

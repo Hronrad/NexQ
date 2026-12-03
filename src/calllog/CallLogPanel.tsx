@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useCallLogStore } from "../stores/callLogStore";
 import { useMeetingStore } from "../stores/meetingStore";
@@ -39,6 +40,7 @@ const FILTER_OPTIONS: Array<{ label: string; value: LogFilterKind }> = [
 // -- Main panel component ----------------------------------------------------
 
 export function CallLogPanel({ embedded = false, onClose }: { embedded?: boolean; onClose?: () => void } = {}) {
+  const tr = useT("meeting");
   // Embedded in the meeting window's dock: the dock decides when it is shown,
   // sizes it and owns Escape; the panel always draws its content.
   const storeOpen = useCallLogStore((s) => s.isOpen);
@@ -122,7 +124,7 @@ export function CallLogPanel({ embedded = false, onClose }: { embedded?: boolean
       const content = await exportTranslatedTranscript(meetingId, targetLang, format);
       if (format === "clipboard") {
         await navigator.clipboard.writeText(content);
-        showToast("Copied to clipboard", "success");
+        showToast(tr("Copied to clipboard"), "success");
       } else {
         const blob = new Blob([content], { type: "text/plain" });
         const url = URL.createObjectURL(blob);
@@ -131,13 +133,13 @@ export function CallLogPanel({ embedded = false, onClose }: { embedded?: boolean
         a.download = `transcript-${format.replace("_", "-")}.${format.includes("md") ? "md" : "txt"}`;
         a.click();
         URL.revokeObjectURL(url);
-        showToast("Export downloaded", "success");
+        showToast(tr("Export downloaded"), "success");
       }
     } catch (err) {
-      showToast(`Export failed: ${err}`, "error");
+      showToast(tr("Export failed: {error}", { error: String(err) }), "error");
     }
     setShowExportMenu(false);
-  }, [meetingId, targetLang]);
+  }, [meetingId, targetLang, tr]);
 
   const handleClose = useCallback(() => setOpen(false), [setOpen]);
 
@@ -163,7 +165,7 @@ export function CallLogPanel({ embedded = false, onClose }: { embedded?: boolean
               <div className="flex items-center gap-2">
                 <Activity className="h-3.5 w-3.5 text-primary" />
                 <span className="text-xs font-semibold text-foreground">
-                  AI Call Log
+                  {tr("AI Call Log")}
                 </span>
                 {entries.length > 0 && (
                   <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-meta font-medium text-primary">
@@ -179,39 +181,39 @@ export function CallLogPanel({ embedded = false, onClose }: { embedded?: boolean
                       ref={exportBtnRef}
                       onClick={() => setShowExportMenu((v) => !v)}
                       className="flex items-center gap-1 rounded-lg border border-border/30 bg-secondary/30 px-2 py-1 text-meta font-medium text-muted-foreground hover:bg-secondary/60 hover:text-foreground transition-colors"
-                      title="Export transcript"
+                      title={tr("Export transcript")}
                     >
                       <Download className="h-3 w-3" />
-                      Export
+                      {tr("Export")}
                       <ChevronDown className="h-2.5 w-2.5" />
                     </button>
 
-                    <Popover open={showExportMenu} onClose={() => setShowExportMenu(false)} anchorRef={exportBtnRef} label="Export transcript" align="end" className="w-52 rounded-lg shadow-lg">
+                    <Popover open={showExportMenu} onClose={() => setShowExportMenu(false)} anchorRef={exportBtnRef} label={tr("Export transcript")} align="end" className="w-52 rounded-lg shadow-lg">
                       <div className="py-1">
                           <button
                             onClick={() => handleExport("translated_txt")}
                             className="flex w-full items-center gap-2 px-3 py-1.5 text-xs text-foreground/80 hover:bg-accent/40 transition-colors"
                           >
-                            Translated transcript (.txt)
+                            {tr("Translated transcript (.txt)")}
                           </button>
                           <button
                             onClick={() => handleExport("bilingual_txt")}
                             className="flex w-full items-center gap-2 px-3 py-1.5 text-xs text-foreground/80 hover:bg-accent/40 transition-colors"
                           >
-                            Bilingual transcript (.txt)
+                            {tr("Bilingual transcript (.txt)")}
                           </button>
                           <button
                             onClick={() => handleExport("bilingual_md")}
                             className="flex w-full items-center gap-2 px-3 py-1.5 text-xs text-foreground/80 hover:bg-accent/40 transition-colors"
                           >
-                            Bilingual transcript (.md)
+                            {tr("Bilingual transcript (.md)")}
                           </button>
                           <div className="my-1 border-t border-border/20" />
                           <button
                             onClick={() => handleExport("clipboard")}
                             className="flex w-full items-center gap-2 px-3 py-1.5 text-xs text-foreground/80 hover:bg-accent/40 transition-colors"
                           >
-                            Copy to clipboard
+                            {tr("Copy to clipboard")}
                           </button>
                       </div>
                     </Popover>
@@ -222,7 +224,7 @@ export function CallLogPanel({ embedded = false, onClose }: { embedded?: boolean
                   <button
                     onClick={clearAll}
                     className="rounded p-1 text-muted-foreground/50 transition-colors hover:bg-accent hover:text-destructive"
-                    title="Clear all"
+                    title={tr("Clear all")}
                   >
                     <Trash2 className="h-3 w-3" />
                   </button>
@@ -230,8 +232,8 @@ export function CallLogPanel({ embedded = false, onClose }: { embedded?: boolean
                 <button
                   onClick={handleClose}
                   className="rounded p-1 text-muted-foreground/50 transition-colors hover:bg-accent hover:text-foreground"
-                  title={embedded ? "Close" : "Close (Esc)"}
-                  aria-label={embedded ? "Close AI call log" : undefined}
+                  title={embedded ? tr("Close") : tr("Close (Esc)")}
+                  aria-label={embedded ? tr("Close AI call log") : undefined}
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -262,7 +264,7 @@ export function CallLogPanel({ embedded = false, onClose }: { embedded?: boolean
                         : "bg-secondary/50 text-muted-foreground hover:bg-secondary hover:text-foreground"
                     }`}
                   >
-                    {label}
+                    {tr(label)}
                     {count > 0 && (
                       <span
                         className={
@@ -286,19 +288,19 @@ export function CallLogPanel({ embedded = false, onClose }: { embedded?: boolean
               className="flex items-center justify-between border-b border-border/20 bg-secondary/20 px-3 py-1.5 shrink-0"
               data-testid="call-log-stats"
             >
-              <StatTile label="Calls" value={`${stats.total}`} />
+              <StatTile label={tr("Calls")} value={`${stats.total}`} />
               <StatTile
-                label="Avg response"
+                label={tr("Avg response")}
                 value={stats.avgLatencyMs != null ? formatDuration(stats.avgLatencyMs) : "—"}
               />
               <StatTile
-                label="First word"
+                label={tr("First word")}
                 value={stats.avgFirstTokenMs != null ? formatDuration(stats.avgFirstTokenMs) : "—"}
               />
-              <StatTile label="Tokens" value={formatCompactTokens(stats.totalTokens)} />
+              <StatTile label={tr("Tokens")} value={formatCompactTokens(stats.totalTokens)} />
               {stats.errorCount > 0 && (
                 <StatTile
-                  label="Errors"
+                  label={tr("Errors")}
                   value={`${stats.errorCount}`}
                   valueClass="text-red-400"
                 />
@@ -310,7 +312,7 @@ export function CallLogPanel({ embedded = false, onClose }: { embedded?: boolean
           {batchProgress && (
             <div className="flex items-center gap-2 px-4 py-2 bg-primary/5 border-b border-primary/10 shrink-0">
               <span className="text-meta text-primary/60 font-medium whitespace-nowrap">
-                Translating to {targetLang.toUpperCase()}...
+                {tr("Translating to")} {targetLang.toUpperCase()}...
               </span>
               <div className="flex-1 h-1 rounded-full bg-border/20 overflow-hidden">
                 <div
@@ -337,8 +339,8 @@ export function CallLogPanel({ embedded = false, onClose }: { embedded?: boolean
                   <FileSearch className="h-6 w-6" />
                   <span className="text-xs">
                     {entries.length === 0
-                      ? "No AI calls yet"
-                      : "No calls match filter"}
+                      ? tr("No AI calls yet")
+                      : tr("No calls match filter")}
                   </span>
                 </div>
               ) : (
@@ -363,7 +365,7 @@ export function CallLogPanel({ embedded = false, onClose }: { embedded?: boolean
               filteredEntries.length > 0 && (
                 <div className="flex-1 flex items-center justify-center text-muted-foreground/60">
                   <span className="text-xs">
-                    Click an entry to view prompt details
+                    {tr("Click an entry to view prompt details")}
                   </span>
                 </div>
               )

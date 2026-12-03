@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
 import { Check, Download, Minus, Upload, X } from "lucide-react";
 import { getVocabulary, getVocabularyUsage, setVocabulary } from "../lib/ipc";
@@ -36,6 +37,7 @@ function plural(n: number, one: string, many = `${one}s`): string {
 
 /** Settings → Meeting → Vocabulary: names, jargon and company terms for better recognition. */
 export function VocabularySettings() {
+  const t = useT();
   const workspaces = useWorkspaceStore((s) => s.workspaces);
   const [scope, setScope] = useState<string>(GLOBAL);
   const [terms, setTerms] = useState<string[]>([]);
@@ -205,19 +207,16 @@ export function VocabularySettings() {
 
   return (
     <div className="flex flex-col gap-8">
-      <section aria-label="Vocabulary" className="flex flex-col gap-4">
+      <section aria-label={t("Vocabulary")} className="flex flex-col gap-4">
         <div>
-          <p className="ui-body text-muted-foreground">
-            Names, jargon and company terms. Speech recognition favours them, and the AI spells them the way you do.
-            Changes apply to your next meeting.
-          </p>
+          <p className="ui-body text-muted-foreground">{t("Names, jargon and company terms. Speech recognition favours them, and the AI spells them the way you do. Changes apply to your next meeting.")}</p>
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <div className="ui-section">List</div>
+          <div className="ui-section">{t("List")}</div>
           <div className="max-w-sm">
             <Select
-              label="Vocabulary list"
+              label={t("Vocabulary list")}
               value={scope}
               onChange={(v) => setScope(v)}
               options={scopeOptions}
@@ -226,13 +225,13 @@ export function VocabularySettings() {
           </div>
           <p className={hintClass}>
             {scope === GLOBAL
-              ? "These terms are used in every meeting. A workspace can add terms of its own; those come first."
-              : "Terms for meetings in this workspace. They come before the ones for every meeting."}
+              ? t("These terms are used in every meeting. A workspace can add terms of its own; those come first.")
+              : t("Terms for meetings in this workspace. They come before the ones for every meeting.")}
           </p>
         </div>
 
         <div className="flex flex-col gap-2">
-          <label htmlFor="vocab-add" className="ui-section">Add a term</label>
+          <label htmlFor="vocab-add" className="ui-section">{t("Add a term")}</label>
           <div className="flex gap-2">
             <input
               id="vocab-add"
@@ -241,19 +240,15 @@ export function VocabularySettings() {
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={onKeyDown}
               onPaste={onPaste}
-              placeholder="A name, product or phrase"
+              placeholder={t("A name, product or phrase")}
               aria-describedby="vocab-add-hint"
               autoComplete="off"
               spellCheck={false}
               className={fieldClass}
             />
-            <Button variant="primary" onClick={submitDraft} disabled={!draft.trim()}>
-              Add
-            </Button>
+            <Button variant="primary" onClick={submitDraft} disabled={!draft.trim()}>{t("Add")}</Button>
           </div>
-          <p id="vocab-add-hint" className={hintClass}>
-            Press Enter to add. Paste several lines to add several terms. Up to {MAX_TERM_CHARS} characters each.
-          </p>
+          <p id="vocab-add-hint" className={hintClass}>{t("Press Enter to add. Paste several lines to add several terms. Up to") + " "}{MAX_TERM_CHARS}{" " + t("characters each.")}</p>
           <p role="status" aria-live="polite" className={`${hintClass} min-h-[1rem] text-foreground/80`}>
             {note}
           </p>
@@ -267,7 +262,7 @@ export function VocabularySettings() {
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-3">
             <div className="ui-section" aria-live="polite">
-              {loaded ? plural(terms.length, "term") : "Loading"}
+              {loaded ? plural(terms.length, "term") : t("Loading")}
             </div>
             <div className="flex items-center gap-1.5">
               <input
@@ -276,64 +271,48 @@ export function VocabularySettings() {
                 accept=".csv,text/csv,text/plain"
                 className="sr-only"
                 tabIndex={-1}
-                aria-label="Choose a CSV file to import"
+                aria-label={t("Choose a CSV file to import")}
                 onChange={(e) => void onFile(e.target.files?.[0])}
               />
               <Button size="sm" variant="quiet" onClick={() => fileInput.current?.click()}>
-                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                Import CSV
-              </Button>
+                <Upload className="h-3.5 w-3.5" aria-hidden="true" />{t("Import CSV")}</Button>
               <Button size="sm" variant="quiet" onClick={exportCsv} disabled={terms.length === 0}>
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                Export CSV
-              </Button>
-              <Button size="sm" variant="ghost" onClick={() => setConfirmClear(true)} disabled={terms.length === 0}>
-                Remove all
-              </Button>
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />{t("Export CSV")}</Button>
+              <Button size="sm" variant="ghost" onClick={() => setConfirmClear(true)} disabled={terms.length === 0}>{t("Remove all")}</Button>
             </div>
           </div>
 
           {preview && (
-            <div role="group" aria-label="Import preview" className="ui-raised flex flex-col gap-2 rounded-lg p-3">
+            <div role="group" aria-label={t("Import preview")} className="ui-raised flex flex-col gap-2 rounded-lg p-3">
               <p className="ui-body">
                 <span className="font-medium">{preview.file}</span>
               </p>
               <ul className="ui-body flex flex-wrap gap-x-4 gap-y-1">
                 <li>
-                  <span className="font-medium">{preview.result.added}</span> to add
-                </li>
+                  <span className="font-medium">{preview.result.added}</span>{" " + t("to add")}</li>
                 <li>
-                  <span className="font-medium">{preview.result.duplicates}</span> duplicate
-                </li>
+                  <span className="font-medium">{preview.result.duplicates}</span>{" " + t("duplicate")}</li>
                 <li>
-                  <span className="font-medium">{preview.result.invalid}</span> invalid
-                </li>
+                  <span className="font-medium">{preview.result.invalid}</span>{" " + t("invalid")}</li>
                 {preview.result.overLimit > 0 && (
                   <li>
-                    <span className="font-medium">{preview.result.overLimit}</span> over the {MAX_TERMS_PER_LIST} limit
-                  </li>
+                    <span className="font-medium">{preview.result.overLimit}</span>{" " + t("over the") + " "}{MAX_TERMS_PER_LIST}{" " + t("limit")}</li>
                 )}
               </ul>
-              <p className={hintClass}>
-                Duplicates ignore capital letters. Empty terms and terms over {MAX_TERM_CHARS} characters are invalid.
-              </p>
+              <p className={hintClass}>{t("Duplicates ignore capital letters. Empty terms and terms over") + " "}{MAX_TERM_CHARS}{" " + t("characters are invalid.")}</p>
               <div className="flex gap-2">
                 <Button size="sm" variant="primary" onClick={confirmImport} disabled={preview.result.added === 0}>
-                  {preview.result.added === 0 ? "Nothing to add" : `Add ${plural(preview.result.added, "term")}`}
+                  {preview.result.added === 0 ? t("Nothing to add") : `Add ${plural(preview.result.added, "term")}`}
                 </Button>
-                <Button size="sm" variant="ghost" onClick={() => setPreview(null)}>
-                  Cancel
-                </Button>
+                <Button size="sm" variant="ghost" onClick={() => setPreview(null)}>{t("Cancel")}</Button>
               </div>
             </div>
           )}
 
           {loaded && terms.length === 0 ? (
-            <p className="ui-body rounded-lg border border-dashed border-border/60 px-4 py-6 text-center text-muted-foreground">
-              No terms yet. Add the names and words that get misheard: people, products, acronyms.
-            </p>
+            <p className="ui-body rounded-lg border border-dashed border-border/60 px-4 py-6 text-center text-muted-foreground">{t("No terms yet. Add the names and words that get misheard: people, products, acronyms.")}</p>
           ) : (
-            <ul aria-label="Terms" className="flex max-h-72 flex-wrap gap-1.5 overflow-y-auto p-0.5">
+            <ul aria-label={t("Terms")} className="flex max-h-72 flex-wrap gap-1.5 overflow-y-auto p-0.5">
               {terms.map((term) => (
                 <li
                   key={term}
@@ -352,17 +331,15 @@ export function VocabularySettings() {
 
       <section aria-labelledby="vocab-uses" className="flex flex-col gap-3">
         <div>
-          <h2 id="vocab-uses" className="ui-dialog-title">Where it is used</h2>
-          <p className="ui-body text-muted-foreground">
-            What each provider takes from the list (terms first in the list are used first).
-          </p>
+          <h2 id="vocab-uses" className="ui-dialog-title">{t("Where it is used")}</h2>
+          <p className="ui-body text-muted-foreground">{t("What each provider takes from the list (terms first in the list are used first).")}</p>
         </div>
         <ul className="flex flex-col gap-2">
           <Use
             name="Deepgram (Nova-3 and Flux)"
             detail={
               usage && !usage.deepgram_model_supported
-                ? "Your Deepgram model has no keyterms. Choose Nova-3 or Flux in STT Providers."
+                ? t("Your Deepgram model has no keyterms. Choose Nova-3 or Flux in STT Providers.")
                 : `Uses the first ${DEEPGRAM_MAX_KEYTERMS}${usage ? `: ${usage.deepgram} of your ${usage.total}` : ""}.`
             }
             active={!usage || usage.deepgram_model_supported}
@@ -384,7 +361,7 @@ export function VocabularySettings() {
           />
         </ul>
         <div>
-          <div className="ui-section mb-1.5">Not supported</div>
+          <div className="ui-section mb-1.5">{t("Not supported")}</div>
           <ul className="flex flex-col gap-1.5">
             {UNSUPPORTED.map((u) => (
               <li key={u.name} className="ui-body flex items-start gap-2 text-muted-foreground">
@@ -400,9 +377,9 @@ export function VocabularySettings() {
 
       <ConfirmDialog
         open={confirmClear}
-        title="Remove every term?"
+        title={t("Remove every term?")}
         body={`This empties ${scope === GLOBAL ? "the list for every meeting" : "this workspace's list"}. You can import a CSV again later.`}
-        confirmLabel="Remove all"
+        confirmLabel={t("Remove all")}
         tone="danger"
         onConfirm={() => {
           setConfirmClear(false);

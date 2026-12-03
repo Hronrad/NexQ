@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Check, ChevronDown, Search } from "lucide-react";
 import { Portal, anchorOf, placeBox, useDismiss, useMeasured, type Anchor } from "../ui/portal";
@@ -24,6 +25,7 @@ export interface ModelPickerProps {
  * servers, grouped, filterable, each saying what it can use. Our own listbox (no native select).
  */
 export function ModelPicker({ value, onPick, label, children, buttonClassName, onOpenSettings, disabled, showCapabilities = true }: ModelPickerProps) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -153,12 +155,12 @@ export function ModelPicker({ value, onPick, label, children, buttonClassName, o
                   setActive(0);
                 }}
                 onKeyDown={onKey}
-                placeholder="Filter models"
+                placeholder={t("Filter models")}
                 className="ui-body min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground/70"
               />
             </div>
             <div id={`${uid}-list`} role="listbox" aria-label={label} className="min-h-0 flex-1 overflow-y-auto py-1">
-              {visible.length === 0 && <p className="ui-body px-3 py-3 text-muted-foreground">No provider is set up yet. Add a key or sign in under LLM providers in settings.</p>}
+              {visible.length === 0 && <p className="ui-body px-3 py-3 text-muted-foreground">{t("No provider is set up yet. Add a key or sign in under LLM providers in settings.")}</p>}
               {visible.map((s, i) => (
                 <Section
                   key={s.provider}
@@ -205,6 +207,7 @@ function Section({
   onChoose: (m: ModelChoice) => void;
   onOpenSettings?: () => void;
 }) {
+  const t = useT();
   const headId = `${uid}-h-${section.provider}`;
   return (
     <>
@@ -220,14 +223,11 @@ function Section({
             <span className="ui-meta ml-2 text-muted-foreground">{CAPABILITY_TEXT[section.capability]}{toolsOffInChat(section.provider) ? `. ${TOOLS_OFF_TEXT}` : ""}</span>
           )}
         </div>
-        {section.loading && <p className="ui-meta px-3 py-1 text-muted-foreground">Loading models</p>}
+        {section.loading && <p className="ui-meta px-3 py-1 text-muted-foreground">{t("Loading models")}</p>}
         {section.error && (
-          <p className="ui-meta px-3 py-1 text-muted-foreground">
-            Couldn't list models.{" "}
+          <p className="ui-meta px-3 py-1 text-muted-foreground">{t("Couldn't list models.")}{" "}
             {onOpenSettings && (
-              <button type="button" onClick={onOpenSettings} className="rounded text-foreground underline underline-offset-2 outline-none ui-focus ui-focus-sm">
-                Open provider settings
-              </button>
+              <button type="button" onClick={onOpenSettings} className="rounded text-foreground underline underline-offset-2 outline-none ui-focus ui-focus-sm">{t("Open provider settings")}</button>
             )}
           </p>
         )}

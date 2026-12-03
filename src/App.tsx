@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { Suspense, useEffect, useCallback, useState, useRef } from "react";
 import { useMeetingStore } from "./stores/meetingStore";
 import { useConfigStore } from "./stores/configStore";
@@ -64,6 +65,7 @@ preloadForWindow();
 const Quiet = ({ children }: { children: React.ReactNode }) => <Suspense fallback={null}>{children}</Suspense>;
 
 function App() {
+  const ui = useT("shared");
   const currentView = useMeetingStore((s) => s.currentView);
   const isDemoActive = useDemoStore((s) => s.isDemoActive);
   const pickerOpen = useDemoStore((s) => s.pickerOpen);
@@ -411,7 +413,7 @@ function App() {
       useMeetingStore.getState().endMeetingFlow({ everyWindow: true }).catch((err) => {
         console.error("[App] Tray stop meeting failed:", err);
         // The meeting stays open (e.g. transcript lines not saved yet): say why.
-        showToast(err instanceof Error ? err.message : "Couldn't end meeting", "error");
+        showToast(err instanceof Error ? err.message : ui("Couldn't end meeting"), "error");
       });
     }).then((unlisten) => unlisteners.push(unlisten));
 
@@ -480,7 +482,7 @@ function App() {
             <div className="h-8 w-8 rounded-xl bg-primary/10 flex items-center justify-center">
               <div className="h-3 w-3 rounded-full bg-primary/40 animate-pulse" />
             </div>
-            <div className="text-sm text-muted-foreground">Starting NexQ...</div>
+            <div className="text-sm text-muted-foreground">{ui("Starting NexQ...")}</div>
           </div>
         )}
       </div>

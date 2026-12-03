@@ -1,5 +1,6 @@
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { getInterfaceLocale, text } from "@/i18n";
 import type { Speaker, IntelligenceMode } from "./types";
 
 // shadcn/ui utility
@@ -57,11 +58,11 @@ export function formatRelativeTime(isoDate: string): string {
   const diffHours = Math.floor(diffMs / 3600000);
   const diffDays = Math.floor(diffMs / 86400000);
 
-  if (diffMins < 1) return "Just now";
-  if (diffMins < 60) return `${diffMins}m ago`;
-  if (diffHours < 24) return `${diffHours}h ago`;
-  if (diffDays < 7) return `${diffDays}d ago`;
-  return date.toLocaleDateString();
+  if (diffMins < 1) return text("Just now");
+  if (diffMins < 60) return text("{count}m ago", { count: diffMins });
+  if (diffHours < 24) return text("{count}h ago", { count: diffHours });
+  if (diffDays < 7) return text("{count}d ago", { count: diffDays });
+  return date.toLocaleDateString(getInterfaceLocale() === "zh-CN" ? "zh-CN" : undefined);
 }
 
 // Get speaker display color class

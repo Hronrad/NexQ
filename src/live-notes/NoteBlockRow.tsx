@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { memo, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { MoreHorizontal, Pencil, Pin, Plus } from "lucide-react";
 import { Menu, Segmented, type MenuItemSpec } from "../ui";
@@ -60,6 +61,7 @@ interface RowProps {
 }
 
 function NoteBlockRowImpl({ block, fresh, editable, editing, tabbable, actions, onEditDone, onFocusRow, showTime = true }: RowProps) {
+  const tr = useT("meeting");
   const [startEdit, setStartEdit] = useState(false);
   const isTopic = block.type === "topic";
   const isLead = block.type === "summary" || isTopic;
@@ -97,17 +99,17 @@ function NoteBlockRowImpl({ block, fresh, editable, editing, tabbable, actions, 
   const items: MenuItemSpec[] = [];
   if (editable) {
     items.push(
-      { id: "edit", label: "Edit", hint: "Enter", onSelect: () => setStartEdit(true) },
-      { id: "pin", label: block.pinned ? "Unpin" : "Pin", hint: "P", onSelect: () => actions.togglePin(block.id) },
-      { id: "add", label: "Add a line below", onSelect: () => actions.startAddAfter(block.id) },
+      { id: "edit", label: tr("Edit"), hint: "Enter", onSelect: () => setStartEdit(true) },
+      { id: "pin", label: block.pinned ? tr("Unpin") : tr("Pin"), hint: "P", onSelect: () => actions.togglePin(block.id) },
+      { id: "add", label: tr("Add a line below"), onSelect: () => actions.startAddAfter(block.id) },
     );
   }
-  items.push({ id: "copy", label: "Copy as Markdown", onSelect: () => void copyText(blockToMarkdown(block)) });
-  if (jump && t != null) items.push({ id: "jump", label: `Jump to ${clock} in the transcript`, onSelect: () => jump(t) });
+  items.push({ id: "copy", label: tr("Copy as Markdown"), onSelect: () => void copyText(blockToMarkdown(block)) });
+  if (jump && t != null) items.push({ id: "jump", label: tr("Jump to {time} in the transcript", { time: clock }), onSelect: () => jump(t) });
   if (editable) {
     items.push({
       id: "delete",
-      label: isTopic ? "Delete topic and its lines" : "Delete",
+      label: isTopic ? tr("Delete topic and its lines") : tr("Delete"),
       hint: "Del",
       danger: true,
       separatorBefore: true,
@@ -135,15 +137,15 @@ function NoteBlockRowImpl({ block, fresh, editable, editing, tabbable, actions, 
       {block.pinned && (
         <>
           <Pin className="ln-pin h-3 w-3" aria-hidden />
-          <span className="rs-sr"> (pinned)</span>
+          <span className="rs-sr"> {tr("(pinned)")}</span>
         </>
       )}
       {block.edited && (
         <>
           <span className="ln-edited" aria-hidden>
-            Edited by you
+            {tr("Edited by you")}
           </span>
-          <span className="rs-sr"> (edited by you)</span>
+          <span className="rs-sr"> {tr("(edited by you)")}</span>
         </>
       )}
     </>
@@ -163,7 +165,7 @@ function NoteBlockRowImpl({ block, fresh, editable, editing, tabbable, actions, 
     >
       {!isLead && <span className="ln-mark" aria-hidden />}
       {!isLead && showTime && jump && t != null && (
-        <button type="button" className="ln-itime" tabIndex={ti} onClick={() => jump(t)} aria-label={`Jump to ${clock} in the transcript`}>
+        <button type="button" className="ln-itime" tabIndex={ti} onClick={() => jump(t)} aria-label={tr("Jump to {time} in the transcript", { time: clock })}>
           {clock}
         </button>
       )}
@@ -171,13 +173,13 @@ function NoteBlockRowImpl({ block, fresh, editable, editing, tabbable, actions, 
         <h3 className="ln-body ln-topic-head">{body}</h3>
       ) : (
         <div className={cn("ln-body", isLead && "ln-lead")} style={isLead ? { marginTop: 0 } : undefined}>
-          {block.type !== "bullet" && block.type !== "summary" && <span className="rs-sr">{TYPE_LABEL[block.type]}: </span>}
+          {block.type !== "bullet" && block.type !== "summary" && <span className="rs-sr">{tr(TYPE_LABEL[block.type])}: </span>}
           {body}
         </div>
       )}
       <Menu
         items={items}
-        label="Line options"
+        label={tr("Line options")}
         align="end"
         renderTrigger={(props) => (
           <button
@@ -185,7 +187,7 @@ function NoteBlockRowImpl({ block, fresh, editable, editing, tabbable, actions, 
             type="button"
             tabIndex={ti}
             className="ln-more rs-tool h-6 w-6 justify-center px-0"
-            aria-label={`Options for this ${TYPE_LABEL[block.type].toLowerCase()}`}
+            aria-label={tr("Options for this {type}", { type: tr(TYPE_LABEL[block.type].toLowerCase()) })}
           >
             <MoreHorizontal className="h-3.5 w-3.5" aria-hidden />
           </button>
@@ -209,6 +211,7 @@ export function BlockEditor({
   onSave: (text: string, type: NoteBlockType | null) => void;
   onCancel: () => void;
 }) {
+  const tr = useT("meeting");
   const [value, setValue] = useState(block ? plainText(block.text) : "");
   const [type, setType] = useState<NoteBlockType>(block?.type ?? initialType ?? "bullet");
   const ref = useRef<HTMLTextAreaElement | null>(null);
@@ -240,7 +243,7 @@ export function BlockEditor({
         className="ln-textarea ui-field"
         rows={1}
         value={value}
-        aria-label={block ? "Edit line" : "New line"}
+        aria-label={block ? tr("Edit line") : tr("New line")}
         onChange={(e) => setValue(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === "Escape") {
@@ -255,21 +258,21 @@ export function BlockEditor({
       />
       {canType && (
         <Segmented
-          label="Kind of line"
+          label={tr("Kind of line")}
           value={type}
           onChange={setType}
-          options={EDIT_TYPES.map((o) => ({ value: o.value, label: o.label }))}
+          options={EDIT_TYPES.map((o) => ({ value: o.value, label: tr(o.label) }))}
         />
       )}
       <div className="flex items-center gap-1.5">
         <button type="button" className="rs-tool rs-tool-solid" onClick={save}>
           {block ? <Pencil className="h-3 w-3" aria-hidden /> : <Plus className="h-3 w-3" aria-hidden />}
-          {block ? "Save" : "Add"}
+          {block ? tr("Save") : tr("Add")}
         </button>
         <button type="button" className="rs-tool" onClick={onCancel}>
-          Cancel
+          {tr("Cancel")}
         </button>
-        <span className="ui-meta ml-auto text-muted-foreground">Enter to save</span>
+        <span className="ui-meta ml-auto text-muted-foreground">{tr("Enter to save")}</span>
       </div>
     </div>
   );

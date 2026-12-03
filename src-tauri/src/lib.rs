@@ -10,6 +10,7 @@ pub mod credentials;
 pub mod db;
 pub mod import;
 pub mod intelligence;
+mod interface_locale;
 pub mod jobs;
 pub mod retranscribe;
 pub mod logging;
@@ -575,6 +576,13 @@ pub fn run() {
                 }
             });
 
+            if let Ok(language) = interface_locale::saved_state(app.handle()) {
+                interface_locale::set_current(language.locale);
+                if let Some(overlay) = app.get_webview_window("overlay") {
+                    let _ = overlay.set_title(interface_locale::text("NexQ Overlay", "NexQ 悬浮窗"));
+                }
+            }
+
             // -- Initialize TrayManager (non-fatal — app works without enhanced tray) --
             match tray::IconSet::new(include_bytes!("../icons/icon.png")) {
                 Ok(icon_set) => {
@@ -896,6 +904,8 @@ pub fn run() {
             // == COMMANDS: settings ==
             settings_commands::get_config,
             settings_commands::set_config,
+            settings_commands::get_interface_language,
+            settings_commands::set_interface_language,
             // == COMMANDS: network ==
             network_commands::set_proxy_config,
             network_commands::set_proxy_password,

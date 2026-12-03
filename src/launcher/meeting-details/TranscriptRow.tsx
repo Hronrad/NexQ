@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { readableOn, readingTextColor, useIsLight } from "../../lib/themeText";
 import { createPortal } from "react-dom";
@@ -94,6 +95,7 @@ function TranscriptRowImpl({
   onRetranslate,
   editing,
 }: TranscriptRowProps) {
+  const tUi = useT("workspace");
   const mode = useIsLight() ? "light" : "dark";
   const [editingText, setEditingText] = useState(false);
   const rowRef = useRef<HTMLDivElement | null>(null);
@@ -121,7 +123,7 @@ function TranscriptRowImpl({
       >
         <EyeOff className="h-3 w-3 shrink-0" aria-hidden="true" />
         <span>
-          {n} {n === 1 ? "line" : "lines"} removed
+          {n} {n === 1 ? tUi("line") : tUi("lines")}{" " + tUi("removed")}
         </span>
         <span aria-hidden="true">·</span>
         <button
@@ -129,7 +131,7 @@ function TranscriptRowImpl({
           onClick={() => editing.onRestore(segment)}
           className="ui-focus ui-r-md rounded-md px-1.5 py-0.5 font-medium text-foreground underline underline-offset-2 hover:bg-accent"
         >
-          Restore<span className="sr-only"> {n === 1 ? "this line" : `these ${n} lines`}</span>
+          {tUi("Restore")}<span className="sr-only"> {n === 1 ? tUi("this line") : tUi("these {n} lines", { n })}</span>
         </button>
       </div>
     );
@@ -222,11 +224,11 @@ function TranscriptRowImpl({
                 shownText
               )}
             </span>
-            {editing && segment.removed && showingOriginal && <RowChip>Removed</RowChip>}
+            {editing && segment.removed && showingOriginal && <RowChip>{tUi("Removed")}</RowChip>}
             {editing && segment.edited && !segment.removed && (
               <EditedMarker
                 tip={showingOriginal ? `Edited to: ${segment.text}` : `Original: ${segment.originalText}`}
-                label={showingOriginal ? "Edited line. Hover for the edited text." : "Edited line. Hover for the original."}
+                label={showingOriginal ? tUi("Edited line. Hover for the edited text.") : tUi("Edited line. Hover for the original.")}
               />
             )}
           </>
@@ -235,7 +237,7 @@ function TranscriptRowImpl({
         {/* Translation — inline, translating, or translate-on-demand button */}
         {isTranslating ? (
           <div className="mt-1 leading-[1.5]" style={{ fontSize: `${translationFontSize}px` }}>
-            <span className="text-muted-foreground/40 animate-pulse">Translating...</span>
+            <span className="text-muted-foreground/40 animate-pulse">{tUi("Translating...")}</span>
           </div>
         ) : translation && translationDisplayMode === "inline" ? (
           <div className="mt-1 flex items-baseline gap-1.5 leading-[1.5]">
@@ -253,7 +255,7 @@ function TranscriptRowImpl({
               <button
                 onClick={(e) => { e.stopPropagation(); onRetranslate(segment.id, segment.text); }}
                 className="shrink-0 flex items-center gap-0.5 rounded px-1 py-px text-[9px] font-semibold text-orange-400 hover:bg-orange-500/[0.08] transition-colors cursor-pointer"
-                title={`Retranslate to ${currentTargetLang?.toUpperCase()}`}
+                title={tUi("Retranslate to {value}", { value: currentTargetLang?.toUpperCase() })}
               >
                 <RefreshCw className="h-2.5 w-2.5" />
                 {currentTargetLang?.toUpperCase()}
@@ -266,7 +268,7 @@ function TranscriptRowImpl({
             className="mt-1 flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-semibold text-muted-foreground/50 border border-dashed border-border/20 hover:text-primary/70 hover:border-primary/20 hover:bg-primary/[0.03] opacity-0 group-hover:opacity-100 transition-all cursor-pointer"
           >
             <Globe className="h-2.5 w-2.5" />
-            Translate to {currentTargetLang.toUpperCase()}
+            {tUi("Translate to") + " "}{currentTargetLang.toUpperCase()}
           </button>
         ) : null}
 
@@ -289,16 +291,16 @@ function TranscriptRowImpl({
           {editing && !editingText && !showingOriginal && (
             <>
               {startEditing && (
-                <RowAction label="Edit this line" onClick={startEditing}>
+                <RowAction label={tUi("Edit this line")} onClick={startEditing}>
                   <Pencil className="h-3 w-3" aria-hidden="true" />
                 </RowAction>
               )}
               {segment.edited && (
-                <RowAction label="Restore the original of this line" onClick={() => editing.onRestore(segment)}>
+                <RowAction label={tUi("Restore the original of this line")} onClick={() => editing.onRestore(segment)}>
                   <Undo2 className="h-3 w-3" aria-hidden="true" />
                 </RowAction>
               )}
-              <RowAction label="Remove this line from the transcript" onClick={() => editing.onHide(segment)}>
+              <RowAction label={tUi("Remove this line from the transcript")} onClick={() => editing.onHide(segment)}>
                 <EyeOff className="h-3 w-3" aria-hidden="true" />
               </RowAction>
             </>
@@ -307,7 +309,7 @@ function TranscriptRowImpl({
             <button
               onClick={(e) => { e.stopPropagation(); onToggleBookmark(segment.id); }}
               className="rounded p-0.5 hover:bg-accent/50 transition-colors cursor-pointer"
-              title={isBookmarked ? "Remove bookmark" : "Bookmark this line"}
+              title={isBookmarked ? tUi("Remove bookmark") : tUi("Bookmark this line")}
             >
               <BookmarkIcon className={`h-3 w-3 ${isBookmarked ? "fill-primary text-primary" : "text-muted-foreground/40"}`} />
             </button>
@@ -356,6 +358,7 @@ function RowChip({ children }: { children: React.ReactNode }) {
 
 /** The small mark after an edited line; the original is in its tooltip (and read out by a screen reader). */
 function EditedMarker({ tip, label }: { tip: string; label: string }) {
+  const tUi = useT("workspace");
   return (
     <Tooltip content={<span className="whitespace-pre-wrap">{tip}</span>}>
       <button
@@ -366,7 +369,7 @@ function EditedMarker({ tip, label }: { tip: string; label: string }) {
         className="ui-focus ui-r-md ml-1.5 inline-flex items-center gap-0.5 rounded-md px-1 py-px align-middle text-[10px] font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
       >
         <Pencil className="h-2.5 w-2.5" aria-hidden="true" />
-        edited
+        {tUi("edited")}
       </button>
     </Tooltip>
   );
@@ -413,6 +416,7 @@ function LineEditor({
   onSave: (text: string) => void;
   onCancel: () => void;
 }) {
+  const tUi = useT("workspace");
   const [value, setValue] = useState(initial);
   const ref = useRef<HTMLTextAreaElement | null>(null);
   const done = useRef(false);
@@ -444,7 +448,7 @@ function LineEditor({
         ref={ref}
         value={value}
         rows={1}
-        aria-label="Edit this line"
+        aria-label={tUi("Edit this line")}
         onChange={(e) => setValue(e.target.value)}
         onBlur={() => finish(true)}
         onKeyDown={(e) => {
@@ -461,8 +465,8 @@ function LineEditor({
         className="ui-focus ui-r-md block w-full resize-none rounded-md border border-input bg-background px-2 py-1 leading-relaxed text-foreground"
       />
       <p className="mt-1 text-[11px] text-muted-foreground">
-        Enter to save · Esc to cancel · Shift+Enter for a new line
-        {lines > 1 ? ` · These ${lines} lines become one` : ""}
+        {tUi("Enter to save · Esc to cancel · Shift+Enter for a new line")}
+        {lines > 1 ? tUi(" · These {lines} lines become one", { lines }) : ""}
       </p>
     </div>
   );
@@ -483,6 +487,7 @@ function SpeakerNameEditor({
   colorHex?: string;
   onRename: (speakerKey: string, name: string) => void;
 }) {
+  const tUi = useT("workspace");
   const mode = useIsLight() ? "light" : "dark";
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(label);
@@ -505,7 +510,7 @@ function SpeakerNameEditor({
       <input
         ref={inputRef}
         value={value}
-        aria-label="Speaker name"
+        aria-label={tUi("Speaker name")}
         maxLength={40}
         onClick={(e) => e.stopPropagation()}
         onChange={(e) => setValue(e.target.value)}
@@ -534,7 +539,7 @@ function SpeakerNameEditor({
       }}
       className={`shrink-0 pt-0.5 text-xs font-bold cursor-text decoration-dotted underline-offset-2 hover:underline ${colorClass}`}
       style={colorHex ? { color: readableOn(colorHex, mode) } : undefined}
-      title="Rename this speaker"
+      title={tUi("Rename this speaker")}
     >
       {label}
     </button>

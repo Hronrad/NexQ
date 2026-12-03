@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { OVERLAY_MOTION_CSS } from "./overlayMotion";
 import { useIsLight } from "../lib/themeText";
@@ -87,12 +88,14 @@ let returnFocusToSettings = false;
 
 // ════════════════════════════════════════════════════════════════
 export function OverlayView() {
+  const tr = useT("meeting");
   const activeMeeting = useMeetingStore((s) => s.activeMeeting);
   const recordingEnabled = useConfigStore((s) => s.recordingEnabled);
   const audioMode = useMeetingStore((s) => s.audioMode);
   const endMeetingFlow = useMeetingStore((s) => s.endMeetingFlow);
   const setCurrentView = useMeetingStore((s) => s.setCurrentView);
   const scenarioName = useScenarioStore((s) => s.getActiveTemplate().name);
+  const isCustomScenario = useScenarioStore((s) => s.getActiveTemplate().is_custom);
   const meetingId = activeMeeting?.id ?? "";
   const isLight = useIsLight();
   const overlayOpacity = useConfigStore((s) => s.overlayOpacity);
@@ -110,7 +113,7 @@ export function OverlayView() {
   useEffect(() => {
     if (!returnFocusToSettings) return;
     returnFocusToSettings = false;
-    document.querySelector<HTMLElement>('button[aria-label="Settings"]')?.focus();
+    document.querySelector<HTMLElement>("button[data-overlay-settings]")?.focus();
   }, []);
 
   // ── Dock: every panel of the window lives in one dock, mounted once ──
@@ -281,9 +284,9 @@ export function OverlayView() {
   useTranslation();
 
   const handleEndMeeting = useCallback(async () => {
-    try { await endMeetingFlow(); showToast("Meeting ended", "info"); }
-    catch (err) { showToast(err instanceof Error ? err.message : "Couldn't end meeting", "error"); }
-  }, [endMeetingFlow]);
+    try { await endMeetingFlow(); showToast(tr("Meeting ended"), "info"); }
+    catch (err) { showToast(err instanceof Error ? err.message : tr("Couldn't end meeting"), "error"); }
+  }, [endMeetingFlow, tr]);
 
   const handleTranslateAll = useCallback(async () => {
     const meetingId = activeMeeting?.id;
@@ -291,16 +294,16 @@ export function OverlayView() {
     try {
       const { total, alreadyDone, newlyTranslated } = await translateBatch(meetingId, targetLang);
       if (newlyTranslated === 0) {
-        showToast(`All ${total} segments already translated`, "info");
+        showToast(tr("All {total} segments already translated", { total }), "info");
       } else if (alreadyDone > 0) {
-        showToast(`Translated ${newlyTranslated} new segments (${alreadyDone} already cached, ${total} total)`, "success");
+        showToast(tr("Translated {new} new segments ({cached} already cached, {total} total)", { new: newlyTranslated, cached: alreadyDone, total }), "success");
       } else {
-        showToast(`Translated all ${total} segments`, "success");
+        showToast(tr("Translated all {total} segments", { total }), "success");
       }
     } catch (err) {
-      showToast(`Batch translation failed: ${err}`, "error");
+      showToast(tr("Batch translation failed: {error}", { error: String(err) }), "error");
     }
-  }, [activeMeeting?.id, targetLang]);
+  }, [activeMeeting?.id, targetLang, tr]);
 
   // Hide the overlay and show the dashboard; the overlay keeps its meeting
   // view, so RETURN, Ctrl+B or the tray bring it straight back.
@@ -332,12 +335,12 @@ export function OverlayView() {
   const [headerRef, headerSize] = useElementSize<HTMLDivElement>();
   const compactHeader = headerSize.w > 0 && headerSize.w < COMPACT_HEADER_PX;
   const moreItems: MenuItemSpec[] = [
-    { id: "focus", label: FOCUS_TOOLTIP[mode], onSelect: cycleLayout },
-    { id: "stats", label: "Speaker stats", hint: <Kbd>S</Kbd>, checked: statsOpen, separatorBefore: true, onSelect: () => togglePanel("stats") },
-    { id: "bookmarks", label: "Bookmarks", hint: <Kbd>K</Kbd>, checked: bookmarksOpen, onSelect: () => togglePanel("bookmarks") },
-    { id: "calllog", label: "AI call log", checked: logOpen, onSelect: () => togglePanel("calllog") },
-    { id: "devlog", label: "Dev log", hint: <Kbd>Ctrl+Shift+L</Kbd>, checked: devLogOpen, onSelect: () => togglePanel("devlog") },
-    { id: "opacity", label: `Transparency: ${Math.round(overlayOpacity * 100)}% (cycle)`, separatorBefore: true, onSelect: cycleOpacity },
+    { id: "focus", label: tr(FOCUS_TOOLTIP[mode]), onSelect: cycleLayout },
+    { id: "stats", label: tr("Speaker stats"), hint: <Kbd>S</Kbd>, checked: statsOpen, separatorBefore: true, onSelect: () => togglePanel("stats") },
+    { id: "bookmarks", label: tr("Bookmarks"), hint: <Kbd>K</Kbd>, checked: bookmarksOpen, onSelect: () => togglePanel("bookmarks") },
+    { id: "calllog", label: tr("AI call log"), checked: logOpen, onSelect: () => togglePanel("calllog") },
+    { id: "devlog", label: tr("Dev log"), hint: <Kbd>Ctrl+Shift+L</Kbd>, checked: devLogOpen, onSelect: () => togglePanel("devlog") },
+    { id: "opacity", label: tr("Transparency: {percent}% (cycle)", { percent: Math.round(overlayOpacity * 100) }), separatorBefore: true, onSelect: cycleOpacity },
   ];
 
   // Each panel keeps its identity (a stable element at a stable place), so none of
@@ -349,7 +352,7 @@ export function OverlayView() {
   const shortAssistant = assistantSize.h > 0 && assistantSize.h < SHORT_ASSISTANT_PX;
   const panels = {
     transcript: {
-      title: "Transcript",
+      title: tr("Transcript"),
       reading: true,
       // At the smallest window the lines come first: a few of them stay readable beside the Assistant.
       minH: 144,
@@ -360,7 +363,7 @@ export function OverlayView() {
       ),
     },
     assistant: {
-      title: "Assistant",
+      title: tr("Assistant"),
       reading: true,
       minH: 124,
       node: (
@@ -375,11 +378,11 @@ export function OverlayView() {
         </div>
       ),
     },
-    notes: { title: "Live notes", reading: true, node: <NotesPanel /> },
-    brief: { title: "Brief", reading: true, node: <BriefPanel /> },
-    points: { title: "Talking points", reading: true, node: <PointsPanel /> },
+    notes: { title: tr("Live notes"), reading: true, node: <NotesPanel /> },
+    brief: { title: tr("Brief"), reading: true, node: <BriefPanel /> },
+    points: { title: tr("Talking points"), reading: true, node: <PointsPanel /> },
     bookmarks: {
-      title: "Bookmarks",
+      title: tr("Bookmarks"),
       node: (
         <div className="min-h-0 flex-1 overflow-y-auto [&>div]:max-h-none">
           <BookmarkPanel />
@@ -387,20 +390,21 @@ export function OverlayView() {
       ),
     },
     stats: {
-      title: "Stats",
+      title: tr("Stats"),
       node: (
         <div className="min-h-0 flex-1 overflow-y-auto px-3 py-2">
           <SpeakerStatsPanel isOpen />
         </div>
       ),
     },
-    calllog: { title: "AI Call Log", reading: true, node: <CallLogPanel embedded onClose={() => togglePanel("calllog")} /> },
-    devlog: { title: "Dev Log", node: <DevLogEmbedded onClose={() => togglePanel("devlog")} /> },
+    calllog: { title: tr("AI Call Log"), reading: true, node: <CallLogPanel embedded onClose={() => togglePanel("calllog")} /> },
+    devlog: { title: tr("Dev Log"), node: <DevLogEmbedded onClose={() => togglePanel("devlog")} /> },
   } satisfies Record<string, DockPanelDef>;
   const menuPanels = useMemo(
     () => Object.fromEntries(Object.entries(panels).map(([id, p]) => [id, { title: p.title }])),
+    // Titles depend on the interface language; panel content is rendered separately.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
+    [tr],
   );
 
   return (
@@ -420,12 +424,12 @@ export function OverlayView() {
             {meetingTitle}
           </span>
           {recordingEnabled && (
-            <div className="flex items-center gap-1.5 rounded-full bg-destructive/20 px-2.5 py-0.5 ring-1 ring-destructive/10" role="status" aria-label="Recording in progress">
+            <div className="flex items-center gap-1.5 rounded-full bg-destructive/20 px-2.5 py-0.5 ring-1 ring-destructive/10" role="status" aria-label={tr("Recording in progress")}>
               <span className="relative flex h-2.5 w-2.5" aria-hidden="true">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-destructive opacity-75" />
                 <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-destructive" />
               </span>
-              <span className="text-meta font-semibold text-destructive tracking-wide">REC</span>
+              <span className="text-meta font-semibold text-destructive tracking-wide">{tr("REC")}</span>
             </div>
           )}
           {/* Mode badge */}
@@ -433,11 +437,11 @@ export function OverlayView() {
             className="text-[9px] font-bold tracking-wider px-1.5 py-0.5 rounded"
             style={{ color: audioMode === "online" ? "hsl(var(--primary-text))" : "hsl(var(--violet-text))", backgroundColor: MODE_COLORS[audioMode].bg }}
           >
-            {audioMode === "online" ? "ONLINE" : "IN-PERSON"}
+            {audioMode === "online" ? tr("ONLINE") : "IN-PERSON"}
           </span>
           {/* Scenario chip */}
           <span className="text-[10px] text-muted-foreground px-1.5 py-0.5 rounded bg-white/5">
-            {scenarioName}
+            {isCustomScenario ? scenarioName : tr(scenarioName)}
           </span>
           {meetingId && <MeetingWorkspaceChip meetingId={meetingId} />}
           <ElapsedClock />
@@ -453,7 +457,7 @@ export function OverlayView() {
                 ? "bg-destructive/15 text-destructive hover:bg-destructive/25"
                 : "text-muted-foreground/60 hover:bg-accent/60 hover:text-foreground"
             }`}
-            aria-label={mutedYou ? "Unmute mic (You)" : "Mute mic (You)"}
+            aria-label={mutedYou ? tr("Unmute mic (You)") : tr("Mute mic (You)")}
             aria-pressed={mutedYou}
           >
             {mutedYou ? <MicOff className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5" />}
@@ -467,7 +471,7 @@ export function OverlayView() {
                 ? "bg-destructive/15 text-destructive hover:bg-destructive/25"
                 : "text-muted-foreground/60 hover:bg-accent/60 hover:text-foreground"
             }`}
-            aria-label={mutedThem ? "Unmute them" : "Mute them"}
+            aria-label={mutedThem ? tr("Unmute them") : tr("Mute them")}
             aria-pressed={mutedThem}
           >
             {mutedThem ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
@@ -477,20 +481,20 @@ export function OverlayView() {
           {!compactHeader && <HeaderBtn
             icon={mode === "split" ? <Columns2 className="h-3.5 w-3.5" /> : mode === "ai" ? <PanelLeftClose className="h-3.5 w-3.5" /> : <PanelRightClose className="h-3.5 w-3.5" />}
             onClick={cycleLayout}
-            tooltip={FOCUS_TOOLTIP[mode]}
+            tooltip={tr(FOCUS_TOOLTIP[mode])}
           />}
           <LayoutMenuButton state={dock} dispatch={dockDispatch} panels={menuPanels} />
           <div className="w-px h-3.5 bg-border/20 mx-0.5" />
           {compactHeader ? (
             <Menu
-              label="More view options"
+              label={tr("More view options")}
               align="end"
               items={moreItems}
               renderTrigger={(props, { open }) => (
                 <button
                   {...props}
                   type="button"
-                  aria-label="More view options"
+                  aria-label={tr("More view options")}
                   className={`rounded-lg p-2 transition-all duration-150 cursor-pointer ui-focus ${open ? "bg-primary/10 text-primary" : "text-muted-foreground/60 hover:bg-accent/60 hover:text-foreground"}`}
                 >
                   <MoreHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
@@ -498,10 +502,10 @@ export function OverlayView() {
               )}
             />
           ) : (<>
-          <HeaderBtn icon={<BarChart3 className="h-3.5 w-3.5" />} active={statsOpen} onClick={() => togglePanel("stats")} tooltip="Speaker Stats (S)" />
-          <HeaderBtn icon={<Bookmark className="h-3.5 w-3.5" />} active={bookmarksOpen} onClick={() => togglePanel("bookmarks")} tooltip="Bookmarks (K)" />
-          <HeaderBtn icon={<Activity className="h-3.5 w-3.5" />} active={logOpen} onClick={() => togglePanel("calllog")} tooltip="AI Call Log" />
-          <HeaderBtn icon={<Terminal className="h-3.5 w-3.5" />} active={devLogOpen} onClick={() => togglePanel("devlog")} tooltip="Dev Log (Ctrl+Shift+L)" />
+          <HeaderBtn icon={<BarChart3 className="h-3.5 w-3.5" />} active={statsOpen} onClick={() => togglePanel("stats")} tooltip={tr("Speaker Stats (S)")} />
+          <HeaderBtn icon={<Bookmark className="h-3.5 w-3.5" />} active={bookmarksOpen} onClick={() => togglePanel("bookmarks")} tooltip={tr("Bookmarks (K)")} />
+          <HeaderBtn icon={<Activity className="h-3.5 w-3.5" />} active={logOpen} onClick={() => togglePanel("calllog")} tooltip={tr("AI Call Log")} />
+          <HeaderBtn icon={<Terminal className="h-3.5 w-3.5" />} active={devLogOpen} onClick={() => togglePanel("devlog")} tooltip={tr("Dev Log (Ctrl+Shift+L)")} />
           </>)}
           <HeaderBtn
             icon={stealthMode ? <ScreenShareOff className="h-3.5 w-3.5" /> : <ScreenShare className="h-3.5 w-3.5" />}
@@ -509,9 +513,9 @@ export function OverlayView() {
             onClick={() => { toggleStealthMode().catch(() => {}); }}
             tooltip={`${stealthMode ? "Hidden from screen share — click to show" : "Visible in screen share — click to hide"} (${formatShortcut(stealthShortcut)})`}
           />
-          {!compactHeader && <HeaderBtn icon={<Eye className="h-3.5 w-3.5" />} onClick={cycleOpacity} tooltip={`Transparency: ${Math.round(overlayOpacity * 100)}% (click to cycle)`} />}
-          <HeaderBtn icon={<Settings className="h-3.5 w-3.5" />} onClick={() => { returnFocusToSettings = true; setCurrentView("settings"); }} tooltip="Settings" />
-          <HeaderBtn icon={<Minus className="h-3.5 w-3.5" />} onClick={handleMinimizeToDashboard} tooltip={stealthHide ? `Hide to ${isMacPlatform() ? "menu bar" : "tray"} (${formatShortcut("CmdOrCtrl+B")} brings it back)` : `Minimize to Dashboard (${formatShortcut("CmdOrCtrl+B")} brings it back)`} />
+          {!compactHeader && <HeaderBtn icon={<Eye className="h-3.5 w-3.5" />} onClick={cycleOpacity} tooltip={tr("Transparency: {percent}% (click to cycle)", { percent: Math.round(overlayOpacity * 100) })} />}
+          <HeaderBtn icon={<Settings className="h-3.5 w-3.5" />} onClick={() => { returnFocusToSettings = true; setCurrentView("settings"); }} tooltip={tr("Settings")} settings />
+          <HeaderBtn icon={<Minus className="h-3.5 w-3.5" />} onClick={handleMinimizeToDashboard} tooltip={stealthHide ? tr("Hide to {area} ({shortcut} brings it back)", { area: tr(isMacPlatform() ? "menu bar" : "tray"), shortcut: formatShortcut("CmdOrCtrl+B") }) : tr("Minimize to Dashboard ({shortcut} brings it back)", { shortcut: formatShortcut("CmdOrCtrl+B") })} />
 
           {/* Translation controls */}
           <button
@@ -521,11 +525,11 @@ export function OverlayView() {
                 ? "bg-primary/10 text-primary ring-1 ring-primary/20"
                 : "text-muted-foreground hover:bg-accent"
             }`}
-            aria-label="Toggle auto-translate"
+            aria-label={tr("Toggle auto-translate")}
             aria-pressed={autoTranslateActive}
           >
             <Globe className="h-3 w-3" aria-hidden="true" />
-            {compactHeader ? <span className="sr-only">Translate</span> : "Translate"}
+            {compactHeader ? <span className="sr-only">{tr("Translate")}</span> : tr("Translate")}
           </button>
 
           {autoTranslateActive && (
@@ -537,7 +541,7 @@ export function OverlayView() {
                     displayMode === "inline" ? "bg-primary/15 text-primary" : "text-muted-foreground/50"
                   }`}
                 >
-                  Inline
+                  {tr("Inline")}
                 </button>
                 <button
                   onClick={() => setDisplayMode("hover")}
@@ -545,16 +549,16 @@ export function OverlayView() {
                     displayMode === "hover" ? "bg-primary/15 text-primary" : "text-muted-foreground/50"
                   }`}
                 >
-                  Hover
+                  {tr("Hover")}
                 </button>
               </div>
               <button
                 onClick={handleTranslateAll}
                 disabled={isBatchTranslating}
                 className="flex items-center gap-1 rounded-md border border-primary/20 bg-primary/5 px-1.5 py-0.5 text-[10px] font-medium text-primary hover:bg-primary/10 transition-colors disabled:opacity-50 cursor-pointer"
-                aria-label="Translate all past transcript segments"
+                aria-label={tr("Translate all past transcript segments")}
               >
-                {isBatchTranslating ? "Translating..." : "Translate All"}
+                {isBatchTranslating ? tr("Translating...") : tr("Translate All")}
               </button>
               <span className="text-[10px] text-muted-foreground/40 flex items-center gap-1">
                 <span className="h-1.5 w-1.5 rounded-full bg-success inline-block" />
@@ -566,10 +570,10 @@ export function OverlayView() {
           <button
             onClick={handleEndMeeting}
             className="ml-1.5 flex items-center gap-1.5 rounded-lg bg-destructive/10 border border-destructive/20 px-3 py-1.5 text-xs font-semibold text-destructive transition-all duration-150 hover:bg-destructive/20 hover:border-destructive/30 hover:shadow-sm hover:shadow-destructive/10 cursor-pointer"
-            aria-label="End meeting"
+            aria-label={tr("End meeting")}
           >
             <Square className="h-3 w-3 fill-current" aria-hidden="true" />
-            End
+            {tr("End")}
           </button>
         </div>
       </div>
@@ -614,7 +618,7 @@ function ElapsedClock() {
 }
 
 // ── Header Button ──
-function HeaderBtn({ icon, active, onClick, tooltip }: { icon: React.ReactNode; active?: boolean; onClick: () => void; tooltip: string }) {
+function HeaderBtn({ icon, active, onClick, tooltip, settings }: { icon: React.ReactNode; active?: boolean; onClick: () => void; tooltip: string; settings?: boolean }) {
   return (
     <Tooltip content={tooltip}>
       <button
@@ -623,6 +627,7 @@ function HeaderBtn({ icon, active, onClick, tooltip }: { icon: React.ReactNode; 
           active ? "bg-primary/10 text-primary" : "text-muted-foreground/60 hover:bg-accent/60 hover:text-foreground"
         }`}
         aria-label={tooltip}
+        data-overlay-settings={settings ? "" : undefined}
         aria-pressed={active}
       >
         {icon}

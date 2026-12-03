@@ -1,3 +1,4 @@
+import { useT, text } from "@/i18n";
 import { useCallback, useRef, useState } from "react";
 import { X } from "lucide-react";
 import type { ImageAttachment } from "../lib/types";
@@ -21,7 +22,8 @@ export const IMAGES_NEED_CLAUDE = "Images work only with Claude (subscription). 
  * (about 24 characters); it mentions screenshots only where they can be pasted.
  */
 export function askPlaceholder(canAttach: boolean): string {
-  return canAttach ? "Ask or paste a screenshot" : "Ask about the meeting...";
+  const label = canAttach ? "Ask or paste a screenshot" : "Ask about the meeting...";
+  return text(label, undefined, `meeting.${label}`);
 }
 
 /**
@@ -49,7 +51,7 @@ export function useAskImages() {
   const attach = useCallback((files: File[]): boolean => {
     if (files.length === 0) return false;
     if (!providerReadsImages(useConfigStore.getState().llmProvider)) {
-      showToast(IMAGES_NEED_CLAUDE, "warning");
+      showToast(text(IMAGES_NEED_CLAUDE, undefined, `meeting.${IMAGES_NEED_CLAUDE}`), "warning");
       return false;
     }
     const accepted: File[] = [];
@@ -71,12 +73,12 @@ export function useAskImages() {
           added.push(result.value);
         } else {
           count.current -= 1;
-          showToast(result.reason instanceof Error ? result.reason.message : "Couldn't read the image", "error");
+          showToast(result.reason instanceof Error ? result.reason.message : text("Couldn't read the image", undefined, "meeting.Couldn't read the image"), "error");
         }
       }
       if (added.length > 0) {
         setImages((prev) => [...prev, ...added]);
-        setAnnouncement(`Image attached (${count.current} of ${MAX_IMAGES})`);
+        setAnnouncement(text("Image attached ({count} of {max})", { count: count.current, max: MAX_IMAGES }, "meeting.Image attached ({count} of {max})"));
       }
     })();
     return true;
@@ -98,7 +100,7 @@ export function useAskImages() {
     // One slot back; images still being prepared keep theirs.
     count.current = Math.max(0, count.current - 1);
     setImages((prev) => prev.filter((_, i) => i !== index));
-    setAnnouncement("Image removed");
+    setAnnouncement(text("Image removed", undefined, "meeting.Image removed"));
   }, []);
 
   /**
@@ -134,22 +136,23 @@ export function AskImageChips({
   onRemove: (index: number) => void;
   announcement?: string;
 }) {
+  const tr = useT("meeting");
   return (
     <>
       <span role="status" aria-live="polite" className="sr-only">
         {announcement}
       </span>
       {images.length > 0 && (
-        <div role="group" className="flex flex-wrap items-center gap-1.5" aria-label="Attached images">
+        <div role="group" className="flex flex-wrap items-center gap-1.5" aria-label={tr("Attached images")}>
           {images.map((image, i) => (
             <div key={i} className="relative h-8 w-12 overflow-hidden rounded-md border border-border/30 bg-black/20">
-              <img src={previewSrc(image)} alt={`Attached image ${i + 1}`} className="h-full w-full object-cover" />
+              <img src={previewSrc(image)} alt={tr("Attached image {number}", { number: i + 1 })} className="h-full w-full object-cover" />
               <button
                 type="button"
                 onClick={() => onRemove(i)}
                 className="absolute right-0 top-0 flex h-6 w-6 items-start justify-end rounded-bl-md p-0.5 text-white/80 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
                 
-                aria-label={`Remove image ${i + 1}`}
+                aria-label={tr("Remove image {number}", { number: i + 1 })}
               >
                 <X className="h-3 w-3 rounded-bl-md bg-black/60 p-px hover:bg-black/80" aria-hidden="true" />
               </button>

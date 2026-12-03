@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useCallback } from "react";
 import { useContextStore } from "../stores/contextStore";
 import { useConfigStore } from "../stores/configStore";
@@ -9,6 +10,7 @@ import { RagIndexBar } from "./RagIndexBar";
 import { FileText } from "lucide-react";
 
 export function ContextPanel() {
+  const tUi = useT("workspace");
   const resources = useContextStore((s) => s.resources);
   const removeFile = useContextStore((s) => s.removeFile);
   const loadResources = useContextStore((s) => s.loadResources);
@@ -34,10 +36,10 @@ export function ContextPanel() {
       {/* Panel header */}
       <div className="flex items-center gap-2">
         <FileText className="h-4 w-4 text-primary" />
-        <h2 className="text-sm font-semibold text-foreground">Meeting Context</h2>
+        <h2 className="text-sm font-semibold text-foreground">{tUi("Meeting Context")}</h2>
         {contextStrategy === "local_rag" && (
           <div className="flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-meta font-medium text-primary">
-            <span>Smart Search Active</span>
+            <span>{tUi("Smart Search Active")}</span>
           </div>
         )}
       </div>
@@ -57,7 +59,7 @@ export function ContextPanel() {
           <div className="flex items-center gap-2">
             <FileText className="h-3.5 w-3.5 text-muted-foreground" />
             <span className="text-xs font-medium text-muted-foreground">
-              Loaded Context ({resources.length} file
+              {tUi("Loaded Context (")}{resources.length}{" " + tUi("file")}
               {resources.length !== 1 ? "s" : ""})
             </span>
           </div>

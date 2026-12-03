@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpCircle, X } from "lucide-react";
 import { useUpdaterStore } from "../stores/updaterStore";
@@ -10,6 +11,7 @@ const AUTO_DISMISS_MS = 12_000;
  * stays as the persistent way in; this only announces it once per version.
  */
 export function UpdateReadyToast() {
+  const ui = useT("shared");
   const phase = useUpdaterStore((s) => s.phase);
   const version = useUpdaterStore((s) => s.version);
   const autoUpdate = useUpdaterStore((s) => s.autoUpdate);
@@ -49,12 +51,12 @@ export function UpdateReadyToast() {
         <ArrowUpCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium text-foreground/90">
-            NexQ v{visibleVersion} is ready
+            {ui("NexQ v{version} is ready", { version: visibleVersion })}
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">
             {autoUpdate
-              ? "Install it from the footer, or it installs when you quit."
-              : "Install it from the footer."}
+              ? ui("Install it from the footer, or it installs when you quit.")
+              : ui("Install it from the footer.")}
           </p>
           <button
             onClick={() => {
@@ -62,13 +64,11 @@ export function UpdateReadyToast() {
               openUpdateDialog();
             }}
             className="mt-1.5 text-xs font-medium text-primary hover:underline"
-          >
-            What's new
-          </button>
+          >{ui("What's new")}</button>
         </div>
         <button
           onClick={() => setVisibleVersion(null)}
-          aria-label="Dismiss"
+          aria-label={ui("Dismiss")}
           className="shrink-0 rounded p-0.5 text-muted-foreground/60 transition-colors hover:text-foreground"
         >
           <X className="h-3.5 w-3.5" />

@@ -1,9 +1,11 @@
+import { text } from "@/i18n";
+
 // Small formatters for the AI response panel (timer, meeting time, previews).
 
 /** "0.6 s", "12.3 s", then "1:05" past a minute. */
 export function formatDuration(ms: number): string {
   const safe = Math.max(0, ms);
-  if (safe < 60_000) return `${(safe / 1000).toFixed(1)} s`;
+  if (safe < 60_000) return text("{duration} s", { duration: (safe / 1000).toFixed(1) }, "meeting.{duration} s");
   const secs = Math.floor(safe / 1000);
   return `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
 }
@@ -27,8 +29,10 @@ export function previewLine(content: string): string {
 export function linesLabel(newLines: number | null, sessionKey: string | null): string | null {
   if (newLines == null) return null;
   if (sessionKey) {
-    if (newLines === 0) return "no new transcript since last answer";
-    return `${newLines} new transcript ${newLines === 1 ? "line" : "lines"} sent`;
+    if (newLines === 0) return text("no new transcript since last answer", undefined, "meeting.no new transcript since last answer");
+    const label = newLines === 1 ? "{count} new transcript line sent" : "{count} new transcript lines sent";
+    return text(label, { count: newLines }, `meeting.${label}`);
   }
-  return `${newLines} transcript ${newLines === 1 ? "line" : "lines"}`;
+  const label = newLines === 1 ? "{count} transcript line" : "{count} transcript lines";
+  return text(label, { count: newLines }, `meeting.${label}`);
 }

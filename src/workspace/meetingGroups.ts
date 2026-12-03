@@ -1,4 +1,4 @@
-import type { MeetingSummary } from "../lib/types";
+import type { MeetingSummary, InterfaceLocale } from "../lib/types";
 import { getDateGroup } from "../lib/utils";
 
 export interface MeetingGroup {
@@ -52,11 +52,11 @@ export function filterMeetings(list: MeetingSummary[], filter: MeetingFilter, fa
  * When a meeting happened, quietly: the time for today and yesterday (the date
  * group already says which), else "15 Nov", with the year only when it is not this one.
  */
-export function formatMeetingWhen(iso: string, now: Date = new Date()): string {
+export function formatMeetingWhen(iso: string, now: Date = new Date(), locale: InterfaceLocale = "en"): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
   const day = (x: Date) => Date.UTC(x.getFullYear(), x.getMonth(), x.getDate()) / 86400000;
-  if (day(now) - day(d) <= 1) return d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+  if (day(now) - day(d) <= 1) return d.toLocaleTimeString(locale === "zh-CN" ? locale : undefined, { hour: "2-digit", minute: "2-digit" });
   const withYear = d.getFullYear() !== now.getFullYear();
-  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", ...(withYear ? { year: "numeric" } : {}) });
+  return d.toLocaleDateString(locale === "zh-CN" ? locale : "en-GB", { day: "numeric", month: "short", ...(withYear ? { year: "numeric" } : {}) });
 }

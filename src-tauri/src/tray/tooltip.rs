@@ -21,6 +21,26 @@ pub fn build_tooltip(
     custom_text: Option<&str>,
 ) -> String {
     use super::TrayState;
+    use crate::interface_locale::is_chinese;
+
+    if is_chinese() {
+        let elapsed = || meeting_start.map(format_elapsed).unwrap_or_else(|| "00:00".into());
+        return match state {
+            TrayState::Idle => match custom_text {
+                Some(detail) => format!("NexQ — 待机 · {detail}"),
+                None => "NexQ — 待机".into(),
+            },
+            TrayState::Muted => format!("NexQ — 会议进行中（麦克风已静音）· 已持续 {}", elapsed()),
+            TrayState::Recording if is_muted => format!("NexQ — 会议进行中（麦克风已静音）· 已持续 {}", elapsed()),
+            TrayState::Recording => format!("NexQ — 会议进行中 · 已持续 {}", elapsed()),
+            TrayState::Stealth => format!("NexQ — 会议进行中（悬浮窗已隐藏）· 已持续 {}", elapsed()),
+            TrayState::AiProcessing => "NexQ — AI 正在处理…".into(),
+            TrayState::Indexing => match custom_text {
+                Some(detail) => format!("NexQ — {detail}"),
+                None => "NexQ — 正在为文件建立索引…".into(),
+            },
+        };
+    }
 
     match state {
         TrayState::Idle => {

@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useState } from "react";
 import { FileWarning, X } from "lucide-react";
 import { getDbIntegrity } from "../lib/ipc";
@@ -23,6 +24,7 @@ export function damageText(f: DbIntegrityFinding): { title: string; lines: strin
  * for this run; it returns on the next start while the damage is still there.
  */
 export function DatabaseDamageNotice() {
+  const ui = useT("shared");
   const [finding, setFinding] = useState<DbIntegrityFinding | null>(null);
   const [closed, setClosed] = useState(false);
 
@@ -62,7 +64,7 @@ export function DatabaseDamageNotice() {
         </div>
         <button
           onClick={() => setClosed(true)}
-          aria-label="Close"
+          aria-label={ui("Close")}
           className="rounded p-0.5 text-muted-foreground hover:text-foreground focus-visible:outline-2"
         >
           <X className="h-3.5 w-3.5" />

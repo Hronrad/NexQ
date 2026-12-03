@@ -179,3 +179,33 @@ pub async fn rebuild_tray_menu(
 
     Ok(())
 }
+
+/// Repaint native menu and tooltip text without touching meeting or recording state.
+pub(crate) fn refresh_language(app: &AppHandle) {
+    let state = app.state::<AppState>();
+    let Some(tray) = app.tray_by_id("main") else {
+        return;
+    };
+    let meeting = state.meeting_active.load(std::sync::atomic::Ordering::Relaxed);
+    let menu = if meeting {
+        crate::tray::menu::build_meeting_menu(app)
+    } else {
+        crate::tray::menu::build_idle_menu(app)
+    };
+    if let Ok(menu) = menu {
+        let _ = tray.set_menu(Some(menu));
+    }
+    let tooltip = state.tray_manager.lock().ok().and_then(|manager| {
+        manager.as_ref().map(|manager| {
+            tooltip::build_tooltip(
+                manager.current_state,
+                manager.meeting_start_time,
+                manager.is_muted,
+                manager.custom_tooltip.as_deref(),
+            )
+        })
+    });
+    if let Some(tooltip) = tooltip {
+        let _ = tray.set_tooltip(Some(tooltip));
+    }
+}

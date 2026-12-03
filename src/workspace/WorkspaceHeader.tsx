@@ -1,3 +1,5 @@
+import { workspaceDisplayName } from "./locale";
+import { useT } from "@/i18n";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { ChevronDown, Library, Loader2, PencilLine, Play, Radio } from "lucide-react";
 import { MeetingWave, VoiceprintMark, type WaveMeeting } from "../voiceprint";
@@ -33,10 +35,11 @@ export function startHint(remembered: { audioMode: string; scenario: string } | 
 
 /** One recipe for both Start meeting buttons: md in the bar, lg in the full header. */
 function StartButton({ starting, onStart, small }: { starting: boolean; onStart: () => void; small?: boolean }) {
+  const tUi = useT("workspace");
   return (
     <Button variant="primary" size={small ? "md" : "lg"} onClick={onStart} disabled={starting} aria-busy={starting}>
       {starting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Play className="h-4 w-4" fill="currentColor" aria-hidden="true" />}
-      {starting ? "Starting" : "Start meeting"}
+      {starting ? tUi("Starting") : tUi("Start meeting")}
     </Button>
   );
 }
@@ -79,6 +82,7 @@ export interface WorkspaceHeaderProps {
  * Both layers are always there; the one out of view is hidden from the keyboard and screen readers.
  */
 export function WorkspaceHeader(p: WorkspaceHeaderProps) {
+  const tUi = useT("workspace");
   const remembered = useConfigStore((s) => s.rememberedMeetingSetup);
   const { workspace } = p;
   const iconsOnly = p.width < HEADER_ICONS_BELOW;
@@ -111,30 +115,30 @@ export function WorkspaceHeader(p: WorkspaceHeaderProps) {
   const open = (id: string) => !id.startsWith(AGG_PREFIX) && p.onOpenMeeting(id);
 
   const crumbs = (
-    <nav aria-label="Breadcrumb" className={cn("ui-meta flex min-w-0 items-center gap-1 overflow-hidden text-muted-foreground", p.collapsing ? "shrink" : "flex-1")}>
+    <nav aria-label={tUi("Breadcrumb")} className={cn("ui-meta flex min-w-0 items-center gap-1 overflow-hidden text-muted-foreground", p.collapsing ? "shrink" : "flex-1")}>
       {!nameOnly && (
         <>
           <Button variant="ghost" size="sm" onClick={p.onGoAll} className="px-1.5">
-            Workspaces
+            {tUi("Workspaces")}
           </Button>
           <span aria-hidden="true" className="shrink-0">
             /
           </span>
         </>
       )}
-      <Tooltip content={workspace.name}>
+      <Tooltip content={workspaceDisplayName(workspace)}>
         {/* Buttons do not shrink by default: this one must, or a long name runs under the tools. */}
         <Button
           variant="ghost"
           size="sm"
           onClick={p.onSwitch}
           aria-haspopup="dialog"
-          aria-label={`${workspace.name}, switch workspace (${formatShortcut(SWITCHER_SHORTCUT)})`}
+          aria-label={tUi("{name}, switch workspace ({value})", { name: workspaceDisplayName(workspace), value: formatShortcut(SWITCHER_SHORTCUT) })}
           className="min-w-0 shrink overflow-hidden px-1.5 text-foreground"
         >
           <VoiceprintMark id={workspace.id} hue={workspace.color} size={13} />
           <span dir="auto" className="min-w-0 truncate">
-            {workspace.name}
+            {workspaceDisplayName(workspace)}
           </span>
           <ChevronDown className="h-3 w-3 shrink-0" aria-hidden="true" />
         </Button>
@@ -147,32 +151,32 @@ export function WorkspaceHeader(p: WorkspaceHeaderProps) {
       {p.live && (
         <span className="ui-meta inline-flex items-center gap-1.5 px-1 text-success">
           <Radio className="h-3 w-3" aria-hidden="true" />
-          {iconsOnly ? <span className="sr-only">Live</span> : "Live"}
+          {iconsOnly ? <span className="sr-only">{tUi("Live")}</span> : tUi("Live")}
         </span>
       )}
       {iconsOnly ? (
         <Tooltip content="Edit workspace">
-          <IconButton aria-label="Edit workspace" onClick={p.onEdit}>
+          <IconButton aria-label={tUi("Edit workspace")} onClick={p.onEdit}>
             <PencilLine className="h-3.5 w-3.5" aria-hidden="true" />
           </IconButton>
         </Tooltip>
       ) : (
         <Button variant="ghost" onClick={p.onEdit}>
           <PencilLine className="h-3.5 w-3.5" aria-hidden="true" />
-          Edit workspace
+          {tUi("Edit workspace")}
         </Button>
       )}
       {p.showLibraryToggle &&
         (iconsOnly ? (
           <Tooltip content="Library">
-            <IconButton aria-label="Library" onClick={p.onToggleLibrary}>
+            <IconButton aria-label={tUi("Library")} onClick={p.onToggleLibrary}>
               <Library className="h-3.5 w-3.5" aria-hidden="true" />
             </IconButton>
           </Tooltip>
         ) : (
           <Button variant="ghost" onClick={p.onToggleLibrary}>
             <Library className="h-3.5 w-3.5" aria-hidden="true" />
-            Library
+            {tUi("Library")}
           </Button>
         ))}
     </div>
@@ -183,7 +187,7 @@ export function WorkspaceHeader(p: WorkspaceHeaderProps) {
   const count = (
     <Tooltip content="Each bar is one meeting, as long as it ran.">
       <span tabIndex={0} className="ui-meta inline-block rounded text-muted-foreground outline-none ui-focus ui-focus-sm">
-        {p.total} {p.total === 1 ? "meeting" : "meetings"}
+        {p.total} {p.total === 1 ? tUi("meeting") : tUi("meetings")}
       </span>
     </Tooltip>
   );
@@ -210,7 +214,7 @@ export function WorkspaceHeader(p: WorkspaceHeaderProps) {
 
   const chevron = p.collapsing && (
     <Tooltip content={expanded ? "Collapse the header" : "Show the full header"}>
-      <IconButton aria-label={expanded ? "Collapse the header" : "Expand the header"} aria-expanded={expanded} onClick={p.onToggle}>
+      <IconButton aria-label={expanded ? tUi("Collapse the header") : tUi("Expand the header")} aria-expanded={expanded} onClick={p.onToggle}>
         <ChevronDown className={cn("h-3.5 w-3.5 transition-transform duration-200 ease-settle motion-reduce:transition-none", expanded && "rotate-180")} aria-hidden="true" />
       </IconButton>
     </Tooltip>
@@ -228,7 +232,7 @@ export function WorkspaceHeader(p: WorkspaceHeaderProps) {
           <div className="flex min-w-0 items-center gap-3">
             <VoiceprintMark id={workspace.id} hue={workspace.color} size={26} />
             <h1 dir="auto" className="ui-title min-w-0 truncate text-foreground">
-              {workspace.name}
+              {workspaceDisplayName(workspace)}
             </h1>
           </div>
           {workspace.description && <p className="ui-body ui-measure mt-1.5 text-muted-foreground">{workspace.description}</p>}
@@ -247,21 +251,21 @@ export function WorkspaceHeader(p: WorkspaceHeaderProps) {
               <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5">
                 <Tooltip content="Each bar is one meeting, as long as it ran.">
                   <span tabIndex={0} className="ui-meta inline-block rounded text-muted-foreground outline-none ui-focus ui-focus-sm">
-                    {p.total} {p.total === 1 ? "meeting" : "meetings"}
+                    {p.total} {p.total === 1 ? tUi("meeting") : tUi("meetings")}
                   </span>
                 </Tooltip>
                 <StatsLine workspaceId={workspace.id} />
               </div>
             </>
           ) : (
-            <p className="ui-meta text-muted-foreground">No meetings yet. Each one you hold here becomes a bar.</p>
+            <p className="ui-meta text-muted-foreground">{tUi("No meetings yet. Each one you hold here becomes a bar.")}</p>
           )}
         </div>
         {tools}
       </div>
       {p.unavailable && (
         <p className="ui-meta mt-3 rounded-lg bg-accent px-3 py-2 text-foreground" role="note">
-          Workspaces aren't available right now. Everything is in General, and NexQ works as before.
+          {tUi("Workspaces aren't available right now. Everything is in General, and NexQ works as before.")}
         </p>
       )}
     </div>

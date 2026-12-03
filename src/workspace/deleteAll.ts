@@ -1,3 +1,4 @@
+import { workspaceText } from "./locale";
 import { deleteMeeting, deleteWorkspaceMeetings, listWorkspaceMeetings } from "../lib/ipc";
 
 export interface DeleteAllResult {
@@ -69,8 +70,16 @@ export async function deleteAllInWorkspace(workspaceId: string, expected: number
 
 /** One line for the person: exact numbers, never "all deleted" when some were not. */
 export function describeDeleteAll(r: DeleteAllResult): string {
-  const n = (c: number) => `${c} ${c === 1 ? "meeting" : "meetings"}`;
-  if (r.failed === 0 && r.deleted > 0) return `Deleted ${n(r.deleted)}`;
-  if (r.deleted === 0 && r.failed === 0) return "There was nothing to delete";
-  return `Deleted ${r.deleted} of ${n(Math.max(r.expected, r.deleted + r.failed))}. ${r.failed} could not be deleted.`;
+  if (r.failed === 0 && r.deleted > 0) return workspaceText(
+    r.deleted === 1 ? "Deleted {count} meeting" : "Deleted {count} meetings",
+    { count: r.deleted },
+  );
+  if (r.deleted === 0 && r.failed === 0) return workspaceText("There was nothing to delete");
+  const count = Math.max(r.expected, r.deleted + r.failed);
+  return workspaceText(
+    count === 1
+      ? "Deleted {deleted} of {count} meeting. {failed} could not be deleted."
+      : "Deleted {deleted} of {count} meetings. {failed} could not be deleted.",
+    { deleted: r.deleted, count, failed: r.failed },
+  );
 }

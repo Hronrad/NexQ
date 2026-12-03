@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { cn } from "../lib/utils";
@@ -42,6 +43,7 @@ export function Select({
   className,
   emptyText = "Nothing matches",
 }: SelectProps) {
+  const ui = useT("shared");
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -205,7 +207,7 @@ export function Select({
                   setActive(0);
                 }}
                 onKeyDown={onKey}
-                placeholder="Filter"
+                placeholder={ui("Filter")}
                 className="ui-body mb-1 h-8 w-full rounded-lg border border-border bg-transparent px-2.5 outline-none ui-focus placeholder:text-muted-foreground"
               />
             )}

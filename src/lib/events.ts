@@ -5,6 +5,7 @@
 import { emit, listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { NOTES_UPDATE_EVENT } from "./hotkeys";
 import type {
+  InterfaceLanguageState,
   BriefSettings, BriefSheetEvent, MemorySettings, BriefState, NotetakerSettings, MemoryChangedEvent, NotetakerDocEvent, NotetakerState,
   WorkspaceChatActivityEvent, WorkspaceChatApprovalEvent, WorkspaceChatApprovalClosedEvent, WorkspaceChatApprovalRefusedEvent, WorkspaceChatContextEvent, WorkspaceChatEndEvent,
   WorkspaceChatErrorEvent, WorkspaceChatStartEvent, WorkspaceChatTokenEvent, WorkspaceIndexProgressEvent,
@@ -590,4 +591,8 @@ export { NOTES_UPDATE_EVENT };
 export function onNotesUpdateRequested(handler: () => void): () => void {
   window.addEventListener(NOTES_UPDATE_EVENT, handler);
   return () => window.removeEventListener(NOTES_UPDATE_EVENT, handler);
+}
+
+export function onInterfaceLanguageChanged(handler: (state: InterfaceLanguageState) => void): Promise<UnlistenFn> {
+  return listen<InterfaceLanguageState>("interface-language-changed", (event) => handler(event.payload));
 }

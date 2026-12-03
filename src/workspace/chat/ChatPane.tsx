@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useWorkspaceChat, useChatPreview } from "../../hooks/useWorkspaceChat";
 import { useMeetingStore } from "../../stores/meetingStore";
@@ -32,6 +33,7 @@ const openProviderSettings = () => useMeetingStore.getState().openSettings("llm"
  * (the store holds them), two chats can write at once, and nothing fails silently.
  */
 export function ChatPane({ workspaceId, startAction, topInset = 0, onOpenMeeting, onOpenItem, className }: ChatPaneProps) {
+  const tUi = useT("workspace");
   const store = useWorkspaceChatStore;
   const root = useRef<HTMLDivElement | null>(null);
   const [wide, setWide] = useState(true);
@@ -167,15 +169,15 @@ export function ChatPane({ workspaceId, startAction, topInset = 0, onOpenMeeting
   const waitingForOther = meetingActive && view.anyBusy && !writing;
 
   return (
-    <div ref={root} className={cn("flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background", className)} data-workspace-chat role="region" aria-label="Workspace chat">
+    <div ref={root} className={cn("flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background", className)} data-workspace-chat role="region" aria-label={tUi("Workspace chat")}>
       <ChatAnnouncer chatId={chatId} />
       <ChatSwitcher workspaceId={workspaceId} chats={view.chats} chat={chat} busyIds={busyList} />
 
       {view.error && (
         <div role="alert" className={cn(COLUMN, "ui-body flex items-center gap-3 px-5 py-2 text-foreground")}>
-          <span className="min-w-0 flex-1">Couldn't load the chats: {view.error}</span>
+          <span className="min-w-0 flex-1">{tUi("Couldn't load the chats:") + " "}{view.error}</span>
           <button type="button" onClick={() => void store.getState().loadChats(workspaceId)} className="ui-meta rounded px-2 py-1 font-medium underline underline-offset-2 outline-none ui-focus ui-focus-sm">
-            Try again
+            {tUi("Try again")}
           </button>
         </div>
       )}
@@ -191,9 +193,9 @@ export function ChatPane({ workspaceId, startAction, topInset = 0, onOpenMeeting
         </div>
       ) : session.loadError ? (
         <div role="alert" className={cn(COLUMN, "ui-body flex-1 px-5 py-6 text-foreground")}>
-          Couldn't open this chat: {session.loadError}{" "}
+          {tUi("Couldn't open this chat:") + " "}{session.loadError}{" "}
           <button type="button" onClick={() => chatId && void store.getState().loadMessages(chatId)} className="rounded font-medium underline underline-offset-2 outline-none ui-focus ui-focus-sm">
-            Try again
+            {tUi("Try again")}
           </button>
         </div>
       ) : chatId ? (

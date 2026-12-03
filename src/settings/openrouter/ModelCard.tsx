@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import type { OpenRouterModel } from "../../lib/types";
 import { Star } from "lucide-react";
 
@@ -55,6 +56,7 @@ export function ModelCard({
   onSelect,
   onToggleFavorite,
 }: ModelCardProps) {
+  const t = useT();
   const meetingCost = estimateMeetingCost(model.pricing);
   const goodForMeetings = isGoodForMeetings(model);
 
@@ -92,19 +94,13 @@ export function ModelCard({
           {model.provider_name}
         </span>
         {isNew(model.created) && (
-          <span className="text-[9px] px-1.5 py-px rounded bg-emerald-500/12 text-emerald-500 shrink-0">
-            NEW
-          </span>
+          <span className="text-[9px] px-1.5 py-px rounded bg-emerald-500/12 text-emerald-500 shrink-0">{t("NEW")}</span>
         )}
         {model.is_free && (
-          <span className="text-[9px] px-1.5 py-px rounded bg-green-500/15 text-green-500 font-semibold shrink-0">
-            FREE
-          </span>
+          <span className="text-[9px] px-1.5 py-px rounded bg-green-500/15 text-green-500 font-semibold shrink-0">{t("FREE")}</span>
         )}
         {goodForMeetings && (
-          <span className="text-[9px] px-1.5 py-px rounded bg-primary/12 text-primary shrink-0">
-            Good for meetings
-          </span>
+          <span className="text-[9px] px-1.5 py-px rounded bg-primary/12 text-primary shrink-0">{t("Good for meetings")}</span>
         )}
         <div className="ml-auto flex gap-1 shrink-0">
           {model.supports_tools && (
@@ -113,14 +109,10 @@ export function ModelCard({
             </span>
           )}
           {model.supports_reasoning && (
-            <span className="text-[9px] px-1.5 py-px rounded bg-emerald-500/12 text-emerald-500">
-              reasoning
-            </span>
+            <span className="text-[9px] px-1.5 py-px rounded bg-emerald-500/12 text-emerald-500">{t("reasoning")}</span>
           )}
           {model.supports_web_search && (
-            <span className="text-[9px] px-1.5 py-px rounded bg-pink-500/12 text-pink-500">
-              web
-            </span>
+            <span className="text-[9px] px-1.5 py-px rounded bg-pink-500/12 text-pink-500">{t("web")}</span>
           )}
         </div>
       </div>
@@ -133,7 +125,7 @@ export function ModelCard({
       {/* Row 3: Stats */}
       <div className="flex items-center gap-3.5 text-[11px] text-muted-foreground/65">
         {model.is_free ? (
-          <span className="text-green-500 font-semibold">Free</span>
+          <span className="text-green-500 font-semibold">{t("Free")}</span>
         ) : (
           <>
             <span>
@@ -160,7 +152,7 @@ export function ModelCard({
         )}
         <span className="ml-auto text-[10px]">
           {model.is_free ? (
-            <span className="text-green-500 font-medium">Free / meeting</span>
+            <span className="text-green-500 font-medium">{t("Free / meeting")}</span>
           ) : (
             <span className="text-primary font-medium">
               ~${meetingCost < 0.01 ? meetingCost.toFixed(4) : meetingCost.toFixed(2)} / meeting

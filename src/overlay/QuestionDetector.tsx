@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useRef, useCallback } from "react";
 import { useElementSize, NARROW_CARD_PX } from "./useElementSize";
 import { HelpCircle, Sparkles, Check, Clock, X } from "lucide-react";
@@ -143,6 +144,7 @@ export function QuestionPanel() {
 }
 
 export function QuestionDetector() {
+  const tr = useT("meeting");
   const questions = useQuestionStore((s) => s.questions);
   const addQuestion = useQuestionStore((s) => s.addQuestion);
   const justMountedRef = useRef(true);
@@ -222,9 +224,9 @@ export function QuestionDetector() {
     runYourAction("Assist", question.text).catch((err) => {
       // No answer came, so it stays a card to click.
       useQuestionStore.getState().holdBack(question.segmentId, question.text);
-      showToast(String(err).includes(REFUSED) ? "Another answer is still running" : "Couldn't generate AI response", "error");
+      showToast(String(err).includes(REFUSED) ? tr("Another answer is still running") : tr("Couldn't generate AI response"), "error");
     });
-  }, [questions]);
+  }, [questions, tr]);
 
   const handleDismiss = useCallback((index: number, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -256,7 +258,7 @@ export function QuestionDetector() {
   const narrow = card.w > 0 && card.w < NARROW_CARD_PX;
 
   return (
-    <div className="flex flex-col gap-2.5" role="region" aria-label="Detected questions">
+    <div className="flex flex-col gap-2.5" role="region" aria-label={tr("Detected questions")}>
       {/* Latest question — prominent card */}
       <div
         ref={cardRef}
@@ -267,7 +269,7 @@ export function QuestionDetector() {
         onKeyDown={(e) => { if (latest && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); handleAssist(0); } }}
         role={latest ? "button" : undefined}
         tabIndex={latest ? 0 : undefined}
-        aria-label={latest ? `Question: ${latest.text}. ${latest.assisted ? "Answered" : "Click to assist"}` : undefined}
+        aria-label={latest ? tr("Question: {question}. {status}", { question: latest.text, status: tr(latest.assisted ? "Answered" : "Click to assist") }) : undefined}
       >
         <div className="relative mt-0.5 shrink-0" aria-hidden="true">
           <HelpCircle className={`h-5 w-5 transition-colors ${latest ? "text-info" : "text-muted-foreground/50"}`} />
@@ -288,7 +290,7 @@ export function QuestionDetector() {
             </p>
           ) : (
             <p className="text-xs text-muted-foreground/50">
-              Listening for questions from the other party
+              {tr("Listening for questions from the other party")}
             </p>
           )}
         </div>
@@ -297,7 +299,7 @@ export function QuestionDetector() {
           <div className={`flex shrink-0 items-center gap-1 ${narrow ? "basis-full justify-end" : ""}`}>
             <button
               onClick={(e) => { e.stopPropagation(); handleAssist(0); }}
-              aria-label={latest.assisted ? "Already answered" : "Get AI assistance for this question"}
+              aria-label={latest.assisted ? tr("Already answered") : tr("Get AI assistance for this question")}
               className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all duration-150 cursor-pointer ${
                 latest.assisted
                   ? "bg-success/10 border border-success/20 text-success"
@@ -305,14 +307,14 @@ export function QuestionDetector() {
               }`}
             >
               {latest.assisted ? (
-                <><Check className="h-3.5 w-3.5" aria-hidden="true" />Answered</>
+                <><Check className="h-3.5 w-3.5" aria-hidden="true" />{tr("Answered")}</>
               ) : (
-                <><Sparkles className="h-3.5 w-3.5" aria-hidden="true" />Assist</>
+                <><Sparkles className="h-3.5 w-3.5" aria-hidden="true" />{tr("Assist")}</>
               )}
             </button>
             <button
               onClick={(e) => handleDismiss(0, e)}
-              aria-label="Dismiss question"
+              aria-label={tr("Dismiss question")}
               className="rounded-lg p-1.5 text-muted-foreground/30 opacity-0 transition-all duration-150 hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100 cursor-pointer"
             >
               <X className="h-3.5 w-3.5" />
@@ -365,7 +367,7 @@ export function QuestionDetector() {
                 )}
                 <button
                   onClick={(e) => handleDismiss(realIdx, e)}
-                  aria-label="Dismiss question"
+                  aria-label={tr("Dismiss question")}
                   className="rounded p-0.5 text-muted-foreground/0 opacity-0 transition-all duration-150 hover:bg-destructive/10 hover:text-destructive group-hover/q:opacity-100 group-hover/q:text-muted-foreground/30 cursor-pointer"
                 >
                   <X className="h-3 w-3" />

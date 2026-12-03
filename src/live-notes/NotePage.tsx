@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Plus } from "lucide-react";
 import type { NoteBlockType, NoteDoc } from "../lib/types";
@@ -41,6 +42,7 @@ const prefersCalm = () => typeof window !== "undefined" && !!window.matchMedia?.
 
 /** The notes as a set page: topics with a time rule, lead lines, marked items. */
 export function NotePage({ doc, colors, editable, fresh, arrivals, follow = false, jump, actions, windowSize = WINDOW_STEP, className }: NotePageProps) {
+  const tr = useT("meeting");
   const scroller = useRef<HTMLDivElement | null>(null);
   const atBottom = useRef(true);
   const [unseen, setUnseen] = useState(0);
@@ -182,9 +184,9 @@ export function NotePage({ doc, colors, editable, fresh, arrivals, follow = fals
     const key = s.topic?.id ?? `loose-${i}`;
     const draftAtTop = !!draft?.after && (draft.after === s.topic?.id || s.lead.some((b) => b.id === draft.after));
     return (
-      <section key={key} className="ln-topic" aria-label={s.topic ? undefined : "Earlier lines"} data-topic={s.topic?.id}>
+      <section key={key} className="ln-topic" aria-label={s.topic ? undefined : tr("Earlier lines")} data-topic={s.topic?.id}>
         {s.topic && clock && (jump && time != null ? (
-          <button type="button" className="ln-time" tabIndex={tabId === s.topic.id ? 0 : -1} onClick={() => jump(time)} aria-label={`Jump to ${clock} in the transcript`}>
+          <button type="button" className="ln-time" tabIndex={tabId === s.topic.id ? 0 : -1} onClick={() => jump(time)} aria-label={tr("Jump to {time} in the transcript", { time: clock })}>
             {clock}
           </button>
         ) : (
@@ -217,7 +219,7 @@ export function NotePage({ doc, colors, editable, fresh, arrivals, follow = fals
           />
         ))}
         {(s.items.length > 0 || draftAtTop) && (
-          <ul className="ln-list" aria-label={s.topic ? undefined : "Lines"}>
+          <ul className="ln-list" aria-label={s.topic ? undefined : tr("Lines")}>
             {draftAtTop && renderDraftFor(draft!.after!)}
             {s.items.map((b) => (
               <Fragment key={b.id}>
@@ -248,7 +250,7 @@ export function NotePage({ doc, colors, editable, fresh, arrivals, follow = fals
         onScroll={onScroll}
         onKeyDown={onKeyDown}
         role="region"
-        aria-label="Notes"
+        aria-label={tr("Notes")}
         data-testid="note-scroll"
       >
         <div className={cn("ln-page", !colors && "ln-plain")}>
@@ -265,7 +267,7 @@ export function NotePage({ doc, colors, editable, fresh, arrivals, follow = fals
               onClick={() => setDraft({ after: lastBlock?.id ?? null, parent: lastTopic?.id ?? null, type: "bullet" })}
             >
               <Plus className="h-3 w-3" aria-hidden />
-              Add your own line
+              {tr("Add your own line")}
             </button>
           )}
           {draft && draft.after === null && (

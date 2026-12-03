@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useRef } from "react";
 import { Minus, Plus } from "lucide-react";
 import { READING_LIMITS, type ReadingSettings } from "../../stores/talkingPointsStore";
@@ -37,13 +38,14 @@ function Stepper({
   minusDisabled: boolean;
   plusDisabled: boolean;
 }) {
+  const tr = useT("meeting");
   const b =
     "inline-flex h-7 w-7 items-center justify-center rounded-md bg-muted text-foreground outline-none transition-colors hover:bg-accent ui-focus ui-r-md disabled:opacity-40";
   return (
     <div className="flex items-center justify-between gap-3">
       <span className="ui-body">{label}</span>
       <span className="flex items-center gap-2">
-        <button type="button" className={b} aria-label={`Decrease ${label.toLowerCase()}`} disabled={minusDisabled} onClick={onMinus}>
+        <button type="button" className={b} aria-label={tr("Decrease {setting}", { setting: label.toLowerCase() })} disabled={minusDisabled} onClick={onMinus}>
           <Minus className="h-3.5 w-3.5" aria-hidden />
         </button>
         <span
@@ -67,7 +69,7 @@ function Stepper({
         >
           {shown}
         </span>
-        <button type="button" className={b} aria-label={`Increase ${label.toLowerCase()}`} disabled={plusDisabled} onClick={onPlus}>
+        <button type="button" className={b} aria-label={tr("Increase {setting}", { setting: label.toLowerCase() })} disabled={plusDisabled} onClick={onPlus}>
           <Plus className="h-3.5 w-3.5" aria-hidden />
         </button>
       </span>
@@ -79,6 +81,7 @@ const r1 = (n: number) => Math.round(n * 10) / 10;
 
 /** How the note reads: size, spacing, speed, and whether lines are ticked as you say them. */
 export function ReadingSettingsPopover({ reading, onChange, saidItNote, languageNote }: Props) {
+  const tr = useT("meeting");
   const ref = useRef<HTMLDivElement | null>(null);
   const L = READING_LIMITS;
 
@@ -94,7 +97,7 @@ export function ReadingSettingsPopover({ reading, onChange, saidItNote, language
       className="w-80 max-w-full space-y-3 p-3"
     >
       <Stepper
-        label="Text size"
+        label={tr("Text size")}
         value={reading.fontSize}
         min={L.fontSize.min}
         max={L.fontSize.max}
@@ -106,7 +109,7 @@ export function ReadingSettingsPopover({ reading, onChange, saidItNote, language
         onPlus={() => onChange({ fontSize: Math.min(L.fontSize.max, reading.fontSize + L.fontSize.step) })}
       />
       <Stepper
-        label="Line spacing"
+        label={tr("Line spacing")}
         value={reading.lineSpacing}
         min={L.lineSpacing.min}
         max={L.lineSpacing.max}
@@ -118,7 +121,7 @@ export function ReadingSettingsPopover({ reading, onChange, saidItNote, language
         onPlus={() => onChange({ lineSpacing: r1(Math.min(L.lineSpacing.max, reading.lineSpacing + L.lineSpacing.step)) })}
       />
       <Stepper
-        label="Speed"
+        label={tr("Speed")}
         value={reading.wpm}
         min={L.wpm.min}
         max={L.wpm.max}
@@ -129,11 +132,11 @@ export function ReadingSettingsPopover({ reading, onChange, saidItNote, language
         onMinus={() => onChange({ wpm: Math.max(L.wpm.min, reading.wpm - L.wpm.step) })}
         onPlus={() => onChange({ wpm: Math.min(L.wpm.max, reading.wpm + L.wpm.step) })}
       />
-      <p className="ui-meta -mt-1.5 text-muted-foreground">Speed is words a minute, used by auto-scroll.</p>
+      <p className="ui-meta -mt-1.5 text-muted-foreground">{tr("Speed is words a minute, used by auto-scroll.")}</p>
       <Switch
         checked={reading.saidIt}
         onChange={(saidIt) => onChange({ saidIt })}
-        label="Tick what I have said"
+        label={tr("Tick what I have said")}
         description={
           <>
             {saidItNote ?? "Lines settle back as you say them. Click a tick to change it."}
@@ -144,12 +147,12 @@ export function ReadingSettingsPopover({ reading, onChange, saidItNote, language
       <Switch
         checked={reading.suggest}
         onChange={(suggest) => onChange({ suggest })}
-        label="Suggest where I am"
-        description="When you wander to another point, offer a jump instead of moving on its own."
+        label={tr("Suggest where I am")}
+        description={tr("When you wander to another point, offer a jump instead of moving on its own.")}
       />
       <div role="group" aria-labelledby="tp-text-style-label" className="space-y-1.5 pt-1">
-        <p id="tp-text-style-label" className="ui-body font-medium">Text style</p>
-        <p className="ui-meta -mt-0.5 text-muted-foreground">How lines look as you go: what is left, what you passed, what you said.</p>
+        <p id="tp-text-style-label" className="ui-body font-medium">{tr("Text style")}</p>
+        <p className="ui-meta -mt-0.5 text-muted-foreground">{tr("How lines look as you go: what is left, what you passed, what you said.")}</p>
         <TextStylePicker value={reading.textStyle} onChange={(textStyle) => onChange({ textStyle })} />
       </div>
     </div>

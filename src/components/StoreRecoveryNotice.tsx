@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useState } from "react";
 import { FileWarning, X } from "lucide-react";
 import { takeStoreRecovery } from "../lib/ipc";
@@ -30,6 +31,7 @@ const findings = () => (found ??= takeStoreRecovery().then((f) => (Array.isArray
 
 /** Stays until closed: it is about the user's own settings, and shown once. */
 export function StoreRecoveryNotice() {
+  const ui = useT("shared");
   const [items, setItems] = useState<StoreRecovery[]>([]);
 
   useEffect(() => {
@@ -63,7 +65,7 @@ export function StoreRecoveryNotice() {
             found = Promise.resolve([]);
             setItems([]);
           }}
-          aria-label="Close"
+          aria-label={ui("Close")}
           className="rounded p-0.5 text-muted-foreground hover:text-foreground focus-visible:outline-2"
         >
           <X className="h-3.5 w-3.5" />

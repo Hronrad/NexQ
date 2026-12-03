@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useId, useState } from "react";
 import { ChevronDown, Loader2, Pencil, Wrench, X } from "lucide-react";
 import type { McpServer } from "../lib/types";
@@ -33,6 +34,7 @@ function statusOf(server: McpServer, checking: boolean): { text: string; tone: "
 }
 
 export function McpServerCard({ server, checking, onToggle, onCheck, onEdit, onRemove, onToolToggle, autoOpen = false }: McpServerCardProps) {
+  const tUi = useT("workspace");
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (autoOpen) setOpen(true);
@@ -78,7 +80,7 @@ export function McpServerCard({ server, checking, onToggle, onCheck, onEdit, onR
             disabled={cantEnable}
             onChange={onToggle}
             describedBy={statusId}
-            label={`Use ${server.label}`}
+            label={tUi("Use {label}", { label: server.label })}
           />
         </div>
       </div>
@@ -90,16 +92,16 @@ export function McpServerCard({ server, checking, onToggle, onCheck, onEdit, onR
           disabled={checking || server.needs_sign_in}
           className="cursor-pointer rounded-md border border-border/50 px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-accent/40 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          Check
+          {tUi("Check")}
         </button>
         <button
           type="button"
           onClick={onEdit}
-          aria-label={`Edit ${server.label}`}
+          aria-label={tUi("Edit {label}", { label: server.label })}
           className="flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground"
         >
           <Pencil className="h-3 w-3" />
-          Edit
+          {tUi("Edit")}
         </button>
         <button
           type="button"
@@ -110,12 +112,12 @@ export function McpServerCard({ server, checking, onToggle, onCheck, onEdit, onR
               setTimeout(() => setConfirmRemove(false), 3000);
             }
           }}
-          aria-label={confirmRemove ? `Confirm removing ${server.label}` : `Remove ${server.label}`}
+          aria-label={confirmRemove ? tUi("Confirm removing {label}", { label: server.label }) : tUi("Remove {label}", { label: server.label })}
           className={`flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-xs transition-colors ${
             confirmRemove ? "bg-destructive/15 text-destructive" : "text-muted-foreground hover:bg-accent/40 hover:text-foreground"
           }`}
         >
-          {confirmRemove ? "Remove?" : <><X className="h-3 w-3" />Remove</>}
+          {confirmRemove ? tUi("Remove?") : <><X className="h-3 w-3" />{tUi("Remove")}</>}
         </button>
         {server.tools.length > 0 && (
           <button
@@ -126,7 +128,7 @@ export function McpServerCard({ server, checking, onToggle, onCheck, onEdit, onR
             className="ml-auto flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground"
           >
             <span>
-              {allowed} of {server.tools.length} tools allowed
+              {allowed}{" " + tUi("of") + " "}{server.tools.length}{" " + tUi("tools allowed")}
             </span>
             <ChevronDown className={`h-3 w-3 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
           </button>
@@ -138,7 +140,7 @@ export function McpServerCard({ server, checking, onToggle, onCheck, onEdit, onR
           {server.tools.map((t) => (
             <li key={t.name} className="flex items-center justify-between gap-3 rounded-md px-2 py-1 hover:bg-accent/20">
               <span className="truncate font-mono text-xs text-foreground/90">{t.name}</span>
-              <SourceSwitch checked={t.allowed} onChange={(next) => onToolToggle(t.name, next)} label={`Allow ${t.name}`} />
+              <SourceSwitch checked={t.allowed} onChange={(next) => onToolToggle(t.name, next)} label={tUi("Allow {name}", { name: t.name })} />
             </li>
           ))}
         </ul>

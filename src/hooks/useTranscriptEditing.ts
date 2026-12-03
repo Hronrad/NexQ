@@ -1,3 +1,4 @@
+import { text as interfaceText } from "@/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { MergedSegment } from "../lib/mergeSegments";
 import type { RowEditing } from "../launcher/meeting-details/TranscriptRow";
@@ -142,7 +143,7 @@ export function useTranscriptEditing({ meetingId, transcript, setTranscript, ena
       } catch (err) {
         console.error("[transcript] edit failed:", err);
         setTranscript((lines) => applyChanges(lines, before));
-        showToast("Couldn't save that change. The line is as it was.", "error");
+        showToast(interfaceText("Couldn't save that change. The line is as it was.", undefined, "shared.Couldn't save that change. The line is as it was."), "error");
       }
     },
     [setTranscript, scheduleReindex],
@@ -203,7 +204,7 @@ export function useTranscriptEditing({ meetingId, transcript, setTranscript, ena
     } catch (err) {
       console.error("[transcript] restore all failed:", err);
       setTranscript(() => before);
-      showToast("Couldn't restore the original transcript.", "error");
+      showToast(interfaceText("Couldn't restore the original transcript.", undefined, "shared.Couldn't restore the original transcript."), "error");
     }
   }, [setTranscript]);
 

@@ -1,3 +1,5 @@
+import { workspaceDisplayName } from "./locale";
+import { useT } from "@/i18n";
 import { useMemo, useState } from "react";
 import { useRovingRows } from "./roving";
 import { Archive, Inbox, LayoutList, MoreHorizontal, Pin, Plus, MessagesSquare } from "lucide-react";
@@ -11,6 +13,7 @@ import { MeetingList } from "./MeetingList";
 import { useUnfiledCount } from "./unfiled";
 
 function WorkspaceRow({ workspace, active, onOpen }: { workspace: WorkspaceSummary; active: boolean; onOpen: () => void }) {
+  const tUi = useT("workspace");
   const actions = useWorkspaceActions();
   return (
     <li data-rove-row className={cn("group relative", workspace.archived && "opacity-70")}>
@@ -24,8 +27,8 @@ function WorkspaceRow({ workspace, active, onOpen }: { workspace: WorkspaceSumma
         )}
       >
         <VoiceprintMark id={workspace.id} hue={workspace.color} size={18} />
-        <span className={cn("ui-body min-w-0 flex-1 truncate", active ? "font-semibold" : "font-medium")}>{workspace.name}</span>
-        {workspace.pinned && <Pin className="h-3 w-3 shrink-0 text-muted-foreground" aria-label="Pinned" />}
+        <span className={cn("ui-body min-w-0 flex-1 truncate", active ? "font-semibold" : "font-medium")}>{workspaceDisplayName(workspace)}</span>
+        {workspace.pinned && <Pin className="h-3 w-3 shrink-0 text-muted-foreground" aria-label={tUi("Pinned")} />}
       </button>
       <span
         className="ui-meta pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 tabular-nums text-muted-foreground transition-opacity group-focus-within:opacity-0 group-hover:opacity-0"
@@ -35,11 +38,11 @@ function WorkspaceRow({ workspace, active, onOpen }: { workspace: WorkspaceSumma
       </span>
       <div className="absolute right-1 top-1/2 -translate-y-1/2 opacity-0 transition-opacity focus-within:opacity-100 group-focus-within:opacity-100 group-hover:opacity-100">
         <Menu
-          label={`${workspace.name} actions`}
+          label={tUi("{name} actions", { name: workspaceDisplayName(workspace) })}
           items={actions.menuFor(workspace)}
           align="end"
           renderTrigger={(props) => (
-            <IconButton {...props}  aria-label={`Actions for ${workspace.name}`}>
+            <IconButton {...props}  aria-label={tUi("Actions for {name}", { name: workspaceDisplayName(workspace) })}>
               <MoreHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
             </IconButton>
           )}
@@ -66,6 +69,7 @@ export function WorkspaceRail({
   meetingQuery: string;
   onMeetingQuery: (q: string) => void;
 }) {
+  const tUi = useT("workspace");
   const workspaces = useWorkspaceStore((s) => s.workspaces);
   const openId = useWorkspaceStore((s) => s.openId);
   const view = useWorkspaceStore((s) => s.view);
@@ -84,17 +88,17 @@ export function WorkspaceRail({
 
   if (narrow) {
     return (
-      <nav aria-label="Workspaces" className="flex h-full flex-col items-center gap-1 overflow-y-auto py-3">
+      <nav aria-label={tUi("Workspaces")} className="flex h-full flex-col items-center gap-1 overflow-y-auto py-3">
         {rows
           .filter((w) => !w.archived)
           .map((w) => {
             const active = view === "home" && w.id === openId;
             return (
-              <Tooltip key={w.id} content={w.name}>
+              <Tooltip key={w.id} content={workspaceDisplayName(w)}>
                 <button
                   type="button"
                   onClick={() => openWorkspace(w.id)}
-                  aria-label={w.name}
+                  aria-label={workspaceDisplayName(w)}
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "flex h-9 w-10 items-center justify-center rounded-lg outline-none transition-colors ui-focus ui-r-lg",
@@ -108,24 +112,24 @@ export function WorkspaceRail({
           })}
         <div className="mt-1 flex flex-col items-center gap-1 border-t border-border pt-2">
           <Tooltip content="New workspace">
-            <IconButton onClick={actions.create}  aria-label="New workspace">
+            <IconButton onClick={actions.create}  aria-label={tUi("New workspace")}>
               <Plus className="h-4 w-4" aria-hidden="true" />
             </IconButton>
           </Tooltip>
           {unfiled > 0 && (
-            <Tooltip content={`Not filed, ${unfiled}`}>
-              <IconButton onClick={() => setView("unfiled")} aria-label={`Not filed, ${unfiled}`} aria-current={view === "unfiled" ? "page" : undefined}>
+            <Tooltip content={tUi("Not filed, {unfiled}", { unfiled })}>
+              <IconButton onClick={() => setView("unfiled")} aria-label={tUi("Not filed, {unfiled}", { unfiled })} aria-current={view === "unfiled" ? "page" : undefined}>
                 <Inbox className="h-4 w-4" aria-hidden="true" />
               </IconButton>
             </Tooltip>
           )}
           <Tooltip content="All workspaces">
-            <IconButton onClick={() => setView("all")}  aria-label="All workspaces" aria-current={view === "all" ? "page" : undefined}>
+            <IconButton onClick={() => setView("all")}  aria-label={tUi("All workspaces")} aria-current={view === "all" ? "page" : undefined}>
               <LayoutList className="h-4 w-4" aria-hidden="true" />
             </IconButton>
           </Tooltip>
-          <Tooltip content={`Meetings in ${open?.name ?? "General"}`}>
-            <IconButton onClick={onShowMeetings}  aria-label={`Meetings in ${open?.name ?? "General"}`}>
+          <Tooltip content={tUi("Meetings in {value}", { value: open ? workspaceDisplayName(open) : tUi("General") })}>
+            <IconButton onClick={onShowMeetings}  aria-label={tUi("Meetings in {value}", { value: open ? workspaceDisplayName(open) : tUi("General") })}>
               <MessagesSquare className="h-4 w-4" aria-hidden="true" />
             </IconButton>
           </Tooltip>
@@ -136,9 +140,9 @@ export function WorkspaceRail({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <nav ref={setNavEl} aria-label="Workspaces" className="flex max-h-[34%] shrink-0 flex-col border-b border-border">
+      <nav ref={setNavEl} aria-label={tUi("Workspaces")} className="flex max-h-[34%] shrink-0 flex-col border-b border-border">
         <div className="flex items-center justify-between px-4 pb-1 pt-3">
-          <h2 className="ui-section text-foreground">Workspaces</h2>
+          <h2 className="ui-section text-foreground">{tUi("Workspaces")}</h2>
           <div className="flex items-center gap-0.5">
             <button
               type="button"
@@ -146,10 +150,10 @@ export function WorkspaceRail({
               className="ui-meta rounded-md px-1.5 py-1 font-medium text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground ui-focus ui-r-md"
               aria-current={view === "all" ? "page" : undefined}
             >
-              See all
+              {tUi("See all")}
             </button>
             <Tooltip content="New workspace">
-              <IconButton onClick={actions.create}  aria-label="New workspace">
+              <IconButton onClick={actions.create}  aria-label={tUi("New workspace")}>
                 <Plus className="h-4 w-4" aria-hidden="true" />
               </IconButton>
             </Tooltip>
@@ -174,7 +178,7 @@ export function WorkspaceRail({
               )}
             >
               <Inbox className="h-[18px] w-[18px] shrink-0 text-muted-foreground" aria-hidden="true" />
-              <span className="ui-body min-w-0 flex-1 truncate font-medium">Not filed</span>
+              <span className="ui-body min-w-0 flex-1 truncate font-medium">{tUi("Not filed")}</span>
               <span className="ui-meta tabular-nums text-muted-foreground">{unfiled}</span>
             </button>
           </div>
@@ -187,7 +191,7 @@ export function WorkspaceRail({
             className="ui-meta mx-2 mb-2 flex items-center gap-1.5 rounded-md px-2 py-1 text-left text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground ui-focus ui-r-md"
           >
             <Archive className="h-3 w-3" aria-hidden="true" />
-            {showArchived ? "Hide archived" : `Show archived (${archivedCount})`}
+            {showArchived ? tUi("Hide archived") : tUi("Show archived ({archivedCount})", { archivedCount })}
           </button>
         )}
       </nav>

@@ -2,10 +2,13 @@
 // and Them, primary for time, success and warning for follow-through), so both themes work.
 // Each chart has a text alternative: an accessible name that says what it shows, and a table for screen readers.
 
+import { useLocale, useT } from "@/i18n";
 import { useMemo, useRef, useState, type KeyboardEvent } from "react";
-import type { StatsDay, StatsPacePoint, StatsWeek } from "../lib/types";
+import type { InterfaceLocale, StatsDay, StatsPacePoint, StatsWeek } from "../lib/types";
 import { useElementWidth } from "../workspace/layout";
-import { addDays, dayText, formatHours, monthName, parseDay, shortDay } from "./format";
+import { addDays, dayText, formatHours, meetingCount, monthName, parseDay, shortDay } from "./format";
+
+import { workspaceText } from "../workspace/locale";
 
 const YOU = "hsl(var(--speaker-user))";
 const THEM = "hsl(var(--speaker-interviewer))";
@@ -36,14 +39,18 @@ function SrTable({ caption, head, rows }: { caption: string; head: [string, stri
 
 // ---------------------------------------------------------------- sparkline
 
-export function weeksDescription(weeks: StatsWeek[]): string {
+export function weeksDescription(weeks: StatsWeek[], locale: InterfaceLocale = "en"): string {
   const total = weeks.reduce((n, w) => n + w.seconds, 0);
   const busiest = weeks.reduce<StatsWeek | null>((b, w) => (!b || w.seconds > b.seconds ? w : b), null);
-  if (!busiest || total === 0) return "Hours in meetings per week over the last 12 weeks: no meetings.";
-  return `Hours in meetings per week over the last 12 weeks: ${formatHours(total)} in all. The busiest week began ${shortDay(busiest.week_start)} with ${formatHours(busiest.seconds)}.`;
+  if (!busiest || total === 0) return workspaceText("Hours in meetings per week over the last 12 weeks: no meetings.");
+  return workspaceText("Hours in meetings per week over the last 12 weeks: {hours} in all. The busiest week began {week} with {busiest}.", {
+    hours: formatHours(total), week: shortDay(busiest.week_start, locale), busiest: formatHours(busiest.seconds),
+  });
 }
 
 export function Sparkline({ weeks, width = 168, height = 44 }: { weeks: StatsWeek[]; width?: number; height?: number }) {
+  const tUi = useT("workspace");
+  const locale = useLocale();
   const max = Math.max(...weeks.map((w) => w.seconds), 1);
   const pad = 3;
   const step = weeks.length > 1 ? (width - pad * 2) / (weeks.length - 1) : 0;
@@ -53,15 +60,15 @@ export function Sparkline({ weeks, width = 168, height = 44 }: { weeks: StatsWee
   const last = pts[pts.length - 1];
   return (
     <>
-      <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={weeksDescription(weeks)} className="shrink-0">
+      <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={weeksDescription(weeks, locale)} className="shrink-0">
         <path d={area} fill={TIME} opacity={0.14} />
         <path d={line} fill="none" stroke={TIME} strokeWidth={1.75} strokeLinejoin="round" strokeLinecap="round" />
         {last && <circle cx={last[0]} cy={last[1]} r={2.75} fill={TIME} />}
       </svg>
       <SrTable
-        caption="Hours in meetings, by week"
-        head={["Week beginning", "Time in meetings"]}
-        rows={weeks.map((w) => [shortDay(w.week_start), `${formatHours(w.seconds)}, ${w.meetings} ${w.meetings === 1 ? "meeting" : "meetings"}`])}
+        caption={tUi("Hours in meetings, by week")}
+        head={[tUi("Week beginning"), tUi("Time in meetings")]}
+        rows={weeks.map((w) => [shortDay(w.week_start, locale), tUi("{hours}, {meetings}", { hours: formatHours(w.seconds), meetings: meetingCount(w.meetings) })])}
       />
     </>
   );
@@ -91,6 +98,8 @@ interface Pos {
 }
 
 export function Heatmap({ from, today, days }: { from: string; today: string; days: StatsDay[] }) {
+  const tUi = useT("workspace");
+  const locale = useLocale();
   const box = useRef<HTMLDivElement>(null);
   const width = useElementWidth(box);
   const byDate = useMemo(() => new Map(days.map((d) => [d.date, d])), [days]);
@@ -147,7 +156,7 @@ export function Heatmap({ from, today, days }: { from: string; today: string; da
   const monthMarks: Array<{ w: number; label: string }> = [];
   let prevMonth = "";
   for (let w = 0; w < weeks; w++) {
-    const name = monthName(addDays(from, w * 7));
+    const name = monthName(addDays(from, w * 7), locale);
     if (name !== prevMonth) {
       if (monthMarks.length === 0 || w - monthMarks[monthMarks.length - 1].w >= 3) monthMarks.push({ w, label: name });
       prevMonth = name;
@@ -155,10 +164,15 @@ export function Heatmap({ from, today, days }: { from: string; today: string; da
   }
 
   const total = days.reduce((n, d) => n + d.meetings, 0);
-  const summary = total === 0 ? "Meeting time per day over the last year: no meetings." : `Meeting time per day over the last year: ${total} ${total === 1 ? "meeting" : "meetings"} on ${days.length} ${days.length === 1 ? "day" : "days"}. Move between days with the arrow keys.`;
+  const summary = total === 0
+    ? tUi("Meeting time per day over the last year: no meetings.")
+    : tUi("Meeting time per day over the last year: {meetings} on {days}. Move between days with the arrow keys.", {
+      meetings: meetingCount(total),
+      days: tUi(days.length === 1 ? "{count} day" : "{count} days", { count: days.length }),
+    });
   const tip = active && exists(active) ? active : null;
   const tipDay = tip ? dateAt(tip) : null;
-  const tipText = tipDay ? dayText(tipDay, byDate.get(tipDay)?.meetings ?? 0, byDate.get(tipDay)?.seconds ?? 0) : "";
+  const tipText = tipDay ? dayText(tipDay, byDate.get(tipDay)?.meetings ?? 0, byDate.get(tipDay)?.seconds ?? 0, locale) : "";
 
   return (
     <div ref={box} className="relative overflow-x-auto pb-1">
@@ -171,7 +185,7 @@ export function Heatmap({ from, today, days }: { from: string; today: string; da
           ))}
           {Object.entries(WEEKDAY_LABELS).map(([d, label]) => (
             <text key={d} x={0} y={TOP + Number(d) * pitch + cell - 1} fontSize={10} fill="hsl(var(--muted-foreground))" aria-hidden="true">
-              {label}
+              {tUi(label)}
             </text>
           ))}
           <g onKeyDown={onKey}>
@@ -193,7 +207,7 @@ export function Heatmap({ from, today, days }: { from: string; today: string; da
                       }}
                       role="gridcell"
                       aria-colindex={w + 1}
-                      aria-label={dayText(date, rec?.meetings ?? 0, rec?.seconds ?? 0)}
+                      aria-label={dayText(date, rec?.meetings ?? 0, rec?.seconds ?? 0, locale)}
                       tabIndex={isFocus ? 0 : -1}
                       data-level={level}
                       x={LABEL_W + w * pitch}
@@ -229,13 +243,13 @@ export function Heatmap({ from, today, days }: { from: string; today: string; da
         )}
       </div>
       <div className="ui-meta mt-2 flex items-center gap-1.5 text-muted-foreground" aria-hidden="true">
-        <span>Less</span>
+        <span>{tUi("Less")}</span>
         {LEVEL_FILL.map((f, i) => (
           <svg key={i} width={10} height={10}>
             <rect width={10} height={10} rx={2} fill={f} />
           </svg>
         ))}
-        <span>More</span>
+        <span>{tUi("More")}</span>
       </div>
     </div>
   );
@@ -273,15 +287,20 @@ export const SIDE_COLORS = { you: YOU, them: THEM, done: "hsl(var(--success))", 
 
 // ---------------------------------------------------------------- pace
 
-export function paceDescription(points: StatsPacePoint[]): string {
-  if (points.length === 0) return "Your speaking pace: not enough of your speech yet.";
+export function paceDescription(points: StatsPacePoint[], locale: InterfaceLocale = "en"): string {
+  if (points.length === 0) return workspaceText("Your speaking pace: not enough of your speech yet.");
   const first = points[0];
   const last = points[points.length - 1];
-  if (points.length === 1) return `Your speaking pace: about ${last.wpm} words per minute, in the week of ${shortDay(last.week_start)}.`;
-  return `Your speaking pace over time: from about ${first.wpm} words per minute in the week of ${shortDay(first.week_start)} to about ${last.wpm} in the week of ${shortDay(last.week_start)}.`;
+  if (points.length === 1) return workspaceText("Your speaking pace: about {pace} words per minute, in the week of {week}.", { pace: last.wpm, week: shortDay(last.week_start, locale) });
+  return workspaceText("Your speaking pace over time: from about {firstPace} words per minute in the week of {firstWeek} to about {lastPace} in the week of {lastWeek}.", {
+    firstPace: first.wpm, firstWeek: shortDay(first.week_start, locale),
+    lastPace: last.wpm, lastWeek: shortDay(last.week_start, locale),
+  });
 }
 
 export function PaceChart({ points }: { points: StatsPacePoint[] }) {
+  const tUi = useT("workspace");
+  const locale = useLocale();
   const box = useRef<HTMLDivElement>(null);
   const measured = useElementWidth(box);
   const W = Math.max(220, Math.min(measured, 640));
@@ -299,18 +318,18 @@ export function PaceChart({ points }: { points: StatsPacePoint[] }) {
   const last = points[points.length - 1];
   return (
     <div ref={box} className="w-full">
-      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={paceDescription(points)}>
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={paceDescription(points, locale)}>
         <line x1={padX} x2={W - padX} y1={H - padBottom} y2={H - padBottom} stroke="hsl(var(--border))" />
         <path d={path} fill="none" stroke={YOU} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
         {points.map((p, i) => (
           <circle key={p.week_start} cx={x(i)} cy={y(p.wpm)} r={i === points.length - 1 ? 3.5 : 2.25} fill={YOU} />
         ))}
         <text x={padX} y={H - 4} fontSize={10} fill="hsl(var(--muted-foreground))" aria-hidden="true">
-          {shortDay(points[0].week_start)}
+          {shortDay(points[0].week_start, locale)}
         </text>
         {points.length > 1 && (
           <text x={W - padX} y={H - 4} fontSize={10} textAnchor="end" fill="hsl(var(--muted-foreground))" aria-hidden="true">
-            {shortDay(last.week_start)}
+            {shortDay(last.week_start, locale)}
           </text>
         )}
         <text x={Math.min(W - padX, x(points.length - 1) + 8)} y={y(last.wpm) - 6} fontSize={11} fontWeight={600} textAnchor="end" fill="hsl(var(--foreground))" aria-hidden="true">
@@ -318,9 +337,9 @@ export function PaceChart({ points }: { points: StatsPacePoint[] }) {
         </text>
       </svg>
       <SrTable
-        caption="Your speaking pace, by week"
-        head={["Week beginning", "Words per minute"]}
-        rows={points.map((p) => [shortDay(p.week_start), `${p.wpm} (from ${p.words} of your words)`])}
+        caption={tUi("Your speaking pace, by week")}
+        head={[tUi("Week beginning"), tUi("Words per minute")]}
+        rows={points.map((p) => [shortDay(p.week_start, locale), tUi("{pace} (from {words} of your words)", { pace: p.wpm, words: p.words })])}
       />
     </div>
   );

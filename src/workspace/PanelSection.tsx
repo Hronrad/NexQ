@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useId, useState, type ReactNode } from "react";
 import { ChevronDown, type LucideIcon } from "lucide-react";
 import { cn } from "../lib/utils";
@@ -59,6 +60,7 @@ export function PanelSection({
   bodyClassName?: string;
   children: ReactNode;
 }) {
+  const tUi = useT("workspace");
   const [open, setOpen] = useState(() => !readClosed().includes(id));
   const bodyId = useId();
   const toggle = () => {
@@ -87,7 +89,7 @@ export function PanelSection({
             />
           </button>
         </h3>
-        {info && <InfoTip label={infoLabel ?? `About ${title.toLowerCase()}`}>{info}</InfoTip>}
+        {info && <InfoTip label={infoLabel ?? tUi("About {value}", { value: title.toLowerCase() })}>{info}</InfoTip>}
         <div className="ml-auto flex shrink-0 items-center gap-1">{action}</div>
       </div>
       <div id={bodyId} hidden={!open} className={cn("pt-1", bodyClassName)}>

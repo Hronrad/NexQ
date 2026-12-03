@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import { BookmarkPlus, Check, Copy, ListPlus, RefreshCw } from "lucide-react";
 import { Dialog, Button, buttonClasses } from "../../ui";
@@ -43,6 +44,7 @@ export function AnswerActions({
   onRetryWith: (choice: ModelChoice) => void;
   onOpenSettings: () => void;
 }) {
+  const tUi = useT("workspace");
   const [copied, setCopied] = useState(false);
   const [saving, setSaving] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
@@ -56,7 +58,7 @@ export function AnswerActions({
       clearTimeout(timer.current);
       timer.current = setTimeout(() => setCopied(false), 1600);
     } catch {
-      showToast("Couldn't copy. Select the text and copy it instead.", "error");
+      showToast(tUi("Couldn't copy. Select the text and copy it instead."), "error");
     }
   };
 
@@ -65,27 +67,27 @@ export function AnswerActions({
       <div className="-ml-2 mt-1 flex flex-wrap items-center gap-x-0.5">
         <Button variant="ghost" size="sm" onClick={() => void copy()}>
           {copied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
-          <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
+          <span aria-live="polite">{copied ? tUi("Copied") : tUi("Copy")}</span>
         </Button>
         <ModelPicker
           value={current}
-          label="Ask again with another model"
+          label={tUi("Ask again with another model")}
           onPick={onRetryWith}
           onOpenSettings={onOpenSettings}
           disabled={busy}
           buttonClassName={buttonClasses("ghost", "sm")}
         >
           <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-          Ask another model
+          {tUi("Ask another model")}
           <PickerCaret />
         </ModelPicker>
         <Button variant="ghost" size="sm" onClick={() => setSaving(true)} disabled={message.id < 0}>
           <BookmarkPlus className="h-3.5 w-3.5" aria-hidden="true" />
-          Save to library
+          {tUi("Save to library")}
         </Button>
         <Button variant="ghost" size="sm" onClick={() => setAddOpen(true)} disabled={message.id < 0}>
           <ListPlus className="h-3.5 w-3.5" aria-hidden="true" />
-          Add to instructions
+          {tUi("Add to instructions")}
         </Button>
       </div>
       {saving && <SaveDialog messageId={message.id} initial={titleFrom(question)} answer={message.content} onClose={() => setSaving(false)} />}
@@ -101,6 +103,7 @@ export function AnswerActions({
  * what was shown is what is stored.
  */
 function SaveDialog({ messageId, initial, answer, onClose }: { messageId: number; initial: string; answer: string; onClose: () => void }) {
+  const tUi = useT("workspace");
   const [title, setTitle] = useState(initial);
   const [text, setText] = useState(() => sanitizeDocumentText(answer));
   const [busy, setBusy] = useState(false);
@@ -124,7 +127,7 @@ function SaveDialog({ messageId, initial, answer, onClose }: { messageId: number
     setError(null);
     try {
       await saveAnswerToLibrary(messageId, name, text);
-      showToast("Saved to the library as a document.", "success");
+      showToast(tUi("Saved to the library as a document."), "success");
       onClose();
     } catch (e) {
       setError(plainError(e));
@@ -135,24 +138,24 @@ function SaveDialog({ messageId, initial, answer, onClose }: { messageId: number
     <Dialog
       open
       onClose={onClose}
-      title="Save this answer to the library"
-      description="It becomes a document in this workspace, so later answers can use it. What you see below is what is saved, as it is: code, links and HTML are kept, and only hidden characters are removed."
+      title={tUi("Save this answer to the library")}
+      description={tUi("It becomes a document in this workspace, so later answers can use it. What you see below is what is saved, as it is: code, links and HTML are kept, and only hidden characters are removed.")}
       size="lg"
       initialFocusRef={input}
       dismissible={!busy}
       footer={
         <>
           <Button onClick={onClose} disabled={busy}>
-            Cancel
+            {tUi("Cancel")}
           </Button>
           <Button variant="primary" onClick={() => void save()} disabled={busy || !title.trim() || !text.trim()}>
-            {busy ? "Saving" : "Save"}
+            {busy ? tUi("Saving") : tUi("Save")}
           </Button>
         </>
       }
     >
       <label className="ui-section mb-1.5 block text-foreground" htmlFor="ws-save-title">
-        Document name
+        {tUi("Document name")}
       </label>
       <input
         id="ws-save-title"
@@ -163,7 +166,7 @@ function SaveDialog({ messageId, initial, answer, onClose }: { messageId: number
         className="ui-body w-full rounded-lg border border-input bg-background px-3 py-2 text-foreground outline-none ui-focus ui-r-lg"
       />
       <label className="ui-section mb-1.5 mt-3 block text-foreground" htmlFor="ws-save-text">
-        Text to save
+        {tUi("Text to save")}
       </label>
       <textarea
         id="ws-save-text"
@@ -176,7 +179,7 @@ function SaveDialog({ messageId, initial, answer, onClose }: { messageId: number
         className="ui-body max-h-[45vh] w-full resize-y overflow-y-auto rounded-lg border border-input bg-background px-3 py-2 text-foreground outline-none ui-focus ui-r-lg"
       />
       <p className="ui-meta mt-1 text-right tabular-nums text-muted-foreground">
-        {text.length.toLocaleString()} characters.
+        {text.length.toLocaleString()}{" " + tUi("characters.")}
       </p>
       {error && (
         <p role="alert" className="ui-body mt-2 text-destructive">
@@ -206,6 +209,7 @@ function AddToInstructions({ open, workspaceId, messageId, text, onClose }: { op
  * sent until it is reviewed again. Undo puts the instructions back right after.
  */
 function AddToInstructionsDialog({ workspaceId, messageId, preview, onClose }: { workspaceId: string; messageId: number; preview: string; onClose: () => void }) {
+  const tUi = useT("workspace");
   const [text, setText] = useState(preview);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -217,7 +221,7 @@ function AddToInstructionsDialog({ workspaceId, messageId, preview, onClose }: {
     if (clean !== text) {
       const removed = describeRemoved(text);
       setText(clean);
-      setError(`Removed: ${removed.length ? removed.join(", ") : "extra spaces"}. Read it again, then add it.`);
+      setError(tUi("Removed: {value}. Read it again, then add it.", { value: removed.length ? removed.join(", ") : "extra spaces" }));
       return;
     }
     setBusy(true);
@@ -241,7 +245,7 @@ function AddToInstructionsDialog({ workspaceId, messageId, preview, onClose }: {
     setError(null);
     try {
       await useWorkspaceStore.getState().update(workspaceId, { instructions: done.before });
-      showToast("Taken out of the instructions again.", "success");
+      showToast(tUi("Taken out of the instructions again."), "success");
       onClose();
     } catch (e) {
       setError(plainError(e));
@@ -252,8 +256,8 @@ function AddToInstructionsDialog({ workspaceId, messageId, preview, onClose }: {
     <Dialog
       open
       onClose={onClose}
-      title={done ? "Added to the instructions" : "Add this to the instructions?"}
-      description="These words become instructions the AI follows in every question of this workspace. Edit them, and keep only what you want it to obey."
+      title={done ? tUi("Added to the instructions") : tUi("Add this to the instructions?")}
+      description={tUi("These words become instructions the AI follows in every question of this workspace. Edit them, and keep only what you want it to obey.")}
       size="lg"
       initialFocusRef={field}
       dismissible={!busy}
@@ -261,26 +265,26 @@ function AddToInstructionsDialog({ workspaceId, messageId, preview, onClose }: {
         done ? (
           <>
             <Button onClick={() => void undo()} disabled={busy}>
-              Undo
+              {tUi("Undo")}
             </Button>
             <Button variant="primary" onClick={onClose} disabled={busy}>
-              Done
+              {tUi("Done")}
             </Button>
           </>
         ) : (
           <>
             <Button onClick={onClose} disabled={busy}>
-              Cancel
+              {tUi("Cancel")}
             </Button>
             <Button variant="primary" onClick={() => void confirm()} disabled={busy || !text.trim()}>
-              {busy ? "Adding" : "Add to instructions"}
+              {busy ? tUi("Adding") : tUi("Add to instructions")}
             </Button>
           </>
         )
       }
     >
       <label htmlFor="ws-add-instr" className="ui-section mb-1.5 block text-foreground">
-        Text to add
+        {tUi("Text to add")}
       </label>
       <textarea
         id="ws-add-instr"
@@ -296,7 +300,7 @@ function AddToInstructionsDialog({ workspaceId, messageId, preview, onClose }: {
         className="ui-body max-h-[50vh] w-full resize-y overflow-y-auto rounded-lg border border-input bg-background px-3 py-2 text-foreground outline-none ui-focus ui-r-lg"
       />
       <p className="ui-meta mt-1 text-right tabular-nums text-muted-foreground">
-        {text.length.toLocaleString()} of {INSTRUCTION_CAP.toLocaleString()} characters. Plain text only: links, images and HTML are not kept.
+        {text.length.toLocaleString()}{" " + tUi("of") + " "}{INSTRUCTION_CAP.toLocaleString()}{" " + tUi("characters. Plain text only: links, images and HTML are not kept.")}
       </p>
       {error && (
         <p role="alert" className="ui-body mt-2 text-destructive">

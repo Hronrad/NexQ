@@ -1,13 +1,14 @@
+import { useT } from "@/i18n";
 import { Radar } from "lucide-react";
 import { useConfigStore } from "../stores/configStore";
 import { useMeetingScenarios, useScenarioStore } from "../stores/scenarioStore";
 import { isMacPlatform } from "../lib/shortcutLabel";
-import { Segmented, Select, Switch, type SegmentedOption } from "../ui";
+import { Segmented, Select, Switch } from "../ui";
 import { MEETING_APPS } from "../lib/meetingApps";
 import { defaultWorkspaceOf, useWorkspaceStore } from "../stores/workspaceStore";
 import type { AIScenario, AppPolicy, MeetingDetectionConfig } from "../lib/types";
 
-const POLICY_OPTIONS: SegmentedOption<AppPolicy>[] = [
+const POLICY_OPTIONS: Array<{ value: AppPolicy; label: string; ariaLabel: string }> = [
   { value: "ask", label: "Ask", ariaLabel: "Ask" },
   { value: "auto", label: "Auto-start", ariaLabel: "Start automatically" },
   { value: "off", label: "Don't ask", ariaLabel: "Don't ask" },
@@ -30,6 +31,7 @@ const CHECK_OPTIONS: Array<{ value: number; label: string }> = [
 
 /** Settings → General: offer to start NexQ when a call app starts a meeting. */
 export function MeetingDetectionSettings() {
+  const t = useT();
   const config = useConfigStore((s) => s.meetingDetection);
   const setConfig = useConfigStore((s) => s.setMeetingDetection);
   const update = (patch: Partial<MeetingDetectionConfig>) => setConfig({ ...config, ...patch });
@@ -48,13 +50,8 @@ export function MeetingDetectionSettings() {
             aria-hidden="true"
           />
           <div>
-            <label id="meeting-detection-label" className="text-sm font-medium text-foreground">
-              Detect meetings
-            </label>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              When a call starts in one of these apps, a small prompt offers to start NexQ, named after the call.
-              NexQ only checks which app is using your microphone; it never listens until you start.
-            </p>
+            <label id="meeting-detection-label" className="text-sm font-medium text-foreground">{t("Detect meetings")}</label>
+            <p className="mt-0.5 text-xs text-muted-foreground">{t("When a call starts in one of these apps, a small prompt offers to start NexQ, named after the call. NexQ only checks which app is using your microphone; it never listens until you start.")}</p>
           </div>
         </div>
         <button
@@ -76,14 +73,14 @@ export function MeetingDetectionSettings() {
       </div>
 
       {unsupported ? (
-        <p className="text-meta text-muted-foreground/70">Available on Windows for now; macOS support is coming.</p>
+        <p className="text-meta text-muted-foreground/70">{t("Available on Windows for now; macOS support is coming.")}</p>
       ) : (
         config.enabled && (
           <>
             <div className="h-px bg-border/20" />
             <div>
-              <span className="text-xs font-medium text-foreground/80">When a call starts in</span>
-              <div className="mt-1.5 grid grid-cols-1 gap-x-6 gap-y-1 lg:grid-cols-2" role="group" aria-label="What to do for each app">
+              <span className="text-xs font-medium text-foreground/80">{t("When a call starts in")}</span>
+              <div className="mt-1.5 grid grid-cols-1 gap-x-6 gap-y-1 lg:grid-cols-2" role="group" aria-label={t("What to do for each app")}>
                 {MEETING_APPS.map(({ id, label }) => (
                   <div key={id} className="flex items-center justify-between gap-3">
                     <span className="truncate text-xs text-foreground/85">{label}</span>
@@ -91,31 +88,31 @@ export function MeetingDetectionSettings() {
                       label={label}
                       value={config.app_policies[id] ?? "off"}
                       onChange={(policy) => update({ app_policies: { ...config.app_policies, [id]: policy } })}
-                      options={POLICY_OPTIONS}
+                      options={POLICY_OPTIONS.map(({ value, label, ariaLabel }) => ({
+                        value,
+                        label: t(label, undefined, `meetingPolicy.${value}`),
+                        ariaLabel: t(ariaLabel, undefined, `meetingPolicyAria.${value}`),
+                      }))}
                     />
                   </div>
                 ))}
               </div>
-              <p className="mt-1.5 text-meta text-muted-foreground/60">
-                Ask shows the prompt. Auto-start begins a meeting without asking, and Don't ask leaves the app alone.
-                Chat apps default to Don't ask, since a call there is a side feature. Browser calls are recognized
-                from the active tab.
-              </p>
+              <p className="mt-1.5 text-meta text-muted-foreground/60">{t("Ask shows the prompt. Auto-start begins a meeting without asking, and Don't ask leaves the app alone. Chat apps default to Don't ask, since a call there is a side feature. Browser calls are recognized from the active tab.")}</p>
             </div>
 
             <Switch
               checked={config.end_when_call_ends}
               onChange={(on) => update({ end_when_call_ends: on })}
-              label="End the meeting when the call ends"
-              description="Only for a meeting started from a detected call, never a manual or in-person one. A notice counts down 30 seconds first, and Keep going cancels it."
+              label={t("End the meeting when the call ends")}
+              description={t("Only for a meeting started from a detected call, never a manual or in-person one. A notice counts down 30 seconds first, and Keep going cancels it.")}
             />
 
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <span className="text-xs font-medium text-foreground/80">Start as</span>
+                <span className="text-xs font-medium text-foreground/80">{t("Start as")}</span>
                 <div className="mt-1.5">
                   <Select
-                    label="Start as"
+                    label={t("Start as")}
                     value={startAs}
                     onChange={(v) => update({ default_scenario: v as AIScenario })}
                     options={scenarios.map((sc) => ({ value: sc.id, label: sc.name }))}
@@ -123,34 +120,30 @@ export function MeetingDetectionSettings() {
                 </div>
               </div>
               <div>
-                <span className="text-xs font-medium text-foreground/80">Hide the prompt after</span>
+                <span className="text-xs font-medium text-foreground/80">{t("Hide the prompt after")}</span>
                 <div className="mt-1.5">
                   <Select
-                    label="Hide the prompt after"
+                    label={t("Hide the prompt after")}
                     value={String(config.auto_dismiss_secs)}
                     onChange={(v) => update({ auto_dismiss_secs: Number(v) })}
-                    options={DISMISS_OPTIONS.map((o) => ({ value: String(o.value), label: o.label }))}
+                    options={DISMISS_OPTIONS.map((o) => ({ value: String(o.value), label: t(o.label) }))}
                   />
                 </div>
               </div>
               <div>
-                <span className="text-xs font-medium text-foreground/80">Check for calls</span>
+                <span className="text-xs font-medium text-foreground/80">{t("Check for calls")}</span>
                 <div className="mt-1.5">
                   <Select
-                    label="Check for calls"
+                    label={t("Check for calls")}
                     value={String(config.check_interval_secs)}
                     onChange={(v) => update({ check_interval_secs: Math.max(1, Number(v)) })}
-                    options={CHECK_OPTIONS.map((o) => ({ value: String(o.value), label: o.label }))}
+                    options={CHECK_OPTIONS.map((o) => ({ value: String(o.value), label: t(o.label) }))}
                   />
                 </div>
               </div>
             </div>
-            <p className="text-meta text-muted-foreground/60">
-              Detected meetings are filed in your default workspace, {filedIn.name}, and start with its scenario when it has one. You can pick another workspace in the prompt.
-            </p>
-            <p className="text-meta text-muted-foreground/60">
-              Each check takes a few milliseconds. More often means the prompt appears sooner after a call starts.
-            </p>
+            <p className="text-meta text-muted-foreground/60">{t("Detected meetings are filed in your default workspace,") + " "}{filedIn.name}{t(", and start with its scenario when it has one. You can pick another workspace in the prompt.")}</p>
+            <p className="text-meta text-muted-foreground/60">{t("Each check takes a few milliseconds. More often means the prompt appears sooner after a call starts.")}</p>
           </>
         )
       )}

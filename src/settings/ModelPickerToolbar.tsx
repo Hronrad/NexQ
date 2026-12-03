@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 // Sort and filter controls above the local model list. The choice is remembered (configStore).
 
 import { SORT_KEYS, SORT_LABELS, isDefaultPrefs, languageCodes } from "../lib/modelPicker";
@@ -20,6 +21,7 @@ export function ModelPickerToolbar({
   /** How many models the current filters leave. */
   shown: number;
 }) {
+  const t = useT();
   const codes = languageCodes(models);
   const names = languageNames(codes);
   const languages = codes
@@ -32,10 +34,8 @@ export function ModelPickerToolbar({
   const filtered = !isDefaultPrefs({ ...prefs, sort: "recommended" });
 
   return (
-    <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1.5" role="group" aria-label="Sort and filter models">
-      <label className="flex items-center gap-1 text-meta text-muted-foreground">
-        Sort
-        <select
+    <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1.5" role="group" aria-label={t("Sort and filter models")}>
+      <label className="flex items-center gap-1 text-meta text-muted-foreground">{t("Sort")}<select
           className={selectClass}
           value={prefs.sort}
           onChange={(e) => onChange({ sort: e.target.value as ModelSortKey })}
@@ -47,11 +47,9 @@ export function ModelPickerToolbar({
           ))}
         </select>
       </label>
-      <label className="flex items-center gap-1 text-meta text-muted-foreground">
-        Language
-        <select className={selectClass} value={prefs.language} onChange={(e) => onChange({ language: e.target.value })}>
-          <option value="any">Any</option>
-          <option value="multilingual">Multilingual</option>
+      <label className="flex items-center gap-1 text-meta text-muted-foreground">{t("Language")}<select className={selectClass} value={prefs.language} onChange={(e) => onChange({ language: e.target.value })}>
+          <option value="any">{t("Any")}</option>
+          <option value="multilingual">{t("Multilingual")}</option>
           {languages.map((lang) => (
             <option key={lang.code} value={lang.code}>
               {lang.name}
@@ -59,16 +57,14 @@ export function ModelPickerToolbar({
           ))}
         </select>
       </label>
-      <label className="flex items-center gap-1 text-meta text-muted-foreground">
-        Use
-        <select
+      <label className="flex items-center gap-1 text-meta text-muted-foreground">{t("Use")}<select
           className={selectClass}
           value={prefs.availability}
           onChange={(e) => onChange({ availability: e.target.value as ModelAvailability })}
         >
-          <option value="all">Live and Files only</option>
-          <option value="live">Live</option>
-          <option value="files">Files only</option>
+          <option value="all">{t("Live and Files only")}</option>
+          <option value="live">{t("Live")}</option>
+          <option value="files">{t("Files only")}</option>
         </select>
       </label>
       <label className="flex items-center gap-1 text-meta text-muted-foreground">
@@ -76,20 +72,16 @@ export function ModelPickerToolbar({
           type="checkbox"
           checked={prefs.downloadedOnly}
           onChange={(e) => onChange({ downloadedOnly: e.target.checked })}
-        />
-        Downloaded only
-      </label>
+        />{t("Downloaded only")}</label>
       {filtered && (
         <span className="text-meta text-muted-foreground" role="status">
-          {shown === 0 ? "No model matches" : `${shown} shown`}
+          {shown === 0 ? t("No model matches") : `${shown} shown`}
           {" · "}
           <button
             type="button"
             className="underline decoration-dotted underline-offset-2 hover:text-foreground"
             onClick={() => onChange({ language: "any", availability: "all", downloadedOnly: false })}
-          >
-            Clear filters
-          </button>
+          >{t("Clear filters")}</button>
         </span>
       )}
     </div>

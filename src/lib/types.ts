@@ -2648,3 +2648,11 @@ export interface StatsLine {
   /** The scope has any meeting at all. */
   any: boolean;
 }
+
+/** Desktop interface language is independent of the recognition and translation languages. */
+export type InterfaceLocale = "en" | "zh-CN";
+export type InterfaceLanguage = "system" | InterfaceLocale;
+export interface InterfaceLanguageState {
+  preference: InterfaceLanguage;
+  locale: InterfaceLocale;
+}

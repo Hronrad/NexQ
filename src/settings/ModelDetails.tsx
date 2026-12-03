@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 // What the model picker shows under a local model besides size and ratings:
 // whether it is live, what it needs in memory, which languages it covers and
 // its licence (with a link to the licence text).
@@ -47,12 +48,11 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
 
 /** "WER 1.93% on LibriSpeech test-clean (greedy decoding), Model card". */
 export function PublishedAccuracy({ info }: { info: LocalSTTModelDetails }) {
+  const t = useT();
   const numbers = info.benchmarks ?? [];
   if (numbers.length === 0) {
     return (
-      <div data-testid="model-accuracy" className="text-meta text-muted-foreground">
-        Published accuracy: not published
-      </div>
+      <div data-testid="model-accuracy" className="text-meta text-muted-foreground">{t("Published accuracy: not published")}</div>
     );
   }
   return (
@@ -61,8 +61,7 @@ export function PublishedAccuracy({ info }: { info: LocalSTTModelDetails }) {
         <li key={`${wer.dataset}-${wer.source_url}-${wer.percent}`}>
           <span className="font-medium text-foreground/80">
             {wer.metric} {wer.percent}%
-          </span>{" "}
-          on {wer.dataset}
+          </span>{" "}{t("on") + " "}{wer.dataset}
           {wer.note ? ` (${wer.note})` : ""},{" "}
           <ExternalLink href={wer.source_url}>{wer.source}</ExternalLink>
         </li>
@@ -72,6 +71,7 @@ export function PublishedAccuracy({ info }: { info: LocalSTTModelDetails }) {
 }
 
 export function ModelDetails({ info, tooSlowForLive = false }: { info: LocalSTTModelDetails; tooSlowForLive?: boolean }) {
+  const t = useT();
   const languagesKnown = info.languages_known !== false;
   const multilingual = languagesKnown && info.languages.length > 0;
   const estimated = (info.ram_source ?? "").toLowerCase().startsWith("estimated");
@@ -79,34 +79,29 @@ export function ModelDetails({ info, tooSlowForLive = false }: { info: LocalSTTM
     <div className="mt-0.5 space-y-0.5 text-meta text-muted-foreground" data-testid="model-details">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
         {info.live && !tooSlowForLive ? (
-          <span className="rounded bg-success/15 px-1.5 py-0.5 font-semibold text-success">Live</span>
+          <span className="rounded bg-success/15 px-1.5 py-0.5 font-semibold text-success">{t("Live")}</span>
         ) : info.live ? (
           <span
             className="rounded bg-muted px-1.5 py-0.5 font-semibold text-foreground/70"
             title={`${WHISPER_TOO_SLOW_REASON}. It reads a finished recording well; a faster model follows a meeting better.`}
-          >
-            Files only on most PCs
-          </span>
+          >{t("Files only on most PCs")}</span>
         ) : (
           <span
             className="rounded bg-muted px-1.5 py-0.5 font-semibold text-foreground/70"
-            title="It reads a finished recording; it cannot follow a meeting as it happens."
-          >
-            Files only
-          </span>
+            title={t("It reads a finished recording; it cannot follow a meeting as it happens.")}
+          >{t("Files only")}</span>
         )}
         <span title={info.ram_source}>
           {estimated ? "~" : ""}
-          {formatRam(info.ram_mb)} memory per side
-        </span>
+          {formatRam(info.ram_mb)}{" " + t("memory per side")}</span>
         <span>
-          {!languagesKnown ? "Languages: Unknown" : multilingual ? `${info.languages.length} languages` : "English only"}
+          {!languagesKnown ? t("Languages: Unknown") : multilingual ? `${info.languages.length} languages` : t("English only")}
         </span>
         {info.license_url ? <ExternalLink href={info.license_url}>{info.license}</ExternalLink> : <span>{info.license}</span>}
       </div>
       {multilingual && (
         <details>
-          <summary className="cursor-pointer select-none hover:text-foreground">Languages</summary>
+          <summary className="cursor-pointer select-none hover:text-foreground">{t("Languages")}</summary>
           <p className="mt-0.5">{languageNames(info.languages).join(", ")}</p>
         </details>
       )}

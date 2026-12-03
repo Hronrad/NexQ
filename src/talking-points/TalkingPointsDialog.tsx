@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 /**
  * The talking points of a workspace in a dialog of their own. One title row says where you are (the
  * workspace, then "Talking points"), carries the save state and a Close button; Escape closes too,
@@ -20,6 +21,7 @@ export interface TalkingPointsDialogProps {
 }
 
 export function TalkingPointsDialog({ workspaceId, open, onClose, initialId = null }: TalkingPointsDialogProps) {
+  const tr = useT("meeting");
   const boxRef = useRef<HTMLDivElement | null>(null);
   const titleId = `dialog-title-${useId().replace(/:/g, "")}`;
   const workspaceName = useWorkspaceStore((s) => s.workspaces.find((w) => w.id === workspaceId)?.name ?? "");
@@ -62,7 +64,7 @@ export function TalkingPointsDialog({ workspaceId, open, onClose, initialId = nu
                 </>
               )}
               <h2 id={titleId} className="ui-dialog-title shrink-0">
-                Talking points
+                {tr("Talking points")}
               </h2>
             </div>
             <div className="ml-auto flex shrink-0 items-center gap-3">
@@ -70,11 +72,11 @@ export function TalkingPointsDialog({ workspaceId, open, onClose, initialId = nu
               <Tooltip
                 content={
                   <span className="inline-flex items-center gap-2">
-                    Close <Kbd>Esc</Kbd>
+                    {tr("Close")} <Kbd>Esc</Kbd>
                   </span>
                 }
               >
-                <IconButton size="md" aria-label="Close" onClick={onClose}>
+                <IconButton size="md" aria-label={tr("Close")} onClick={onClose}>
                   <X className="h-4 w-4" aria-hidden />
                 </IconButton>
               </Tooltip>

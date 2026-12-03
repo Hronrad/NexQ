@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import { Button, ConfirmDialog } from "../ui";
 import { formatFileSize } from "../lib/utils";
@@ -29,18 +30,21 @@ export function formatCopyDate(created_at: number): string {
 }
 
 function BackupRow({ backup, busy, onRestore }: { backup: DatabaseBackup; busy: boolean; onRestore: () => void }) {
+  const tUi = useT("workspace");
   const when = formatCopyDate(backup.created_at);
-  const count = backup.meetings == null ? "Meetings not counted" : `${backup.meetings} ${backup.meetings === 1 ? "meeting" : "meetings"}`;
+  const count = backup.meetings == null
+    ? tUi("Meetings not counted")
+    : tUi(backup.meetings === 1 ? "{count} meeting" : "{count} meetings", { count: backup.meetings });
   return (
     <li className="flex items-center justify-between gap-4 py-3">
       <div className="min-w-0">
-        <p className="ui-body font-medium text-foreground">Copy from {when}</p>
+        <p className="ui-body font-medium text-foreground">{tUi("Copy from") + " "}{when}</p>
         <p className="ui-meta text-muted-foreground">
           {count}, {formatFileSize(backup.bytes)}
         </p>
       </div>
-      <Button variant="quiet" onClick={onRestore} disabled={busy} aria-label={`Restore the copy from ${when}, ${count}`}>
-        Restore
+      <Button variant="quiet" onClick={onRestore} disabled={busy} aria-label={tUi("Restore the copy from {when}, {count}", { when, count })}>
+        {tUi("Restore")}
       </Button>
     </li>
   );
@@ -53,6 +57,7 @@ function BackupRow({ backup, busy, onRestore }: { backup: DatabaseBackup; busy: 
  * data is safe, the question is what to do next.
  */
 export function DatabaseProblemScreen({ problem }: { problem: DatabaseProblem }) {
+  const tUi = useT("workspace");
   const copy = PROBLEM_COPY[problem.kind];
   const refresh = useWorkspaceStore((s) => s.refresh);
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
@@ -105,7 +110,7 @@ export function DatabaseProblemScreen({ problem }: { problem: DatabaseProblem })
     // Cleared: the home takes this screen's place. Still there: say so.
     const now = useWorkspaceStore.getState().database;
     if (now) setPhase({ kind: "still" });
-    else showToast("Your meetings are open again", "success");
+    else showToast(tUi("Your meetings are open again"), "success");
   };
 
   const openFolder = () => void run("Opening", openDataFolder, { kind: "idle" });
@@ -114,14 +119,14 @@ export function DatabaseProblemScreen({ problem }: { problem: DatabaseProblem })
     return (
       <Shell>
         <h1 ref={heading} tabIndex={-1} style={{ outline: "none" }} className="ui-title text-foreground">
-          NexQ needs to restart
+          {tUi("NexQ needs to restart")}
         </h1>
         <p role="status" className="ui-body ui-measure mt-2 text-muted-foreground">
-          {phase.what} Restart to open your meetings.
+          {tUi(phase.what)}{" " + tUi("Restart to open your meetings.")}
         </p>
         <div className="mt-5">
           <Button ref={restart} variant="primary" size="lg" onClick={() => void run("Restarting", restartApp, { kind: "idle" })} disabled={busy}>
-            Restart NexQ
+            {tUi("Restart NexQ")}
           </Button>
         </div>
       </Shell>
@@ -131,18 +136,18 @@ export function DatabaseProblemScreen({ problem }: { problem: DatabaseProblem })
   return (
     <Shell>
       <h1 ref={heading} tabIndex={-1} style={{ outline: "none" }} className="ui-title text-foreground">
-        {copy.title}
+        {tUi(copy.title)}
       </h1>
-      <p className="ui-body ui-measure mt-2 text-foreground">{copy.what}</p>
+      <p className="ui-body ui-measure mt-2 text-foreground">{tUi(copy.what)}</p>
       <p className="ui-body ui-measure mt-3 text-muted-foreground">
-        Nothing was deleted. Your meetings are still in this file:
+        {tUi("Nothing was deleted. Your meetings are still in this file:")}
       </p>
       <p className="ui-body mt-1 break-all rounded-lg bg-accent px-3 py-2 text-foreground" data-testid="db-path">
         {problem.path}
       </p>
       {problem.message && (
         <p className="ui-meta mt-2 text-muted-foreground">
-          <span className="sr-only">Details: </span>
+          <span className="sr-only">{tUi("Details:") + " "}</span>
           {problem.message}
         </p>
       )}
@@ -151,10 +156,10 @@ export function DatabaseProblemScreen({ problem }: { problem: DatabaseProblem })
         {problem.kind === "unreadable" && (
           <section aria-labelledby="db-copies">
             <h2 id="db-copies" className="ui-section text-foreground">
-              Restore a copy
+              {tUi("Restore a copy")}
             </h2>
             {problem.backups.length > 0 ? (
-              <ul className="mt-1 divide-y divide-border border-y border-border" aria-label="Copies of your meetings">
+              <ul className="mt-1 divide-y divide-border border-y border-border" aria-label={tUi("Copies of your meetings")}>
                 {[...problem.backups].sort((x, y) => copyDate(y.created_at).getTime() - copyDate(x.created_at).getTime()).map((b) => (
                   <BackupRow
                     key={b.name}
@@ -165,7 +170,7 @@ export function DatabaseProblemScreen({ problem }: { problem: DatabaseProblem })
                 ))}
               </ul>
             ) : (
-              <p className="ui-body mt-1 text-muted-foreground">No copies were found. Your own file is untouched, and you can still open its folder.</p>
+              <p className="ui-body mt-1 text-muted-foreground">{tUi("No copies were found. Your own file is untouched, and you can still open its folder.")}</p>
             )}
           </section>
         )}
@@ -173,39 +178,39 @@ export function DatabaseProblemScreen({ problem }: { problem: DatabaseProblem })
         <div className="flex flex-wrap items-center gap-2">
           {problem.kind === "newer" && (
             <Button variant="primary" onClick={() => openUpdateDialog()}>
-              Install the newer NexQ
+              {tUi("Install the newer NexQ")}
             </Button>
           )}
           {problem.kind === "upgrade_failed" && (
             <Button variant="primary" onClick={() => void run("Restarting", restartApp, { kind: "idle" })} disabled={busy}>
-              Try again
+              {tUi("Try again")}
             </Button>
           )}
           {problem.kind === "locked" && (
             <Button variant="primary" onClick={() => void recheck()} disabled={busy}>
-              Try again
+              {tUi("Try again")}
             </Button>
           )}
           <Button variant="quiet" onClick={openFolder} disabled={busy}>
-            Open data folder
+            {tUi("Open data folder")}
           </Button>
           {problem.kind === "unreadable" && (
             <Button variant="ghost" onClick={() => setConfirmEmpty(true)} disabled={busy}>
-              Start with an empty database
+              {tUi("Start with an empty database")}
             </Button>
           )}
         </div>
 
         <div aria-live="polite" className="min-h-[1.25rem]">
-          {phase.kind === "working" && <p className="ui-meta text-muted-foreground">{phase.what}</p>}
+          {phase.kind === "working" && <p className="ui-meta text-muted-foreground">{tUi(phase.what)}</p>}
           {phase.kind === "still" && (
             <p role="status" className="ui-body text-foreground">
-              It is still in use. Close the other program, then try again.
+              {tUi("It is still in use. Close the other program, then try again.")}
             </p>
           )}
           {phase.kind === "error" && (
             <p role="alert" className="ui-body text-foreground">
-              That didn't work: {phase.text}
+              {tUi("That didn't work:") + " "}{phase.text}
             </p>
           )}
         </div>
@@ -213,9 +218,12 @@ export function DatabaseProblemScreen({ problem }: { problem: DatabaseProblem })
 
       <ConfirmDialog
         open={confirmEmpty}
-        title="Start with an empty database?"
-        body={`NexQ will make a new, empty one. The damaged file, ${fileName}, is not deleted: it is kept aside under its name, in the same folder, so it can still be recovered.`}
-        confirmLabel="Start empty"
+        title={tUi("Start with an empty database?")}
+        body={tUi(
+          "NexQ will make a new, empty one. The damaged file, {fileName}, is not deleted: it is kept aside under its name, in the same folder, so it can still be recovered.",
+          { fileName },
+        )}
+        confirmLabel={tUi("Start empty")}
         onCancel={() => setConfirmEmpty(false)}
         onConfirm={() => {
           setConfirmEmpty(false);
@@ -228,8 +236,9 @@ export function DatabaseProblemScreen({ problem }: { problem: DatabaseProblem })
 
 /** One calm column, left aligned, with room: not a card, not a banner. */
 function Shell({ children }: { children: React.ReactNode }) {
+  const tUi = useT("workspace");
   return (
-    <main className="h-full overflow-y-auto" aria-label="Your meetings could not be opened">
+    <main className="h-full overflow-y-auto" aria-label={tUi("Your meetings could not be opened")}>
       <div className="mx-auto max-w-[34rem] px-6 py-12">{children}</div>
     </main>
   );

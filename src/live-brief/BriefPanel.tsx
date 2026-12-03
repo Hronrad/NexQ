@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useState } from "react";
 import { FileText, MoreHorizontal, Pause, Play, RefreshCw } from "lucide-react";
 import { Dialog, Menu, type MenuItemSpec, Button } from "../ui";
@@ -26,6 +27,7 @@ export function briefStatusWords(status: string | undefined, enabled: boolean): 
 }
 
 function SourceChip({ fact }: { fact: BriefFact }) {
+  const tr = useT("meeting");
   const src = fact.sources?.[0];
   const inner = (
     <>
@@ -35,7 +37,7 @@ function SourceChip({ fact }: { fact: BriefFact }) {
   );
   if (!src) return <span className="lb-chip">{inner}</span>;
   return (
-    <button type="button" className="lb-chip" onClick={() => void openBriefSource(src)} aria-label={`Open source: ${src.title}`}>
+    <button type="button" className="lb-chip" onClick={() => void openBriefSource(src)} aria-label={tr("Open source: {title}", { title: src.title })}>
       {inner}
     </button>
   );
@@ -43,6 +45,7 @@ function SourceChip({ fact }: { fact: BriefFact }) {
 
 /** The brief panel of the meeting window. Takes no props. */
 export function BriefPanel() {
+  const tr = useT("meeting");
   const meetingId = useMeetingStore((s) => s.activeMeeting?.id ?? "");
   const workspaceId = useMeetingStore((s) => s.activeMeeting?.workspace_id ?? undefined);
   const store = useLiveBriefStore;
@@ -89,7 +92,7 @@ export function BriefPanel() {
   }, [store]);
 
   if (!meetingId) {
-    return <div className="rs-root"><p className="rs-empty text-muted-foreground">The brief appears here once a meeting has started.</p></div>;
+    return <div className="rs-root"><p className="rs-empty text-muted-foreground">{tr("The brief appears here once a meeting has started.")}</p></div>;
   }
 
   const enabled = workspaceEnabled ?? false;
@@ -102,39 +105,39 @@ export function BriefPanel() {
   const stale = sheet ? Date.now() - at > ANSWER_FRESH_MS : false;
 
   const menu: MenuItemSpec[] = [
-    ...(enabled && can(run, "pause") ? [{ id: "pause", label: "Pause the brief", onSelect: () => void store.getState().pause() }] : []),
-    { id: "settings", label: "Model and limit", onSelect: () => setDialog(true) },
-    { id: "off", label: "Turn the brief off", danger: true, separatorBefore: true, disabled: !enabled, onSelect: () => void store.getState().turnOff() },
+    ...(enabled && can(run, "pause") ? [{ id: "pause", label: tr("Pause the brief"), onSelect: () => void store.getState().pause() }] : []),
+    { id: "settings", label: tr("Model and limit"), onSelect: () => setDialog(true) },
+    { id: "off", label: tr("Turn the brief off"), danger: true, separatorBefore: true, disabled: !enabled, onSelect: () => void store.getState().turnOff() },
   ];
 
   return (
     <div className="rs-root" data-testid="brief-panel">
-      <RunStatusHeader title="Brief" word={briefStatusWords(run?.status, enabled)} note={deadline && waiting && !paused ? <Countdown deadline={deadline} /> : undefined}>
+      <RunStatusHeader title={tr("Brief")} word={briefStatusWords(run?.status, enabled)} note={deadline && waiting && !paused ? <Countdown deadline={deadline} /> : undefined}>
         {enabled && (can(run, "update") || busy) && (
           <button type="button" className="rs-tool rs-tool-solid" disabled={busy} onClick={() => void store.getState().refresh()}>
             <RefreshCw className="h-3 w-3" aria-hidden />
-            Refresh
+            {tr("Refresh")}
           </button>
         )}
         {enabled && can(run, "resume") && (
-          <button type="button" className="rs-tool rs-tool-solid" aria-label="Resume the brief" onClick={() => void store.getState().resume()}>
+          <button type="button" className="rs-tool rs-tool-solid" aria-label={tr("Resume the brief")} onClick={() => void store.getState().resume()}>
             <Play className="h-3 w-3" aria-hidden />
-            Resume
+            {tr("Resume")}
           </button>
         )}
         {enabled && can(run, "start") && (
           <button type="button" className="rs-tool rs-tool-solid" onClick={() => void store.getState().start()}>
             <Play className="h-3 w-3" aria-hidden />
-            <span aria-hidden>Start again</span>
-            <span className="rs-sr">Start the brief again</span>
+            <span aria-hidden>{tr("Start again")}</span>
+            <span className="rs-sr">{tr("Start the brief again")}</span>
           </button>
         )}
         <Menu
           items={menu}
-          label="Brief options"
+          label={tr("Brief options")}
           align="end"
           renderTrigger={(props) => (
-            <button {...props} type="button" className="rs-tool h-[1.625rem] w-[1.625rem] justify-center px-0" aria-label="Brief options">
+            <button {...props} type="button" className="rs-tool h-[1.625rem] w-[1.625rem] justify-center px-0" aria-label={tr("Brief options")}>
               <MoreHorizontal className="h-3.5 w-3.5" aria-hidden />
             </button>
           )}
@@ -145,57 +148,57 @@ export function BriefPanel() {
 
       {capped && (
         <div className="rs-notice" role="group" aria-labelledby="lb-cap-title">
-          <div id="lb-cap-title" className="rs-notice-title">Keep the brief going?</div>
-          <p>It used {formatTokens(run?.tokens_used ?? 0)} tokens, the limit you set. Keep going adds {formatTokens(run?.cap || settings?.cap || 0)} more.</p>
+          <div id="lb-cap-title" className="rs-notice-title">{tr("Keep the brief going?")}</div>
+          <p>{tr("It used {used} tokens, the limit you set. Keep going adds {extra} more.", { used: formatTokens(run?.tokens_used ?? 0), extra: formatTokens(run?.cap || settings?.cap || 0) })}</p>
           <div className="rs-notice-actions">
-            {can(run, "keep_going") && <Button variant="primary" size="sm" onClick={() => void store.getState().keepGoing()}>Keep going</Button>}
-            <Button size="sm"  onClick={() => void store.getState().pause()}>Stop</Button>
+            {can(run, "keep_going") && <Button variant="primary" size="sm" onClick={() => void store.getState().keepGoing()}>{tr("Keep going")}</Button>}
+            <Button size="sm"  onClick={() => void store.getState().pause()}>{tr("Stop")}</Button>
           </div>
         </div>
       )}
       {failed && !capped && (
         <div className="rs-notice" role="alert">
-          <div className="rs-notice-title">{run?.status === "error" ? "The brief stopped" : "The brief paused"}</div>
-          <p>{run?.reason || "The model could not answer."}</p>
+          <div className="rs-notice-title">{run?.status === "error" ? tr("The brief stopped") : tr("The brief paused")}</div>
+          <p>{run?.reason || tr("The model could not answer.")}</p>
           <div className="rs-notice-actions">
-            <button type="button" className="rs-tool rs-tool-solid" onClick={() => setDialog(true)}>Change model</button>
-            {can(run, "try_again") && <button type="button" className="rs-tool" onClick={() => void store.getState().tryAgain()}>Try again</button>}
+            <button type="button" className="rs-tool rs-tool-solid" onClick={() => setDialog(true)}>{tr("Change model")}</button>
+            {can(run, "try_again") && <button type="button" className="rs-tool" onClick={() => void store.getState().tryAgain()}>{tr("Try again")}</button>}
           </div>
         </div>
       )}
       {notice && (
         <div className="rs-notice" role="status">
-          <div className="rs-notice-title">Not refreshed</div>
+          <div className="rs-notice-title">{tr("Not refreshed")}</div>
           <p>{notice}</p>
           <div className="rs-notice-actions">
-            <button type="button" className="rs-tool" onClick={() => store.getState().clearError()}>Dismiss</button>
+            <button type="button" className="rs-tool" onClick={() => store.getState().clearError()}>{tr("Dismiss")}</button>
           </div>
         </div>
       )}
       {error && (
         <div className="rs-notice" role="alert">
-          <div className="rs-notice-title">That did not work</div>
+          <div className="rs-notice-title">{tr("That did not work")}</div>
           <p>{error}</p>
           <div className="rs-notice-actions">
-            <button type="button" className="rs-tool" onClick={() => store.getState().clearError()}>Dismiss</button>
+            <button type="button" className="rs-tool" onClick={() => store.getState().clearError()}>{tr("Dismiss")}</button>
           </div>
         </div>
       )}
 
-      <div className="rs-scroll" role="region" aria-label="Brief">
+      <div className="rs-scroll" role="region" aria-label={tr("Brief")}>
         {!enabled ? (
           <div className="rs-empty">
-            <h3>Brief</h3>
-            <p>While you talk, NexQ looks through this workspace for what is known about the topic and keeps a short sheet. Live answers use it. It sends the transcript and the matching passages to your chosen model.</p>
+            <h3>{tr("Brief")}</h3>
+            <p>{tr("While you talk, NexQ looks through this workspace for what is known about the topic and keeps a short sheet. Live answers use it. It sends the transcript and the matching passages to your chosen model.")}</p>
             <p data-testid="brief-model-line">{modelLine({ provider: settings?.provider ?? null, label: describeModel({ provider: settings?.provider ?? null, model: settings?.model ?? null, effort: null }) }, automatic)}</p>
             <Button variant="primary"  onClick={() => void store.getState().turnOn()} className="mt-3">
-              Turn on the brief
+              {tr("Turn on the brief")}
             </Button>
           </div>
         ) : !sheet ? (
           <div className="rs-empty" role="status">
-            <h3>{hidden ? "Finding what’s known about the new topic" : "Listening for the topic"}</h3>
-            <p>{hidden ? "The old sheet is hidden so answers do not use it." : "The first sheet comes after about a minute of talk."}</p>
+            <h3>{hidden ? tr("Finding what’s known about the new topic") : tr("Listening for the topic")}</h3>
+            <p>{hidden ? tr("The old sheet is hidden so answers do not use it.") : tr("The first sheet comes after about a minute of talk.")}</p>
           </div>
         ) : (
           <>
@@ -206,9 +209,9 @@ export function BriefPanel() {
               </div>
             </div>
             {sheet.facts.length === 0 ? (
-              <p className="lb-uses">Nothing in the workspace matches this topic.</p>
+              <p className="lb-uses">{tr("Nothing in the workspace matches this topic.")}</p>
             ) : (
-              <ul className="lb-facts" aria-label="Facts about this topic">
+              <ul className="lb-facts" aria-label={tr("Facts about this topic")}>
                 {sheet.facts.slice(0, 6).map((f, i) => (
                   <li key={`${f.passage_id ?? "x"}-${i}`} className="lb-fact">
                     <div className="lb-fact-text"><NoteText text={f.text} /></div>
@@ -227,7 +230,7 @@ export function BriefPanel() {
                 </ul>
               </details>
             )}
-            <p className="lb-uses">{stale ? "Too old for answers. Refresh to use it again." : "Answers use this brief while it is fresh."}</p>
+            <p className="lb-uses">{stale ? tr("Too old for answers. Refresh to use it again.") : tr("Answers use this brief while it is fresh.")}</p>
           </>
         )}
       </div>
@@ -235,8 +238,8 @@ export function BriefPanel() {
       <Dialog
         open={dialog}
         onClose={() => setDialog(false)}
-        title="Brief settings"
-        footer={<Button variant="primary"  onClick={() => setDialog(false)}>Done</Button>}
+        title={tr("Brief settings")}
+        footer={<Button variant="primary"  onClick={() => setDialog(false)}>{tr("Done")}</Button>}
       >
         {settings && <BriefSettingsForm settings={settings} onChange={(p) => void store.getState().patchSettings(p)} />}
       </Dialog>

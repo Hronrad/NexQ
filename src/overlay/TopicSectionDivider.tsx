@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 // A chapter of the live transcript: the Topic blocks of the live notes, as a quiet rule
 // with the title. Shown only when live notes produced chapters.
 
@@ -9,10 +10,11 @@ interface TopicSectionDividerProps {
 }
 
 export function TopicSectionDivider({ section }: TopicSectionDividerProps) {
+  const tr = useT("meeting");
   const timeLabel = formatDuration(section.start_ms);
 
   return (
-    <div role="separator" aria-label={`Chapter at ${timeLabel}: ${section.title}`} className="flex items-center gap-2 my-2 px-1">
+    <div role="separator" aria-label={tr("Chapter at {time}: {title}", { time: timeLabel, title: section.title })} className="flex items-center gap-2 my-2 px-1">
       <div className="flex-1 h-px bg-border/40" />
       <div className="flex items-center gap-1.5 min-w-0">
         <span className="text-meta tabular-nums text-muted-foreground/60">{timeLabel}</span>

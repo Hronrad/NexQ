@@ -1,3 +1,4 @@
+import { useT, text } from "@/i18n";
 import type { ReactNode } from "react";
 
 /**
@@ -35,14 +36,15 @@ interface ProviderCardProps {
 }
 
 export function providerAriaLabel(name: string, status: string, inUse: boolean): string {
-  return `${name}, ${status.toLowerCase()}, ${inUse ? "in use" : "not in use"}`;
+  return inUse
+    ? text("{name}, {status}, in use", { name, status: status.toLowerCase() })
+    : text("{name}, {status}, not in use", { name, status: status.toLowerCase() });
 }
 
 export function InUsePill() {
+  const t = useT();
   return (
-    <span className="ml-auto shrink-0 rounded-full bg-primary px-1.5 py-0.5 text-meta font-semibold text-primary-foreground">
-      In use
-    </span>
+    <span className="ml-auto shrink-0 rounded-full bg-primary px-1.5 py-0.5 text-meta font-semibold text-primary-foreground">{t("In use")}</span>
   );
 }
 
@@ -58,12 +60,13 @@ export function ProviderCard({
   dotTestId,
   dotState,
 }: ProviderCardProps) {
+  const t = useT();
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={viewing}
-      aria-label={ariaLabel ?? providerAriaLabel(name, status.label, inUse)}
+      aria-label={ariaLabel ?? providerAriaLabel(name, t(status.label), inUse)}
       className={`relative flex flex-col items-start rounded-xl border p-3 text-left transition-all duration-150 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
         inUse
           ? "border-primary bg-primary/10"
@@ -85,7 +88,7 @@ export function ProviderCard({
           aria-hidden="true"
           className={`h-1.5 w-1.5 shrink-0 rounded-full ${STATUS_DOT_CLASS[status.tone]}`}
         />
-        <span className="truncate">{status.label}</span>
+        <span className="truncate">{t(status.label)}</span>
       </span>
     </button>
   );

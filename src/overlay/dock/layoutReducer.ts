@@ -1,3 +1,4 @@
+import { text } from "@/i18n";
 import { Dir, DockState, Layout, LayoutNode, MAX_CUSTOM, PanelId, Place, SavedLayout, Side, Zone, allPanels, clone, findNode, findStackOf, leaves, newId, newStack, normalizeLayout, panelsOf, parentOf, replaceNode, violations } from "./layoutTree";
 import { PresetId, presetLayout } from "./layoutPresets";
 import { sanitizeLayout } from "./layoutSanitize";
@@ -341,13 +342,13 @@ export function moveOptions(
     const d = title(s.active);
     const t: DropTarget = { kind: "stack", stackId: s.id };
     out.push(
-      { id: `${s.id}:left`, label: `Left of ${d}`, action: { type: "dock", panel, target: t, zone: "left" } },
-      { id: `${s.id}:right`, label: `Right of ${d}`, action: { type: "dock", panel, target: t, zone: "right" } },
-      { id: `${s.id}:top`, label: `Above ${d}`, action: { type: "dock", panel, target: t, zone: "top" } },
-      { id: `${s.id}:bottom`, label: `Below ${d}`, action: { type: "dock", panel, target: t, zone: "bottom" } },
+      { id: `${s.id}:left`, label: text("Left of {panel}", { panel: d }, "meeting.Left of {panel}"), action: { type: "dock", panel, target: t, zone: "left" } },
+      { id: `${s.id}:right`, label: text("Right of {panel}", { panel: d }, "meeting.Right of {panel}"), action: { type: "dock", panel, target: t, zone: "right" } },
+      { id: `${s.id}:top`, label: text("Above {panel}", { panel: d }, "meeting.Above {panel}"), action: { type: "dock", panel, target: t, zone: "top" } },
+      { id: `${s.id}:bottom`, label: text("Below {panel}", { panel: d }, "meeting.Below {panel}"), action: { type: "dock", panel, target: t, zone: "bottom" } },
       {
         id: `${s.id}:center`,
-        label: s.panels.length > 1 ? `Into tabs with ${d}` : `Tab with ${d}`,
+        label: s.panels.length > 1 ? text("Into tabs with {panel}", { panel: d }, "meeting.Into tabs with {panel}") : text("Tab with {panel}", { panel: d }, "meeting.Tab with {panel}"),
         action: { type: "dock", panel, target: t, zone: "center" },
       },
     );

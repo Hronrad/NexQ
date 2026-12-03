@@ -1,3 +1,4 @@
+import { text } from "@/i18n";
 /**
  * The strict TipTap schema. Only what `doc/model.ts` allows exists here, so anything
  * pasted or dropped is reduced to it by ProseMirror's own parser: links become their
@@ -141,7 +142,7 @@ export function createExtensions() {
     OrderedList,
     StrictListItem,
     UndoRedo,
-    Placeholder.configure({ placeholder: "Write what you want to say" }),
+    Placeholder.configure({ placeholder: () => text("Write what you want to say", undefined, "meeting.Write what you want to say") }),
     TpColor,
     TpSize,
     BlockId,

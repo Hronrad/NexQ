@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 // Model download/management UI for local STT engines.
 // Tracks active model, auto-activates on first download, supports Set Active.
 
@@ -40,6 +41,7 @@ interface LocalModelManagerProps {
 }
 
 export function LocalModelManager({ compact, engineFilter, context = "live" }: LocalModelManagerProps) {
+  const t = useT();
   const [engines, setEngines] = useState<LocalSTTEngineInfo[]>([]);
   const [loading, setLoading] = useState(true);
   const [importing, setImporting] = useState(false);
@@ -109,9 +111,7 @@ export function LocalModelManager({ compact, engineFilter, context = "live" }: L
   if (loading) {
     return (
       <div className="flex items-center gap-2 py-4 text-xs text-muted-foreground">
-        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-        Loading local models...
-      </div>
+        <Loader2 className="h-3.5 w-3.5 animate-spin" />{t("Loading local models...")}</div>
     );
   }
 
@@ -168,34 +168,28 @@ export function LocalModelManager({ compact, engineFilter, context = "live" }: L
               disabled={importing || inMeeting || checkRunning}
               title={
                 inMeeting
-                  ? "Not during a meeting: the model is tested on a sample clip first."
-                  : "Add a whisper.cpp ggml model file (.bin). NexQ tests it on a sample clip, then keeps a copy."
+                  ? t("Not during a meeting: the model is tested on a sample clip first.")
+                  : t("Add a whisper.cpp ggml model file (.bin). NexQ tests it on a sample clip, then keeps a copy.")
               }
               className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-2 py-1 text-meta font-medium text-primary hover:bg-primary/20 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {importing ? <Loader2 className="h-3 w-3 animate-spin" /> : <FilePlus2 className="h-3 w-3" />}
-              Add model file…
-            </button>
+              {importing ? <Loader2 className="h-3 w-3 animate-spin" /> : <FilePlus2 className="h-3 w-3" />}{t("Add model file…")}</button>
             <button
               type="button"
               onClick={() => addModel(true)}
               disabled={importing || inMeeting || checkRunning}
-              title="Add an ONNX model folder: a streaming zipformer, NeMo CTC or TDT, or Nemotron export."
+              title={t("Add an ONNX model folder: a streaming zipformer, NeMo CTC or TDT, or Nemotron export.")}
               className="inline-flex items-center gap-1 rounded-md bg-accent px-2 py-1 text-meta font-medium text-foreground hover:bg-primary/10 hover:text-primary disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <FolderPlus className="h-3 w-3" />
-              Add model folder…
-            </button>
+              <FolderPlus className="h-3 w-3" />{t("Add model folder…")}</button>
             {importing && (
-              <span className="text-meta text-muted-foreground" role="status">
-                Testing the model on a sample clip, this can take a minute…
-              </span>
+              <span className="text-meta text-muted-foreground" role="status">{t("Testing the model on a sample clip, this can take a minute…")}</span>
             )}
           </div>
           {importError && (
             <div role="alert" className="flex items-start gap-2 rounded-md border border-red-500/30 bg-red-500/5 px-2.5 py-1.5 text-meta text-red-500">
               <span className="min-w-0 flex-1">{importError}</span>
-              <button type="button" onClick={() => setImportError(null)} aria-label="Dismiss" className="shrink-0 hover:text-red-400">
+              <button type="button" onClick={() => setImportError(null)} aria-label={t("Dismiss")} className="shrink-0 hover:text-red-400">
                 <X className="h-3 w-3" />
               </button>
             </div>
@@ -273,9 +267,7 @@ export function LocalModelManager({ compact, engineFilter, context = "live" }: L
       ))}
 
       {!compact && (
-        <label className="flex flex-wrap items-center gap-2 text-meta text-muted-foreground">
-          Free models kept in memory between meetings after
-          <select
+        <label className="flex flex-wrap items-center gap-2 text-meta text-muted-foreground">{t("Free models kept in memory between meetings after")}<select
             className="rounded-md border border-border/40 bg-background px-1.5 py-1 text-meta text-foreground focus:outline-none focus-visible:ring-1 focus-visible:ring-primary"
             value={idleMinutes}
             onChange={(e) => setIdleMinutes(Number(e.target.value) as typeof idleMinutes)}
@@ -286,7 +278,7 @@ export function LocalModelManager({ compact, engineFilter, context = "live" }: L
               </option>
             ))}
           </select>
-          <span>idle. Meeting models are always freed when the meeting ends.</span>
+          <span>{t("idle. Meeting models are always freed when the meeting ends.")}</span>
         </label>
       )}
     </div>
@@ -390,6 +382,7 @@ function ModelRow({
   onDelete: () => void;
   onSetActive: () => void;
 }) {
+  const t = useT();
   const sizeLabel = formatSize(model.size_bytes);
   const liveLabel = model.engine === "whisper_cpp" ? whisperLiveLabel(model.id) : null;
 
@@ -409,14 +402,10 @@ function ModelRow({
               {compact ? model.id : model.name}
             </span>
             {isActive && (
-              <span className="shrink-0 rounded bg-primary/20 px-1.5 py-0.5 text-meta font-semibold text-primary">
-                Active
-              </span>
+              <span className="shrink-0 rounded bg-primary/20 px-1.5 py-0.5 text-meta font-semibold text-primary">{t("Active")}</span>
             )}
             {model.custom && (
-              <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-meta font-semibold text-foreground/70">
-                Yours
-              </span>
+              <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-meta font-semibold text-foreground/70">{t("Yours")}</span>
             )}
           </div>
           {!compact && (
@@ -424,8 +413,8 @@ function ModelRow({
               <span className="text-meta text-muted-foreground">
                 {sizeLabel}
               </span>
-              {!model.custom && <RatingBadge label="Accuracy" value={model.accuracy_rating} max={5} />}
-              {!model.custom && <RatingBadge label="Speed" value={model.speed_rating} max={5} />}
+              {!model.custom && <RatingBadge label={t("Accuracy")} value={model.accuracy_rating} max={5} />}
+              {!model.custom && <RatingBadge label={t("Speed")} value={model.speed_rating} max={5} />}
               {liveLabel && (
                 <span className="text-meta text-muted-foreground">{liveLabel}</span>
               )}
@@ -453,7 +442,7 @@ function ModelRow({
             <button
               onClick={onCancel}
               className="rounded-md p-1.5 text-muted-foreground hover:text-red-500 hover:bg-red-500/10"
-              title="Cancel download"
+              title={t("Cancel download")}
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -464,10 +453,10 @@ function ModelRow({
                   onClick={onSetActive}
                   disabled={!!disabledReason}
                   className="inline-flex items-center gap-1 rounded-md bg-accent px-2 py-1 text-meta font-medium text-foreground hover:bg-primary/10 hover:text-primary disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-accent disabled:hover:text-foreground"
-                  title={disabledReason ?? "Set as active model"}
+                  title={disabledReason ?? t("Set as active model")}
                 >
                   <CircleDot className="h-3 w-3" />
-                  {compact ? "" : "Activate"}
+                  {compact ? "" : t("Activate")}
                 </button>
               )}
               {isActive && (
@@ -476,8 +465,8 @@ function ModelRow({
               <button
                 onClick={onDelete}
                 className="rounded-md p-1.5 text-muted-foreground hover:text-red-500 hover:bg-red-500/10"
-                title={model.custom ? "Remove this model (deletes the copy NexQ made, not your original)" : "Delete model"}
-                aria-label={model.custom ? "Remove model" : "Delete model"}
+                title={model.custom ? t("Remove this model (deletes the copy NexQ made, not your original)") : t("Delete model")}
+                aria-label={model.custom ? t("Remove model") : t("Delete model")}
               >
                 <Trash2 className="h-3 w-3" />
               </button>
@@ -488,7 +477,7 @@ function ModelRow({
               className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-2 py-1 text-meta font-medium text-primary hover:bg-primary/20"
             >
               <Download className="h-3 w-3" />
-              {compact ? "" : "Download"}
+              {compact ? "" : t("Download")}
             </button>
           )}
         </div>
@@ -506,9 +495,9 @@ function ModelRow({
           <div className="mt-0.5 flex items-center justify-between text-meta text-muted-foreground">
             <span>
               {progress.status === "extracting"
-                ? "Extracting..."
+                ? t("Extracting...")
                 : progress.status === "verifying"
-                  ? "Verifying..."
+                  ? t("Verifying...")
                   : `${formatSize(progress.downloaded_bytes)} / ${formatSize(progress.total_bytes)}`}
             </span>
             <span>{Math.round(progress.percent)}%</span>

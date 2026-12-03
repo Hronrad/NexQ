@@ -22,6 +22,7 @@ vi.mock("@tauri-apps/api/webviewWindow", () => ({
   },
 }));
 
+import { changeInterfaceLanguage } from "@/i18n";
 import { OverlayView } from "./OverlayView";
 import { useConfigStore } from "../stores/configStore";
 import { useMeetingStore } from "../stores/meetingStore";
@@ -80,6 +81,21 @@ describe("OverlayView", () => {
     ["in_person", "interview"],
     ["in_person", "team_meeting"],
   ];
+
+  it("updates the open meeting controls when the interface language changes", async () => {
+    renderOverlay("online", "interview");
+    expect(screen.getByRole("button", { name: "End meeting" })).toBeTruthy();
+    try {
+      await act(() => changeInterfaceLanguage("zh-CN"));
+      expect(screen.getByRole("button", { name: "结束会议" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: /^建议发言/ })).toBeTruthy();
+      expect(screen.getByText("转录稿")).toBeTruthy();
+      await act(() => changeInterfaceLanguage("en"));
+      expect(screen.getByRole("button", { name: "End meeting" })).toBeTruthy();
+    } finally {
+      await act(() => changeInterfaceLanguage("system"));
+    }
+  });
 
   it.each(setups)("opens for a %s %s meeting", (audioMode, scenario) => {
     renderOverlay(audioMode, scenario);

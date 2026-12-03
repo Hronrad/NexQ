@@ -1,3 +1,4 @@
+import { workspaceText } from "./locale";
 import type { FolderIndexInfo, WorkspaceItem } from "../lib/types";
 import { formatTokens } from "../voiceprint";
 import { useContextStore } from "../stores/contextStore";
@@ -29,15 +30,15 @@ export interface IndexProgress {
 export function itemStatus(item: WorkspaceItem, progress?: IndexProgress | null, folder?: FolderIndexInfo | null, now: number = Date.now()): ItemStatus {
   switch (item.status) {
     case "missing":
-      return { text: item.detail ? `Missing. ${item.detail}` : "Missing. The file moved or was deleted.", tone: "error" };
+      return { text: item.detail ? workspaceText("Missing. {detail}", { detail: item.detail }) : workspaceText("Missing. The file moved or was deleted."), tone: "error" };
     case "off":
-      return { text: "Off in Settings", tone: "warn" };
+      return { text: workspaceText("Off in Settings"), tone: "warn" };
     case "error":
-      return { text: item.detail ?? "Couldn't be read", tone: "error" };
+      return { text: item.detail ?? workspaceText("Couldn't be read"), tone: "error" };
     case "indexing":
-      if (item.detail === READING) return { text: "Reading its text", tone: "busy" };
+      if (item.detail === READING) return { text: workspaceText("Reading its text"), tone: "busy" };
       return {
-        text: progress && progress.total > 0 ? `Indexing ${progress.done} of ${progress.total}` : "Indexing",
+        text: progress && progress.total > 0 ? workspaceText("Indexing {done} of {total}", { done: progress.done, total: progress.total }) : workspaceText("Indexing"),
         tone: "busy",
       };
     default:
@@ -45,12 +46,12 @@ export function itemStatus(item: WorkspaceItem, progress?: IndexProgress | null,
   }
   if (item.kind === "folder") {
     // A folder in the Library is used as it is, and kept up to date by itself.
-    if (folder && folder.indexed_at && now - folder.indexed_at < JUST_NOW_MS) return { text: "Updated just now", tone: "ok" };
-    if (folder && folder.files > 0) return { text: `Indexed · ${folder.files} ${folder.files === 1 ? "file" : "files"}`, tone: "ok" };
-    return { text: "Indexed", tone: "ok" };
+    if (folder && folder.indexed_at && now - folder.indexed_at < JUST_NOW_MS) return { text: workspaceText("Updated just now"), tone: "ok" };
+    if (folder && folder.files > 0) return { text: workspaceText(folder.files === 1 ? "Indexed · {count} file" : "Indexed · {count} files", { count: folder.files }), tone: "ok" };
+    return { text: workspaceText("Indexed"), tone: "ok" };
   }
-  if (item.kind === "server") return { text: "Ready", tone: "ok" };
-  return { text: item.tokens ? `Ready, ${formatTokens(item.tokens)} tokens` : "Ready", tone: "ok" };
+  if (item.kind === "server") return { text: workspaceText("Ready"), tone: "ok" };
+  return { text: item.tokens ? workspaceText("Ready, {count} tokens", { count: formatTokens(item.tokens) }) : workspaceText("Ready"), tone: "ok" };
 }
 
 /** Pinned first, then documents, folders, servers; by name inside a group. */
@@ -84,7 +85,7 @@ export function readableName(kind: WorkspaceItem["kind"], refId: string, name: s
       if (sv) return sv.label;
     }
   }
-  return kind === "folder" ? "A folder that was removed" : kind === "server" ? "A tool that was removed" : "A document that was removed";
+  return workspaceText(kind === "folder" ? "A folder that was removed" : kind === "server" ? "A tool that was removed" : "A document that was removed");
 }
 
 /** What the user calls it: their label, else the name (never an id). */

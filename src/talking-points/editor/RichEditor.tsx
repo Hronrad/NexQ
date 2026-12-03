@@ -7,6 +7,7 @@
  * (the meeting panel). The word count and speaking time sit in a quiet footer line
  * (`footerHost`, or under the text).
  */
+import { useT } from "@/i18n";
 import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { createPortal } from "react-dom";
 import { EditorContent, useEditor } from "@tiptap/react";
@@ -73,6 +74,7 @@ export default function RichEditor({
   wpm = DEFAULT_WPM,
   handleRef,
 }: RichEditorProps) {
+  const tr = useT("meeting");
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
   const [counts, setCounts] = useState(() => countWords(docPlainText(parseDoc(docJson))));
@@ -140,10 +142,14 @@ export default function RichEditor({
     if (e.key !== "Escape") e.stopPropagation();
   }, []);
 
+  useEffect(() => {
+    if (editor && !editor.isDestroyed) editor.view.dispatch(editor.state.tr);
+  }, [editor, tr]);
+
   if (!editor) return null;
   const countsLine = (
     <p className={cn("ui-meta text-muted-foreground", footerHost === undefined && "mt-3")} aria-live="off">
-      {counts} {counts === 1 ? "word" : "words"}, about {speakingTime(counts, wpm)} to say
+      {tr(counts === 1 ? "{count} word, about {time} to say" : "{count} words, about {time} to say", { count: counts, time: speakingTime(counts, wpm) })}
     </p>
   );
   const bar = <FormatToolbar editor={editor as Editor} compact={compact} />;

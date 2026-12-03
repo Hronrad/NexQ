@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import { UNDO_WINDOW_MS } from "../lib/detectedMeeting";
 
@@ -39,6 +40,7 @@ const solid =
  * politely (role=status) and never in the way: the window is not activated.
  */
 export function MeetingPill({ phase, appName, endsInMs = 0, meetingAgeMs = 0, onUndo, onOpen, onKeepGoing, onEndNow, onDone }: Props) {
+  const tr = useT("meeting");
   const [held, setHeld] = useState(false);
 
   // "Meeting started": goes away on its own. The pointer or the keyboard holds it, for
@@ -120,11 +122,11 @@ export function MeetingPill({ phase, appName, endsInMs = 0, meetingAgeMs = 0, on
       </span>
 
       <p className="flex min-w-0 items-baseline gap-1.5 whitespace-nowrap text-[13px] font-semibold" aria-hidden="true">
-        <span>{phase === "starting" ? "Starting" : ending ? "Call ended" : "Meeting started"}</span>
+        <span>{phase === "starting" ? tr("Starting") : ending ? tr("Call ended") : tr("Meeting started")}</span>
         <span className="font-medium text-muted-foreground/70">
           {ending ? (
             <>
-              Ending in <span className="tabular-nums">{secondsLeft}</span> s
+              <span className="tabular-nums">{tr("Ending in {seconds} s", { seconds: secondsLeft })}</span>
             </>
           ) : (
             <>· {appName}</>
@@ -136,25 +138,25 @@ export function MeetingPill({ phase, appName, endsInMs = 0, meetingAgeMs = 0, on
         <div className="ml-1 flex shrink-0 items-center gap-1">
           {canUndo ? (
             <button type="button" onClick={onUndo} className={ghost}>
-              Undo
+              {tr("Undo")}
             </button>
           ) : (
             <button type="button" onClick={onEndNow} className={`${ghost} hover:text-destructive`}>
-              End
+              {tr("End")}
             </button>
           )}
           <button type="button" onClick={onOpen} className={solid}>
-            Open
+            {tr("Open")}
           </button>
         </div>
       )}
       {ending && (
         <div className="ml-1 flex shrink-0 items-center gap-1">
           <button type="button" onClick={onEndNow} className={`${ghost} hover:text-destructive`}>
-            End now
+            {tr("End now")}
           </button>
           <button type="button" onClick={onKeepGoing} className={solid}>
-            Keep going
+            {tr("Keep going")}
           </button>
         </div>
       )}

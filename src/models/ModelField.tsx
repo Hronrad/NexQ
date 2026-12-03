@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useMemo } from "react";
 import { Select } from "../ui";
 import { ModelPicker, PickerCaret } from "./ModelPicker";
@@ -24,6 +25,7 @@ export function describeModel(v: ModelValue, automatic?: { label: string } | nul
  * the chat's picker (same list, same words), plus an automatic choice and effort.
  */
 export function ModelField({ value, onChange, label = "Model" }: { value: ModelValue; onChange: (next: ModelValue) => void; label?: string }) {
+  const t = useT();
   const current = value.provider ? { provider: value.provider, model: value.model ?? "" } : null;
   const sections = useModelCatalog(true, current);
   const automatic = useAutomaticModel(value.provider).model;
@@ -45,13 +47,11 @@ export function ModelField({ value, onChange, label = "Model" }: { value: ModelV
         <PickerCaret />
       </ModelPicker>
       {value.provider && (
-        <button type="button" className="ui-meta self-start rounded text-muted-foreground underline underline-offset-2 outline-none hover:text-foreground ui-focus" onClick={() => onChange({ provider: null, model: null, effort: null })}>
-          Choose the model automatically
-        </button>
+        <button type="button" className="ui-meta self-start rounded text-muted-foreground underline underline-offset-2 outline-none hover:text-foreground ui-focus" onClick={() => onChange({ provider: null, model: null, effort: null })}>{t("Choose the model automatically")}</button>
       )}
       {efforts.length > 0 && (
         <Select
-          label="Effort"
+          label={t("Effort")}
           value={value.effort ?? DEFAULT_EFFORT}
           options={[{ value: DEFAULT_EFFORT, label: "Default effort" }, ...efforts.map((e) => ({ value: e, label: e }))]}
           onChange={(v) => onChange({ ...value, effort: v === DEFAULT_EFFORT ? null : v })}

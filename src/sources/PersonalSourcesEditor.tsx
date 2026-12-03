@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { FolderPlus, HelpCircle, Plus } from "lucide-react";
@@ -34,6 +35,7 @@ interface PersonalSourcesEditorProps {
 }
 
 function GroupHeader({ title, tone, onGuide, children }: { title: string; tone: "highlight" | "primary"; onGuide: () => void; children: React.ReactNode }) {
+  const tUi = useT("workspace");
   return (
     <div className="mb-2 flex items-center gap-2">
       <span className={`h-1.5 w-1.5 rounded-full ${tone === "highlight" ? "bg-highlight" : "bg-primary"}`} aria-hidden />
@@ -44,7 +46,7 @@ function GroupHeader({ title, tone, onGuide, children }: { title: string; tone: 
         className="flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-accent/40 hover:text-foreground"
       >
         <HelpCircle className="h-3 w-3" />
-        How this works
+        {tUi("How this works")}
       </button>
       <div className="ml-auto">{children}</div>
     </div>
@@ -55,6 +57,7 @@ const addButton =
   "flex cursor-pointer items-center gap-1.5 rounded-lg border border-dashed border-border/40 bg-card/30 px-2.5 py-1 text-xs font-medium text-muted-foreground transition-all duration-150 hover:border-border/60 hover:bg-accent/30 hover:text-foreground active:scale-[0.98]";
 
 export function PersonalSourcesEditor({ variant }: PersonalSourcesEditorProps) {
+  const tUi = useT("workspace");
   const config = useSourcesStore((s) => s.config);
   const pushError = useSourcesStore((s) => s.pushError);
   const provider = useConfigStore((s) => s.llmProvider);
@@ -88,7 +91,7 @@ export function PersonalSourcesEditor({ variant }: PersonalSourcesEditorProps) {
     setFolderError(null);
     let picked: string | string[] | null;
     try {
-      picked = await open({ directory: true, title: "Choose a notes folder" });
+      picked = await open({ directory: true, title: tUi("Choose a notes folder") });
     } catch (e) {
       setFolderError(errorText(e));
       return;
@@ -127,7 +130,7 @@ export function PersonalSourcesEditor({ variant }: PersonalSourcesEditorProps) {
       await applyCheckResult(result);
       if (expand && result.last_check?.ok) setExpanded((prev) => new Set(prev).add(server.id));
     } catch (e) {
-      showToast(`Couldn't check ${server.label}: ${errorText(e)}`, "error");
+      showToast(tUi("Couldn't check {label}: {value}", { label: server.label, value: errorText(e) }), "error");
     } finally {
       setChecking((prev) => {
         const next = new Set(prev);
@@ -145,11 +148,11 @@ export function PersonalSourcesEditor({ variant }: PersonalSourcesEditorProps) {
         try {
           await deleteMcpSecrets(server.id);
         } catch (e) {
-          showToast(`Couldn't forget the saved secrets of ${server.label}: ${errorText(e)}`, "warning");
+          showToast(tUi("Couldn't forget the saved secrets of {label}: {value}", { label: server.label, value: errorText(e) }), "warning");
         }
       });
     } catch (e) {
-      showToast(`Couldn't remove ${server.label}: ${errorText(e)}`, "error");
+      showToast(tUi("Couldn't remove {label}: {value}", { label: server.label, value: errorText(e) }), "error");
     }
   };
 
@@ -166,8 +169,7 @@ export function PersonalSourcesEditor({ variant }: PersonalSourcesEditorProps) {
       <div className={`space-y-5 transition-opacity duration-200 ${gated ? "opacity-60" : ""}`} aria-describedby={gated ? gatingId : undefined}>
         {!compact && (
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Let the AI look things up in your own notes and tools while it answers you. In a meeting, the Notes and Tools pills decide
-            which answers may use them.
+            {tUi("Let the AI look things up in your own notes and tools while it answers you. In a meeting, the Notes and Tools pills decide which answers may use them.")}
           </p>
         )}
 
@@ -178,11 +180,11 @@ export function PersonalSourcesEditor({ variant }: PersonalSourcesEditorProps) {
         )}
 
         {/* Notes */}
-        <section aria-label="Notes folders">
-          <GroupHeader title="Notes" tone="highlight" onGuide={() => setGuide("notes")}>
+        <section aria-label={tUi("Notes folders")}>
+          <GroupHeader title={tUi("Notes")} tone="highlight" onGuide={() => setGuide("notes")}>
             <button type="button" onClick={addFolder} className={addButton}>
               <FolderPlus className="h-3 w-3" />
-              Add folder
+              {tUi("Add folder")}
             </button>
           </GroupHeader>
           {folderError && (
@@ -191,7 +193,7 @@ export function PersonalSourcesEditor({ variant }: PersonalSourcesEditorProps) {
             </p>
           )}
           {config.notes_folders.length === 0 ? (
-            <p className="text-xs text-muted-foreground/80">No folders yet. Add your Obsidian vault or any folder of .md files.</p>
+            <p className="text-xs text-muted-foreground/80">{tUi("No folders yet. Add your Obsidian vault or any folder of .md files.")}</p>
           ) : (
             <div className="space-y-2">
               {config.notes_folders.map((f) => (
@@ -209,15 +211,15 @@ export function PersonalSourcesEditor({ variant }: PersonalSourcesEditorProps) {
         </section>
 
         {/* Tools */}
-        <section aria-label="Tool servers">
-          <GroupHeader title="Tools (MCP)" tone="primary" onGuide={() => setGuide("tools")}>
+        <section aria-label={tUi("Tool servers")}>
+          <GroupHeader title={tUi("Tools (MCP)")} tone="primary" onGuide={() => setGuide("tools")}>
             <button type="button" onClick={() => setDialog({})} className={addButton}>
               <Plus className="h-3 w-3" />
-              Add server
+              {tUi("Add server")}
             </button>
           </GroupHeader>
           {config.mcp_servers.length === 0 ? (
-            <p className="text-xs text-muted-foreground/80">No servers yet. Add one from its README JSON, a form, or Claude Code.</p>
+            <p className="text-xs text-muted-foreground/80">{tUi("No servers yet. Add one from its README JSON, a form, or Claude Code.")}</p>
           ) : (
             <div className="space-y-2">
               {config.mcp_servers.map((s) => (

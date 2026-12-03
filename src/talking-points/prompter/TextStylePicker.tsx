@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import type { TextStyleId } from "../../stores/talkingPointsStore";
 import { cn } from "../../lib/utils";
@@ -14,6 +15,7 @@ function prefersReducedMotion(): boolean {
 
 /** A small box that draws four lines in the preset and, while `playing`, walks them through the states. */
 function Preview({ id, playing }: { id: TextStyleId; playing: boolean }) {
+  const tr = useT("meeting");
   const [frame, setFrame] = useState(STILL_FRAME);
   useEffect(() => {
     if (!playing || prefersReducedMotion()) {
@@ -36,7 +38,7 @@ function Preview({ id, playing }: { id: TextStyleId; playing: boolean }) {
     >
       {PREVIEW_LINES.map((text, i) => (
         <p key={i} data-block-id={`p${i}`} data-state={states[i]}>
-          {text}
+          {tr(text)}
         </p>
       ))}
     </div>
@@ -51,6 +53,7 @@ function Card({ preset, selected, focusable, onPick, onKeyDown, setRef }: {
   onKeyDown: (e: React.KeyboardEvent) => void;
   setRef: (el: HTMLButtonElement | null) => void;
 }) {
+  const tr = useT("meeting");
   const [hover, setHover] = useState(false);
   const [focus, setFocus] = useState(false);
   return (
@@ -59,7 +62,7 @@ function Card({ preset, selected, focusable, onPick, onKeyDown, setRef }: {
       type="button"
       role="radio"
       aria-checked={selected}
-      aria-label={`${preset.name}. ${preset.blurb}`}
+      aria-label={`${tr(preset.name)}. ${tr(preset.blurb)}`}
       tabIndex={focusable ? 0 : -1}
       onClick={onPick}
       onKeyDown={onKeyDown}
@@ -75,16 +78,17 @@ function Card({ preset, selected, focusable, onPick, onKeyDown, setRef }: {
     >
       <Preview id={preset.id} playing={hover || focus} />
       <span className="flex items-center gap-1.5">
-        <span className="ui-body font-medium text-foreground">{preset.name}</span>
-        {selected && <span className="ui-meta text-primary-text">Selected</span>}
+        <span className="ui-body font-medium text-foreground">{tr(preset.name)}</span>
+        {selected && <span className="ui-meta text-primary-text">{tr("Selected")}</span>}
       </span>
-      <span className="ui-meta text-muted-foreground">{preset.blurb}</span>
+      <span className="ui-meta text-muted-foreground">{tr(preset.blurb)}</span>
     </button>
   );
 }
 
 /** Five cards, one choice. Arrow keys move between them; hovering or focusing a card plays its preview. */
 export function TextStylePicker({ value, onChange }: { value: TextStyleId; onChange: (id: TextStyleId) => void }) {
+  const tr = useT("meeting");
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const index = Math.max(0, TEXT_STYLES.findIndex((s) => s.id === value));
   const move = (to: number) => {
@@ -93,7 +97,7 @@ export function TextStylePicker({ value, onChange }: { value: TextStyleId; onCha
     refs.current[n]?.focus();
   };
   return (
-    <div role="radiogroup" aria-label="Text style" className="grid grid-cols-2 gap-2">
+    <div role="radiogroup" aria-label={tr("Text style")} className="grid grid-cols-2 gap-2">
       {TEXT_STYLES.map((p, i) => (
         <Card
           key={p.id}

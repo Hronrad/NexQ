@@ -1,3 +1,4 @@
+import { useT, type Translate } from "@/i18n";
 // Footer chip for the active subscription CLI agent (Claude, Antigravity, Codex): a status dot, the live
 // session's state during a meeting, and a hover card with login state, model,
 // effort and thinking per tier, and the meeting's usage and response times.
@@ -101,11 +102,11 @@ function providerNote(kind: CliAgentKind, status: ClaudeCliStatus | undefined, n
 }
 
 /** "Signed in · Max plan" / "Not logged in" / "" when unknown. */
-function loginLine(status: ClaudeCliStatus | undefined): string {
+function loginLine(status: ClaudeCliStatus | undefined, ui: Translate): string {
   if (!status?.installed || !status.auth) return "";
-  if (!status.auth.logged_in) return "Not logged in";
+  if (!status.auth.logged_in) return ui("Not logged in");
   const plan = status.auth.subscription_type;
-  return plan ? `Signed in · ${plan.charAt(0).toUpperCase()}${plan.slice(1)} plan` : "Signed in";
+  return plan ? ui("Signed in · {plan} plan", { plan: plan.charAt(0).toUpperCase() + plan.slice(1) }) : ui("Signed in");
 }
 
 interface TierRow {
@@ -164,6 +165,7 @@ function HoverCard({
   apiBilled: boolean;
   models?: ClaudeModelInfo[];
 }) {
+  const ui = useT("shared");
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 15_000);
@@ -171,7 +173,7 @@ function HoverCard({
   }, []);
 
   const inSession = sessions.length > 0;
-  const login = loginLine(status);
+  const login = loginLine(status, ui);
   // A Claude that is too old fails every session the same way: the update note says more.
   const detail = isOutdated(status) ? undefined : sessions.find((s) => s.state === "error" && s.detail)?.detail;
   const avg = avgLatencyMs(usage);
@@ -187,7 +189,7 @@ function HoverCard({
     >
       <div className="flex items-baseline justify-between gap-3">
         <span className="text-xs font-semibold text-foreground">
-          {apiBilled ? `${agent.name} (API account)` : `${agent.name} (subscription)`}
+          {apiBilled ? ui("{provider} (API account)", { provider: agent.name }) : ui("{provider} (subscription)", { provider: agent.name })}
         </span>
         {login && <span className="truncate text-muted-foreground">{login}</span>}
       </div>
@@ -195,32 +197,32 @@ function HoverCard({
 
       <dl className="mt-2.5 space-y-1">
         {tierRows(kind, sessions, cfg, models).map((row) => (
-          <Row key={row.tier} label={row.tier}>
+          <Row key={row.tier} label={ui(row.tier)}>
             {row.label}
-            {agent.supportsThinking && <> · thinking {row.thinking ? "on" : "off"}</>}
-            {row.state && <span className="text-muted-foreground"> · {SESSION_STATE_LABEL[row.state]}</span>}
+            {agent.supportsThinking && (row.thinking ? ui(" · thinking on") : ui(" · thinking off"))}
+            {row.state && <span className="text-muted-foreground"> · {ui(SESSION_STATE_LABEL[row.state])}</span>}
           </Row>
         ))}
       </dl>
 
       {inSession && (
         <dl className="mt-2.5 space-y-1 border-t border-border/30 pt-2.5">
-          <Row label="Requests this meeting">{usage.requests}</Row>
+          <Row label={ui("Requests this meeting")}>{usage.requests}</Row>
           {usage.requests > 0 && usage.last_request_at_ms > 0 && (
-            <Row label="Last request">
+            <Row label={ui("Last request")}>
               {formatAgo(usage.last_request_at_ms, Math.max(now, usage.last_request_at_ms))} ·{" "}
               {formatDuration(usage.last_latency_ms)}
             </Row>
           )}
           {avg != null && (
-            <Row label="Average response">
+            <Row label={ui("Average response")}>
               {formatDuration(avg)}
               {avgFirst != null && (
-                <span className="text-muted-foreground"> · first words {formatDuration(avgFirst)}</span>
+                <span className="text-muted-foreground"> {ui("· first words")} {formatDuration(avgFirst)}</span>
               )}
             </Row>
           )}
-          <Row label="Tokens">{formatTokenUsage(usage)}</Row>
+          <Row label={ui("Tokens")}>{formatTokenUsage(usage)}</Row>
           <p className="pt-0.5 text-muted-foreground">{formatCostEstimate(usage, apiBilled)}</p>
         </dl>
       )}
@@ -246,6 +248,7 @@ export function AgentStatusChip({
   onClick?: () => void;
   pickerOpen?: boolean;
 }) {
+  const ui = useT("shared");
   const agent = cliAgentInfo(kind);
   const status = useAgentStore((s) => s.statuses[kind]);
   const statusError = useAgentStore((s) => s.statusErrors[kind]);
@@ -272,7 +275,7 @@ export function AgentStatusChip({
   const chip = inSession && !isOutdated(status) ? sessionState(sessions) : providerState(status, statusError, kind, needsModel);
   // An API-billed login is never shown green, in a session or not.
   const state: AgentChipState = apiBilled && chip.state === "ready" ? "attention" : chip.state;
-  const label = chip.label;
+  const label = ui(chip.label);
   const style = STATE_STYLE[state];
   // The picker replaces the card while it is open.
   const cardOpen = (hovered || focused) && !dismissed && !pickerOpen;
@@ -290,7 +293,7 @@ export function AgentStatusChip({
       <Chip
         {...(onClick ? { type: "button" as const, "aria-haspopup": "dialog" as const } : { tabIndex: 0 })}
         data-testid="agent-status-chip"
-        aria-label={`AI provider: ${agent.name}${label ? `, ${label}` : ""}`}
+        aria-label={label ? ui("AI provider: {provider}, {status}", { provider: agent.name, status: label }) : ui("AI provider: {provider}", { provider: agent.name })}
         aria-describedby={cardOpen ? cardId : undefined}
         aria-expanded={onClick ? pickerOpen : undefined}
         className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-left transition-colors duration-200 ui-focus ${style.pill} ${
@@ -341,7 +344,7 @@ export function AgentStatusChip({
           usage={usage}
           cfg={cfg}
           status={status}
-          note={inSession && !isOutdated(status) ? "" : providerNote(kind, status, needsModel)}
+          note={inSession && !isOutdated(status) ? "" : ui(providerNote(kind, status, needsModel))}
           apiBilled={apiBilled}
           models={agentModels}
         />

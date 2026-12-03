@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect } from "react";
 
 /** The launcher's regions, in reading order: set `data-region` (and `id`, `tabIndex={-1}`, a name) on each. */
@@ -43,8 +44,9 @@ const LINKS = [
  * a few keys away instead of every meeting in between.
  */
 export function SkipLinks() {
+  const tUi = useT("workspace");
   return (
-    <nav aria-label="Skip links" className="contents">
+    <nav aria-label={tUi("Skip links")} className="contents">
       {LINKS.map((l) => (
         <a
           key={l.id}
@@ -57,7 +59,7 @@ export function SkipLinks() {
           }}
           className="ui-body ui-focus fixed left-3 top-3 z-[60] -translate-y-24 rounded-lg ui-solid px-3 py-2 font-medium shadow-lg focus:translate-y-0"
         >
-          {l.label}
+          {tUi(l.label)}
         </a>
       ))}
     </nav>

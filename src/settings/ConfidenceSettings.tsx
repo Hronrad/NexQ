@@ -1,8 +1,10 @@
+import { useT } from "@/i18n";
 // Confidence highlighting settings — toggle & threshold for low-confidence transcript words.
 
 import { useConfigStore } from "../stores/configStore";
 
 export function ConfidenceSettings() {
+  const t = useT();
   const confidenceHighlightEnabled = useConfigStore((s) => s.confidenceHighlightEnabled);
   const setConfidenceHighlightEnabled = useConfigStore((s) => s.setConfidenceHighlightEnabled);
   const confidenceThreshold = useConfigStore((s) => s.confidenceThreshold);
@@ -12,21 +14,19 @@ export function ConfidenceSettings() {
 
   return (
     <div className="rounded-xl border border-border/30 bg-card/50 p-5 space-y-5">
-      <h3 className="text-sm font-semibold text-primary/80">Confidence Highlighting</h3>
+      <h3 className="text-sm font-semibold text-primary/80">{t("Confidence Highlighting")}</h3>
 
       {/* Toggle */}
       <div className="flex items-center justify-between">
         <div>
-          <label className="text-sm font-medium text-foreground">Highlight Low Confidence</label>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            Put a dotted underline under text that may be wrong
-          </p>
+          <label className="text-sm font-medium text-foreground">{t("Highlight Low Confidence")}</label>
+          <p className="mt-0.5 text-xs text-muted-foreground">{t("Put a dotted underline under text that may be wrong")}</p>
         </div>
         <button
           onClick={() => setConfidenceHighlightEnabled(!confidenceHighlightEnabled)}
           role="switch"
           aria-checked={confidenceHighlightEnabled}
-          aria-label="Toggle confidence highlighting"
+          aria-label={t("Toggle confidence highlighting")}
           className={`relative h-6 w-11 shrink-0 cursor-pointer rounded-full transition-all duration-200 ${
             confidenceHighlightEnabled
               ? "bg-primary shadow-[0_0_0_3px_hsl(var(--primary)/0.12)]"
@@ -48,10 +48,8 @@ export function ConfidenceSettings() {
       <div className={`transition-opacity duration-200 ${confidenceHighlightEnabled ? "opacity-100" : "opacity-40 pointer-events-none"}`}>
         <div className="flex items-center justify-between mb-3">
           <div>
-            <label className="text-sm font-medium text-foreground">Confidence Threshold</label>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              Words below this score get a dotted underline
-            </p>
+            <label className="text-sm font-medium text-foreground">{t("Confidence Threshold")}</label>
+            <p className="mt-0.5 text-xs text-muted-foreground">{t("Words below this score get a dotted underline")}</p>
           </div>
           <span className="text-sm font-semibold text-primary tabular-nums">
             {thresholdPercent}%
@@ -66,12 +64,12 @@ export function ConfidenceSettings() {
           onChange={(e) => setConfidenceThreshold(parseFloat(e.target.value))}
           disabled={!confidenceHighlightEnabled}
           className="w-full accent-primary cursor-pointer"
-          aria-label="Confidence threshold"
+          aria-label={t("Confidence threshold")}
         />
         <div className="mt-1.5 flex justify-between text-meta text-muted-foreground/50">
-          <span>0% (never)</span>
+          <span>{t("0% (never)")}</span>
           <span>50%</span>
-          <span>100% (always)</span>
+          <span>{t("100% (always)")}</span>
         </div>
       </div>
     </div>

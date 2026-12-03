@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 // Speaker Stats Panel — scrollable, with inline rename
 // Shows per-speaker talk time %, word count, last spoke.
 
@@ -21,6 +22,7 @@ function formatRelativeTime(lastSpokeMs: number): string {
 }
 
 function InlineRename({ speakerId, displayName, color }: { speakerId: string; displayName: string; color: string }) {
+  const tr = useT("meeting");
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(displayName);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -65,7 +67,7 @@ function InlineRename({ speakerId, displayName, color }: { speakerId: string; di
     <button
       onClick={() => { setValue(displayName); setEditing(true); }}
       className="group/rename flex items-center gap-1 shrink-0 w-24 truncate cursor-pointer"
-      aria-label={`${displayName} — click to rename`}
+      aria-label={tr("{name} — click to rename", { name: displayName })}
     >
       <span className="text-xs font-semibold truncate" style={{ color }}>{displayName}</span>
       <Pencil className="h-2.5 w-2.5 text-muted-foreground/30 opacity-0 group-hover/rename:opacity-100 transition-opacity shrink-0" />
@@ -74,6 +76,7 @@ function InlineRename({ speakerId, displayName, color }: { speakerId: string; di
 }
 
 export function SpeakerStatsPanel({ isOpen }: SpeakerStatsPanelProps) {
+  const tr = useT("meeting");
   const speakers = useSpeakerStore(useShallow((s) => s.getAllSpeakers()));
 
   if (!isOpen) return null;
@@ -90,7 +93,7 @@ export function SpeakerStatsPanel({ isOpen }: SpeakerStatsPanelProps) {
       </div>
 
       {speakers.length === 0 ? (
-        <p className="text-xs text-muted-foreground/50 py-1 px-1">No speakers tracked yet.</p>
+        <p className="text-xs text-muted-foreground/50 py-1 px-1">{tr("No speakers tracked yet.")}</p>
       ) : (
         <div className="overflow-y-auto max-h-[200px] space-y-1 pr-1">
           {speakers.map((speaker) => {

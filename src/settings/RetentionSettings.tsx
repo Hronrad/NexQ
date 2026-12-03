@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useCallback, useId, useState } from "react";
 import { useConfigStore } from "../stores/configStore";
 import { previewRetention } from "../lib/ipc";
@@ -18,6 +19,7 @@ interface Pending {
  * backend counts exactly what it would remove and a dialog asks first.
  */
 export function RetentionSettings() {
+  const t = useT();
   const retention = useConfigStore((s) => s.retention);
   const setRetention = useConfigStore((s) => s.setRetention);
   const [pending, setPending] = useState<Pending | null>(null);
@@ -37,7 +39,7 @@ export function RetentionSettings() {
         setPending({ next, totals });
       } catch (err) {
         console.error("[RetentionSettings] Preview failed:", err);
-        showToast("Couldn't check what would be removed, so nothing was changed", "error");
+        showToast(t("Couldn't check what would be removed, so nothing was changed"), "error");
       } finally {
         setChecking(false);
       }
@@ -58,18 +60,16 @@ export function RetentionSettings() {
   return (
     <div className="rounded-xl border border-border/30 bg-card/50 p-5">
       <div className="mb-4">
-        <h3 className="text-sm font-medium text-foreground">Keeping recordings and transcripts</h3>
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          Nothing is deleted unless you choose a period. NexQ checks once a day, never during a meeting. Meetings you pin with Keep are never touched, and
-          neither are copies saved to your export folder. Recordings go to the {trash}.
+        <h3 className="text-sm font-medium text-foreground">{t("Keeping recordings and transcripts")}</h3>
+        <p className="mt-0.5 text-xs text-muted-foreground">{t("Nothing is deleted unless you choose a period. NexQ checks once a day, never during a meeting. Meetings you pin with Keep are never touched, and neither are copies saved to your export folder. Recordings go to the") + " "}{trash}.
         </p>
       </div>
 
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-4">
-          <label className="text-sm text-foreground">Keep audio recordings</label>
+          <label className="text-sm text-foreground">{t("Keep audio recordings")}</label>
           <Select
-            label="Keep audio recordings"
+            label={t("Keep audio recordings")}
             className="w-40"
             value={retention.audio}
             options={options}
@@ -79,9 +79,9 @@ export function RetentionSettings() {
         </div>
 
         <div className="flex items-center justify-between gap-4">
-          <label className="text-sm text-foreground">Keep transcripts</label>
+          <label className="text-sm text-foreground">{t("Keep transcripts")}</label>
           <Select
-            label="Keep transcripts"
+            label={t("Keep transcripts")}
             className="w-40"
             value={retention.transcripts}
             options={options}
@@ -99,12 +99,10 @@ export function RetentionSettings() {
             disabled={retention.transcripts === "forever" || checking}
             onChange={(e) => void change({ ...retention, deleteMeeting: e.target.checked })}
           />
-          <label htmlFor={checkId} className={`text-xs ${retention.transcripts === "forever" ? "text-muted-foreground/60" : "text-foreground"}`}>
-            Delete the whole meeting instead
-            <span className="block text-muted-foreground">
+          <label htmlFor={checkId} className={`text-xs ${retention.transcripts === "forever" ? "text-muted-foreground/60" : "text-foreground"}`}>{t("Delete the whole meeting instead")}<span className="block text-muted-foreground">
               {retention.transcripts === "forever"
-                ? "Applies when transcripts are not kept forever."
-                : "When a transcript expires, the meeting goes with it: summary, notes, action items and recording."}
+                ? t("Applies when transcripts are not kept forever.")
+                : t("When a transcript expires, the meeting goes with it: summary, notes, action items and recording.")}
             </span>
           </label>
         </div>
@@ -112,8 +110,8 @@ export function RetentionSettings() {
 
       <ConfirmDialog
         open={pending !== null}
-        title={nothingYet ? "Save this period?" : "Remove what is older than this?"}
-        confirmLabel={nothingYet ? "Save" : "Save and remove"}
+        title={nothingYet ? t("Save this period?") : t("Remove what is older than this?")}
+        confirmLabel={nothingYet ? t("Save") : t("Save and remove")}
         tone={nothingYet ? "default" : "danger"}
         onConfirm={confirm}
         onCancel={() => setPending(null)}
@@ -134,7 +132,7 @@ export function RetentionSettings() {
         }
       >
         {lines.length > 0 && (
-          <ul className="space-y-1.5 text-sm text-foreground/90" aria-label="What will be removed">
+          <ul className="space-y-1.5 text-sm text-foreground/90" aria-label={t("What will be removed")}>
             {lines.map((line) => (
               <li key={line}>{line}</li>
             ))}

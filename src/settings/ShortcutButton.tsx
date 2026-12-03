@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useCallback, useEffect, useState } from "react";
 import { showToast } from "../stores/toastStore";
 import { acceleratorFromEvent, formatShortcut, normalizeAccelerator, reservedShortcutAction } from "../lib/shortcutLabel";
@@ -15,6 +16,7 @@ interface ShortcutButtonProps {
  * becomes the shortcut; Esc cancels.
  */
 export function ShortcutButton({ value, defaultValue, onChange, others = {} }: ShortcutButtonProps) {
+  const t = useT();
   const [recording, setRecording] = useState(false);
 
   /** The action that already uses `accel`, if any (a built-in shortcut or another binding). */
@@ -64,18 +66,16 @@ export function ShortcutButton({ value, defaultValue, onChange, others = {} }: S
             onChange(defaultValue);
           }}
           className="rounded-md px-2 py-1 text-meta text-muted-foreground hover:bg-accent hover:text-foreground cursor-pointer"
-        >
-          Reset
-        </button>
+        >{t("Reset")}</button>
       )}
       <button
         onClick={() => setRecording((r) => !r)}
-        aria-label={recording ? "Press the new shortcut, or Escape to cancel" : `Change shortcut, currently ${formatShortcut(value)}`}
+        aria-label={recording ? t("Press the new shortcut, or Escape to cancel") : `Change shortcut, currently ${formatShortcut(value)}`}
         className={`rounded-lg px-2.5 py-1 font-mono text-xs transition-colors duration-150 cursor-pointer ${
           recording ? "bg-primary/15 text-primary ring-1 ring-primary/30" : "bg-secondary/60 text-foreground hover:bg-secondary"
         }`}
       >
-        {recording ? "Press keys…" : formatShortcut(value)}
+        {recording ? t("Press keys…") : formatShortcut(value)}
       </button>
     </div>
   );

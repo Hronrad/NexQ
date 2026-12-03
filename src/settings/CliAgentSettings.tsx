@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useState } from "react";
 import { open } from "@tauri-apps/plugin-shell";
 import { ExternalLink, Loader2, RefreshCw, Terminal } from "lucide-react";
@@ -275,6 +276,7 @@ interface CliAgentSettingsProps {
  * shows its connection, models and fallback.
  */
 export function CliAgentSettings({ selectedProvider, activeProvider, inUseLabel, onSelect }: CliAgentSettingsProps) {
+  const t = useT();
   const refreshStatus = useAgentStore((s) => s.refreshStatus);
   const initAgentStore = useAgentStore((s) => s.init);
 
@@ -300,14 +302,10 @@ export function CliAgentSettings({ selectedProvider, activeProvider, inUseLabel,
   return (
     <div className="rounded-xl border border-border/30 bg-card/50 p-5">
       <div className="flex items-center gap-2">
-        <h3 className="text-sm font-semibold text-primary/80">Subscription (local CLI)</h3>
-        <span className="rounded-full border border-warning/30 bg-warning/10 px-1.5 py-0.5 text-meta font-semibold uppercase tracking-wider text-warning">
-          Beta
-        </span>
+        <h3 className="text-sm font-semibold text-primary/80">{t("Subscription (local CLI)")}</h3>
+        <span className="rounded-full border border-warning/30 bg-warning/10 px-1.5 py-0.5 text-meta font-semibold uppercase tracking-wider text-warning">{t("Beta")}</span>
       </div>
-      <p className="mt-1 text-xs text-muted-foreground">
-        Uses your own Claude, Antigravity, Codex or OpenCode sign-in on this PC. NexQ never sees your credentials.
-      </p>
+      <p className="mt-1 text-xs text-muted-foreground">{t("Uses your own Claude, Antigravity, Codex or OpenCode sign-in on this PC. NexQ never sees your credentials.")}</p>
 
       <div className={`mt-4 grid gap-2.5 ${CLI_AGENTS.length > 3 ? "grid-cols-2" : "grid-cols-3"}`}>
         {CLI_AGENTS.map((agent) => (
@@ -369,6 +367,7 @@ function AgentDetails({
   active: boolean;
   inUseLabel?: string;
 }) {
+  const t = useT();
   const kind = agent.id;
   const { status, checking, state, issue } = useAgentConnection(kind, active);
   const [awaitingLogin, setAwaitingLogin] = useState(false);
@@ -448,8 +447,7 @@ function AgentDetails({
     <div className="mt-4 space-y-4 border-t border-border/20 pt-4">
       {!active && (
         <div className="flex items-center justify-between gap-3 rounded-lg border border-primary/20 bg-primary/5 px-4 py-3">
-          <p className="text-xs text-muted-foreground">
-            Viewing {agent.name}. NexQ is using {inUseLabel ?? "another provider"}.
+          <p className="text-xs text-muted-foreground">{t("Viewing") + " "}{agent.name}{t(". NexQ is using") + " "}{inUseLabel ?? t("another provider")}.
           </p>
           <button
             type="button"
@@ -457,8 +455,7 @@ function AgentDetails({
             disabled={unusable || activating}
             className={`${BUTTON_CLASS} shrink-0 border-primary/30 text-primary`}
           >
-            {activating && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-            Use {agent.name}
+            {activating && <Loader2 className="h-3.5 w-3.5 animate-spin" />}{t("Use") + " "}{agent.name}
           </button>
         </div>
       )}
@@ -486,12 +483,12 @@ function AgentDetails({
                 title={result.text}
               >
                 {result.text}
-                <span className="text-muted-foreground"> · checked {formatCheckedAgo(checkedAt, Math.max(now, checkedAt))}</span>
+                <span className="text-muted-foreground">{" " + t("· checked") + " "}{formatCheckedAgo(checkedAt, Math.max(now, checkedAt))}</span>
               </span>
             )}
             <button type="button" onClick={handleCheck} disabled={busy} className={BUTTON_CLASS}>
               {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
-              {busy ? "Checking…" : "Check connection"}
+              {busy ? t("Checking…") : t("Check connection")}
             </button>
           </div>
         </div>
@@ -504,7 +501,7 @@ function AgentDetails({
           >
             <p className="text-xs text-muted-foreground">
               {state === "npm_only"
-                ? "NexQ runs Claude Code's native app, not the npm package. Install it with the native installer, log in once, then check the connection."
+                ? t("NexQ runs Claude Code's native app, not the npm package. Install it with the native installer, log in once, then check the connection.")
                 : kind === "opencode_cli"
                   ? opencodeInstallHint(status)
                   : agent.installHint}
@@ -557,11 +554,9 @@ function AgentDetails({
             )}
             <div className="mt-2.5 flex items-center gap-3">
               <button type="button" onClick={handleOpenLogin} className={BUTTON_CLASS}>
-                <Terminal className="h-3.5 w-3.5" />
-                Open terminal to log in
-              </button>
+                <Terminal className="h-3.5 w-3.5" />{t("Open terminal to log in")}</button>
               {awaitingLogin && (
-                <span className="text-meta text-muted-foreground">Waiting for login…</span>
+                <span className="text-meta text-muted-foreground">{t("Waiting for login…")}</span>
               )}
             </div>
           </div>
@@ -575,17 +570,16 @@ function AgentDetails({
 }
 
 function ApiBilledNote({ kind }: { kind: CliAgentKind }) {
+  const t = useT();
   const name = cliAgentInfo(kind).name;
   return (
     <>
       <p className="text-xs font-medium text-warning">{apiBilledNoteFor(name)}</p>
-      <p className="mt-1 text-xs text-muted-foreground">
-        It still works, at API prices. To use your subscription, log in with your {name} account
-        {kind === "claude_cli"
-          ? " in a terminal (run /login there)."
+      <p className="mt-1 text-xs text-muted-foreground">{t("It still works, at API prices. To use your subscription, log in with your") + " "}{name}{" " + t("account")}{kind === "claude_cli"
+          ? " " + t("in a terminal (run /login there).")
           : kind === "codex_cli"
-            ? " in a terminal and choose Sign in with ChatGPT."
-            : " in a terminal."}
+            ? " " + t("in a terminal and choose Sign in with ChatGPT.")
+            : " " + t("in a terminal.")}
       </p>
     </>
   );
@@ -597,6 +591,7 @@ function modelsFor(kind: CliAgentKind, catalog: ClaudeModelInfo[] | undefined): 
 }
 
 function ModelSettings({ agent, active }: { agent: CliAgentInfo; active: boolean }) {
+  const t = useT();
   const kind = agent.id;
   const config = useConfigStore((s) => s.cliAgentConfigs[kind]);
   const setAgentConfig = useConfigStore((s) => s.setCliAgentConfig);
@@ -644,30 +639,28 @@ function ModelSettings({ agent, active }: { agent: CliAgentInfo; active: boolean
   return (
     <div>
       <div className="flex items-baseline justify-between">
-        <h4 className="text-xs font-semibold text-foreground">Models</h4>
+        <h4 className="text-xs font-semibold text-foreground">{t("Models")}</h4>
         {changed && sessionRunning ? (
-          <span className="text-meta text-muted-foreground">Applies to the next session</span>
+          <span className="text-meta text-muted-foreground">{t("Applies to the next session")}</span>
         ) : (
           modelsError && (
             <span className="text-meta text-muted-foreground" title={modelsError}>
               {catalog === undefined
                 ? isClaude
-                  ? "Model list unavailable — showing the standard models"
-                  : "Model list unavailable — log in and check the connection"
-                : "Couldn't refresh model list — showing last known"}
+                  ? t("Model list unavailable — showing the standard models")
+                  : t("Model list unavailable — log in and check the connection")
+                : t("Couldn't refresh model list — showing last known")}
             </span>
           )
         )}
       </div>
       {isOpenCode && (
-        <p className="mt-1 text-meta text-muted-foreground" data-testid="opencode-privacy">
-          OpenCode keeps nothing of your meeting: its sessions live in memory only.
-        </p>
+        <p className="mt-1 text-meta text-muted-foreground" data-testid="opencode-privacy">{t("OpenCode keeps nothing of your meeting: its sessions live in memory only.")}</p>
       )}
       {isOpenCode && (
         <p className="mt-1 text-meta text-muted-foreground" data-testid="opencode-providers">
           {openCodeGroups.length === 0
-            ? "No provider connected yet. Run `opencode auth login`, then check the connection."
+            ? t("No provider connected yet. Run `opencode auth login`, then check the connection.")
             : `Connected: ${openCodeGroups.map((g) => (g.perUse ? `${g.label} (key from this PC, pay per use)` : g.label)).join(", ")}. Pick a model for each tier; NexQ never picks one for you.`}
         </p>
       )}
@@ -707,7 +700,7 @@ function ModelSettings({ agent, active }: { agent: CliAgentInfo; active: boolean
                   {isClaude ? (
                     <>
                       {!listed && <option value={saved}>{info?.display_name || saved}</option>}
-                      <optgroup label="Latest">
+                      <optgroup label={t("Latest")}>
                         {latest.map((o) => (
                           <option key={o.value} value={o.value}>
                             {o.label}
@@ -715,7 +708,7 @@ function ModelSettings({ agent, active }: { agent: CliAgentInfo; active: boolean
                         ))}
                       </optgroup>
                       {pinned.length > 0 && (
-                        <optgroup label="Pinned versions">
+                        <optgroup label={t("Pinned versions")}>
                           {pinned.map((o) => (
                             <option key={o.value} value={o.value}>
                               {o.label}
@@ -729,7 +722,7 @@ function ModelSettings({ agent, active }: { agent: CliAgentInfo; active: boolean
                       {/* Nothing is chosen until the user picks: the first listed model never runs on its own. */}
                       {!info && (
                         <option value="" disabled>
-                          {models.length === 0 ? "No model available" : "Pick a model"}
+                          {models.length === 0 ? t("No model available") : t("Pick a model")}
                         </option>
                       )}
                       {openCodeGroups.map((g) => (
@@ -743,7 +736,7 @@ function ModelSettings({ agent, active }: { agent: CliAgentInfo; active: boolean
                       ))}
                     </>
                   ) : models.length === 0 ? (
-                    <option value={saved}>{saved || "Default model"}</option>
+                    <option value={saved}>{saved || t("Default model")}</option>
                   ) : (
                     models.map((m) => (
                       <option key={m.value} value={m.value}>
@@ -760,9 +753,9 @@ function ModelSettings({ agent, active }: { agent: CliAgentInfo; active: boolean
                 {unavailable && (
                   <p className="mt-1 text-meta text-warning">
                     {isClaude
-                      ? "No longer available"
+                      ? t("No longer available")
                       : isOpenCode
-                        ? "No longer offered. Pick another model."
+                        ? t("No longer offered. Pick another model.")
                         : `No longer offered — using ${info?.display_name || info?.value}`}
                   </p>
                 )}
@@ -779,12 +772,12 @@ function ModelSettings({ agent, active }: { agent: CliAgentInfo; active: boolean
                   aria-label={`${row.tier} effort`}
                   value={effort}
                   disabled={noEffort}
-                  title={noEffort ? "This model doesn't take an effort level" : undefined}
+                  title={noEffort ? t("This model doesn't take an effort level") : undefined}
                   onChange={(e) => update({ [row.effort]: e.target.value })}
                   className={`${SELECT_CLASS} w-36`}
                 >
                   {noEffort ? (
-                    <option value="">Not supported</option>
+                    <option value="">{t("Not supported")}</option>
                   ) : (
                     levels.map((level) => (
                       <option key={level} value={level}>
@@ -807,6 +800,7 @@ function ModelSettings({ agent, active }: { agent: CliAgentInfo; active: boolean
 
 /** Per-tier extended thinking: off answers fastest, on reasons more first. */
 function ThinkingToggle({ tier, checked, onChange }: { tier: string; checked: boolean; onChange: (on: boolean) => void }) {
+  const t = useT();
   const hintId = `claude-thinking-hint-${tier.toLowerCase()}`;
   return (
     <div className="mt-2 flex items-center gap-2.5">
@@ -827,15 +821,14 @@ function ThinkingToggle({ tier, checked, onChange }: { tier: string; checked: bo
           }`}
         />
       </button>
-      <span className="text-xs text-foreground">Extended thinking</span>
-      <span id={hintId} className="truncate text-meta text-muted-foreground/70">
-        Off: fastest replies · On: deeper reasoning, slower
-      </span>
+      <span className="text-xs text-foreground">{t("Extended thinking")}</span>
+      <span id={hintId} className="truncate text-meta text-muted-foreground/70">{t("Off: fastest replies · On: deeper reasoning, slower")}</span>
     </div>
   );
 }
 
 function FallbackSettings({ agent }: { agent: CliAgentInfo }) {
+  const t = useT();
   const kind = agent.id;
   const config = useConfigStore((s) => s.cliAgentConfigs[kind]);
   const lastModelByProvider = useConfigStore((s) => s.lastModelByProvider);
@@ -875,13 +868,11 @@ function FallbackSettings({ agent }: { agent: CliAgentInfo }) {
 
   return (
     <div>
-      <h4 className="text-xs font-semibold text-foreground">Fallback</h4>
-      <p className="mt-0.5 text-meta text-muted-foreground/70">
-        Answers while {agent.name} is unavailable (not logged in, usage limit, crash).
-      </p>
+      <h4 className="text-xs font-semibold text-foreground">{t("Fallback")}</h4>
+      <p className="mt-0.5 text-meta text-muted-foreground/70">{t("Answers while") + " "}{agent.name}{" " + t("is unavailable (not logged in, usage limit, crash).")}</p>
       <div className="mt-2 flex items-center gap-3">
         <select
-          aria-label="Fallback provider"
+          aria-label={t("Fallback provider")}
           value={provider ?? ""}
           onChange={(e) => {
             const next = e.target.value || null;
@@ -889,7 +880,7 @@ function FallbackSettings({ agent }: { agent: CliAgentInfo }) {
           }}
           className={`${SELECT_CLASS} flex-1`}
         >
-          <option value="">None</option>
+          <option value="">{t("None")}</option>
           {CLI_FALLBACK_PROVIDERS.map((p) => (
             <option key={p} value={p}>
               {FALLBACK_LABELS[p] ?? p}
@@ -897,13 +888,13 @@ function FallbackSettings({ agent }: { agent: CliAgentInfo }) {
           ))}
         </select>
         <select
-          aria-label="Fallback model"
+          aria-label={t("Fallback model")}
           value={config.fallback_model ?? ""}
           disabled={!provider}
           onChange={(e) => setFallback(kind, provider, e.target.value || null)}
           className={`${SELECT_CLASS} flex-1`}
         >
-          <option value="">{loading ? "Loading models…" : "Provider's first model"}</option>
+          <option value="">{loading ? t("Loading models…") : t("Provider's first model")}</option>
           {modelOptions.map((m) => (
             <option key={m} value={m}>
               {m}

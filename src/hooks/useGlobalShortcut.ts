@@ -1,3 +1,4 @@
+import { text as interfaceText } from "@/i18n";
 import { useEffect } from "react";
 import {
   register,
@@ -32,7 +33,7 @@ async function toggleMeetingFromShortcut(): Promise<void> {
   switch (meetingShortcutAction(hasMeeting, quitPending)) {
     case "end":
       if (!(await endMeetingFromThisWindow())) {
-        showToast("Couldn't finish saving the meeting", "error");
+        showToast(interfaceText("Couldn't finish saving the meeting", undefined, "shared.Couldn't finish saving the meeting"), "error");
       }
       break;
     case "start":
@@ -78,7 +79,7 @@ export async function toggleStealthMode(): Promise<void> {
   const enabled = !config.stealthMode;
   try {
     await config.setStealthMode(enabled);
-    showToast(enabled ? "Hidden from screen share" : "Visible in screen share", "info");
+    showToast(enabled ? interfaceText("Hidden from screen share", undefined, "shared.Hidden from screen share") : interfaceText("Visible in screen share", undefined, "shared.Visible in screen share"), "info");
   } catch (e) {
     showToast(`Couldn't change screen-share visibility: ${e instanceof Error ? e.message : String(e)}`, "error");
   }

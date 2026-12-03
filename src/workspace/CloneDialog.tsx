@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import { Dialog, Button } from "../ui";
 import { useWorkspaceStore } from "../stores/workspaceStore";
@@ -12,6 +13,7 @@ export function CloneDialog({
   workspace: WorkspaceSummary | null;
   onClose: (created?: WorkspaceDetail) => void;
 }) {
+  const tUi = useT("workspace");
   const clone = useWorkspaceStore((s) => s.clone);
   const workspaces = useWorkspaceStore((s) => s.workspaces);
   const [name, setName] = useState("");
@@ -48,18 +50,18 @@ export function CloneDialog({
     <Dialog
       open
       onClose={() => !busy && onClose()}
-      title={`Clone ${workspace.name}`}
-      description="The copy starts as a twin of the setup, not of the history."
+      title={tUi("Clone {name}", { name: workspace.name })}
+      description={tUi("The copy starts as a twin of the setup, not of the history.")}
       size="sm"
       dismissible={!busy}
       initialFocusRef={input}
       footer={
         <>
           <Button  onClick={() => onClose()} disabled={busy}>
-            Cancel
+            {tUi("Cancel")}
           </Button>
           <Button variant="primary"  onClick={run} disabled={invalid || busy}>
-            {busy ? "Cloning" : "Clone workspace"}
+            {busy ? tUi("Cloning") : tUi("Clone workspace")}
           </Button>
         </>
       }
@@ -71,24 +73,24 @@ export function CloneDialog({
         }}
       >
         <div className="mb-4 space-y-3">
-          <section aria-label="What is copied">
-            <h3 className="ui-section text-foreground">Copied</h3>
+          <section aria-label={tUi("What is copied")}>
+            <h3 className="ui-section text-foreground">{tUi("Copied")}</h3>
             <p className="ui-body text-muted-foreground">
-              Colour, description and instructions. Also use General, Keep separate and Starts as. The files, folders and tools you added, with your names and pins. Talking points.
+              {tUi("Colour, description and instructions. Also use General, Keep separate and Starts as. The files, folders and tools you added, with your names and pins. Talking points.")}
             </p>
           </section>
-          <section aria-label="What is not copied">
-            <h3 className="ui-section text-foreground">Not copied</h3>
+          <section aria-label={tUi("What is not copied")}>
+            <h3 className="ui-section text-foreground">{tUi("Not copied")}</h3>
             <p className="ui-body text-muted-foreground">
-              Meetings, chats and memory. Permission to search a folder's text: allow it again in the copy. It doesn't become the default.
+              {tUi("Meetings, chats and memory. Permission to search a folder's text: allow it again in the copy. It doesn't become the default.")}
             </p>
           </section>
         </div>
         <label htmlFor="ws-clone-name" className={labelClass}>
-          Name of the copy
+          {tUi("Name of the copy")}
         </label>
         <input id="ws-clone-name" ref={input} value={name} onChange={(e) => setName(e.target.value)} maxLength={60} className={fieldClass} />
-        {clash && trimmed && <p className={`${hintClass} mt-1 text-destructive`}>Another workspace already has this name.</p>}
+        {clash && trimmed && <p className={`${hintClass} mt-1 text-destructive`}>{tUi("Another workspace already has this name.")}</p>}
         {error && (
           <p role="alert" className="ui-body mt-2 text-destructive">
             {error}

@@ -1,3 +1,4 @@
+import { text, useT } from "@/i18n";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import { Portal, anchorOf, placeBox, useDismiss, useMeasured, type Anchor } from "../../ui/portal";
@@ -12,8 +13,10 @@ const PAGE = 50;
 
 /** The one-line state of the scope, for the button. */
 export function scopeSummary(includeMeetings: boolean, excluded: number): string {
-  if (!includeMeetings) return "Meetings off";
-  return excluded > 0 ? `Meetings, ${excluded} left out` : "All meetings";
+  if (!includeMeetings) return text("Meetings off", undefined, "workspace.Meetings off");
+  return excluded > 0
+    ? text("Meetings, {count} left out", { count: excluded }, "workspace.Meetings, {count} left out")
+    : text("All meetings", undefined, "workspace.All meetings");
 }
 
 function when(m: MeetingSummary): string {
@@ -34,6 +37,7 @@ interface ScopeProps {
  * Each meeting shows as it really is: a change that failed goes back, with the reason.
  */
 export function ScopeBody({ workspaceId, chat, excluded, autoFocus = true }: ScopeProps & { autoFocus?: boolean }) {
+  const tUi = useT("workspace");
   const [query, setQuery] = useState("");
   const [meetings, setMeetings] = useState<MeetingSummary[]>([]);
   const [total, setTotal] = useState(0);
@@ -86,8 +90,8 @@ export function ScopeBody({ workspaceId, chat, excluded, autoFocus = true }: Sco
         <Switch
           checked={includeMeetings}
           onChange={(on) => chatId && void store.getState().updateChat(chatId, { include_meetings: on })}
-          label="Use past meetings"
-          description="Answers can draw on this workspace's meetings. Meetings of other workspaces are never used."
+          label={tUi("Use past meetings")}
+          description={tUi("Answers can draw on this workspace's meetings. Meetings of other workspaces are never used.")}
         />
       </div>
       {includeMeetings && (
@@ -98,12 +102,12 @@ export function ScopeBody({ workspaceId, chat, excluded, autoFocus = true }: Sco
               ref={search}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              aria-label="Search meetings"
-              placeholder="Search meetings"
+              aria-label={tUi("Search meetings")}
+              placeholder={tUi("Search meetings")}
               className="ui-body min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground/70"
             />
           </div>
-          <ul aria-label="Meetings" className="max-h-64 min-h-0 flex-1 overflow-y-auto py-1">
+          <ul aria-label={tUi("Meetings")} className="max-h-64 min-h-0 flex-1 overflow-y-auto py-1">
             {meetings.map((m) => {
               const on = !excluded.includes(m.id);
               return (
@@ -116,32 +120,32 @@ export function ScopeBody({ workspaceId, chat, excluded, autoFocus = true }: Sco
                       className="mt-1 h-3.5 w-3.5 shrink-0 accent-[hsl(var(--primary))]"
                     />
                     <span className="min-w-0 flex-1">
-                      <span className="ui-body block truncate text-foreground">{m.title || "Untitled meeting"}</span>
+                      <span className="ui-body block truncate text-foreground">{m.title || tUi("Untitled meeting")}</span>
                       <span className="ui-meta block text-muted-foreground">{when(m)}</span>
                     </span>
                   </label>
                 </li>
               );
             })}
-            {state === "loading" && meetings.length === 0 && <li className="ui-meta px-3.5 py-2 text-muted-foreground">Loading meetings</li>}
-            {state === "error" && <li className="ui-meta px-3.5 py-2 text-muted-foreground">Couldn't load the meetings.</li>}
+            {state === "loading" && meetings.length === 0 && <li className="ui-meta px-3.5 py-2 text-muted-foreground">{tUi("Loading meetings")}</li>}
+            {state === "error" && <li className="ui-meta px-3.5 py-2 text-muted-foreground">{tUi("Couldn't load the meetings.")}</li>}
             {state === "idle" && meetings.length === 0 && (
-              <li className="ui-meta px-3.5 py-2 text-muted-foreground">{query ? "No meeting matches." : "No meetings in this workspace yet."}</li>
+              <li className="ui-meta px-3.5 py-2 text-muted-foreground">{query ? tUi("No meeting matches.") : tUi("No meetings in this workspace yet.")}</li>
             )}
           </ul>
           <div className="flex items-center justify-between gap-2 border-t border-border px-3.5 py-2">
             <span id={`${uid}-n`} className={cn("ui-meta text-muted-foreground", state === "loading" && "opacity-60")} aria-live="polite">
-              {left > 0 ? `${left} left out` : total > 0 ? `All ${total} used` : ""}
+              {left > 0 ? tUi("{left} left out", { left }) : total > 0 ? tUi("All {total} used", { total }) : ""}
             </span>
             <span className="flex gap-1">
               {meetings.length < total && (
                 <button type="button" onClick={() => setLimit((n) => n + PAGE)} className="ui-meta rounded px-1.5 py-0.5 text-foreground outline-none hover:bg-accent ui-focus ui-focus-sm">
-                  Show more
+                  {tUi("Show more")}
                 </button>
               )}
               {left > 0 && (
                 <button type="button" onClick={includeAll} className="ui-meta rounded px-1.5 py-0.5 text-foreground outline-none hover:bg-accent ui-focus ui-focus-sm">
-                  Use all again
+                  {tUi("Use all again")}
                 </button>
               )}
             </span>
@@ -154,6 +158,7 @@ export function ScopeBody({ workspaceId, chat, excluded, autoFocus = true }: Sco
 
 /** The scope as one button with a popover (the start screen's composer). */
 export function ScopeControl({ workspaceId, chat, excluded, ensureChat, disabled }: ScopeProps & { disabled?: boolean }) {
+  const tUi = useT("workspace");
   const [open, setOpen] = useState(false);
   const [anchor, setAnchor] = useState<Anchor | null>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
@@ -197,7 +202,7 @@ export function ScopeControl({ workspaceId, chat, excluded, ensureChat, disabled
               setEl(el);
             }}
             role="dialog"
-            aria-label="Meetings this chat can use"
+            aria-label={tUi("Meetings this chat can use")}
             onKeyDown={(e) => {
               if (e.key === "Escape") {
                 e.stopPropagation();

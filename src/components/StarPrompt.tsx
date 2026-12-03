@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useId, useRef, useState } from "react";
 import { Star } from "lucide-react";
 import { open } from "@tauri-apps/plugin-shell";
@@ -31,11 +32,12 @@ export function StarPrompt() {
 
 /** Height ToastContainer takes in the same corner, so the card can stay above it. */
 function toastStackHeight(): number {
-  const stack = document.querySelector('[aria-label="Notifications"]');
+  const stack = document.querySelector('[data-toast-stack]');
   return stack ? stack.getBoundingClientRect().height : 0;
 }
 
 function StarPromptCard({ onAcknowledge, onClose }: { onAcknowledge: () => void; onClose: () => void }) {
+  const ui = useT("shared");
   const titleId = useId();
   const [phase, setPhase] = useState<Phase>("ask");
   const [openFailed, setOpenFailed] = useState(false);
@@ -60,10 +62,10 @@ function StarPromptCard({ onAcknowledge, onClose }: { onAcknowledge: () => void;
   // Screen readers: a live region has to exist before its text does.
   useEffect(() => {
     const message =
-      phase === "thanks" ? STAR_PROMPT_THANKS : openFailed ? STAR_PROMPT_OPEN_FAILED : `${STAR_PROMPT_TITLE} ${STAR_PROMPT_BODY}`;
+      phase === "thanks" ? ui(STAR_PROMPT_THANKS) : openFailed ? ui(STAR_PROMPT_OPEN_FAILED) : `${ui(STAR_PROMPT_TITLE)} ${ui(STAR_PROMPT_BODY)}`;
     const timer = setTimeout(() => setAnnouncement(message), 120);
     return () => clearTimeout(timer);
-  }, [phase, openFailed]);
+  }, [phase, openFailed, ui]);
 
   const dismiss = () => {
     if (leaving) return;
@@ -119,31 +121,27 @@ function StarPromptCard({ onAcknowledge, onClose }: { onAcknowledge: () => void;
 
         {phase === "thanks" ? (
           <p id={titleId} className="text-sm font-semibold text-foreground">
-            {STAR_PROMPT_THANKS}
+            {ui(STAR_PROMPT_THANKS)}
           </p>
         ) : (
           <>
             <h2 id={titleId} className="text-sm font-semibold tracking-tight text-foreground">
-              {STAR_PROMPT_TITLE}
+              {ui(STAR_PROMPT_TITLE)}
             </h2>
-            <p className="mt-1 text-pretty text-xs leading-relaxed text-muted-foreground">{STAR_PROMPT_BODY}</p>
-            {openFailed && <p className="mt-2 text-xs font-medium text-destructive">{STAR_PROMPT_OPEN_FAILED}</p>}
+            <p className="mt-1 text-pretty text-xs leading-relaxed text-muted-foreground">{ui(STAR_PROMPT_BODY)}</p>
+            {openFailed && <p className="mt-2 text-xs font-medium text-destructive">{ui(STAR_PROMPT_OPEN_FAILED)}</p>}
 
             <div className="mt-4 flex items-center gap-2">
               <button
                 type="button"
                 onClick={dismiss}
                 className="-ml-1.5 mr-auto rounded-md px-1.5 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
-              >
-                Don't show again
-              </button>
+              >{ui("Don't show again")}</button>
               <button
                 type="button"
                 onClick={onFeedback}
                 className="rounded-lg border border-border/60 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
-              >
-                Send feedback
-              </button>
+              >{ui("Send feedback")}</button>
               <button
                 type="button"
                 onClick={onStar}
@@ -152,9 +150,7 @@ function StarPromptCard({ onAcknowledge, onClose }: { onAcknowledge: () => void;
                 <Star
                   aria-hidden="true"
                   className="h-3.5 w-3.5 fill-transparent transition-[fill] duration-150 group-hover:fill-current group-focus-visible:fill-current"
-                />
-                Star on GitHub
-              </button>
+                />{ui("Star on GitHub")}</button>
             </div>
           </>
         )}

@@ -1,3 +1,5 @@
+import { workspaceDisplayName } from "./locale";
+import { useT } from "@/i18n";
 import { useCallback, useMemo, useState } from "react";
 import { useRovingRows } from "./roving";
 import { FileAudio, ListFilter, Search, X } from "lucide-react";
@@ -44,6 +46,7 @@ export function MeetingList({
   query: string;
   onQueryChange: (q: string) => void;
 }) {
+  const tUi = useT("workspace");
   const [listEl, setListEl] = useState<HTMLDivElement | null>(null);
   useRovingRows(listEl);
   const [scope, setScope] = useState<MeetingScopeChoice>("here");
@@ -78,12 +81,12 @@ export function MeetingList({
       try {
         await deleteMeeting(id);
         await after();
-        showToast("Meeting deleted", "info");
+        showToast(tUi("Meeting deleted"), "info");
       } catch {
-        showToast("Couldn't delete meeting", "error");
+        showToast(tUi("Couldn't delete meeting"), "error");
       }
     },
-    [after],
+    [after, tUi],
   );
 
   const onRename = useCallback(
@@ -91,7 +94,7 @@ export function MeetingList({
       try {
         await renameMeeting(id, title);
       } catch {
-        showToast("Couldn't rename meeting", "error");
+        showToast(tUi("Couldn't rename meeting"), "error");
         return;
       }
       try {
@@ -100,7 +103,7 @@ export function MeetingList({
         /* the rename is saved; the list refreshes next time */
       }
     },
-    [after],
+    [after, tUi],
   );
 
   const deleteAll = async () => {
@@ -113,7 +116,7 @@ export function MeetingList({
       await after();
       showToast(describeDeleteAll(result), result.failed > 0 ? "warning" : "info");
     } catch (e) {
-      showToast(`Couldn't delete the meetings: ${e instanceof Error ? e.message : String(e)}`, "error");
+      showToast(tUi("Couldn't delete the meetings: {value}", { value: e instanceof Error ? e.message : String(e) }), "error");
     } finally {
       setDeletingAll(false);
       setConfirmAll(false);
@@ -122,11 +125,17 @@ export function MeetingList({
 
   const everywhere = scope === "everywhere";
   const deleteTargetCount = everywhere ? meetings.length : workspace.meeting_count || total;
-  const countText = `${shown.length} ${shown.length === 1 ? "meeting" : "meetings"}${hasMore ? " so far" : ""}`;
+  const count = shown.length;
+  const countText = tUi(
+    hasMore
+      ? count === 1 ? "{count} meeting so far" : "{count} meetings so far"
+      : count === 1 ? "{count} meeting" : "{count} meetings",
+    { count },
+  );
   const emptyForFilter = filter !== "all" && meetings.length > 0;
 
   return (
-    <section aria-label="Meetings" className="flex min-h-0 flex-1 flex-col">
+    <section aria-label={tUi("Meetings")} className="flex min-h-0 flex-1 flex-col">
       <div className="space-y-2 px-3 pt-3">
         <div className="relative">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
@@ -134,47 +143,47 @@ export function MeetingList({
             type="search"
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
-            placeholder={everywhere ? "Search all meetings" : `Search in ${workspace.name}`}
-            aria-label="Search meetings"
+            placeholder={everywhere ? tUi("Search all meetings") : tUi("Search in {name}", { name: workspaceDisplayName(workspace) })}
+            aria-label={tUi("Search meetings")}
             className={cn(fieldClass, "h-8 pl-8 pr-8 [&::-webkit-search-cancel-button]:hidden")}
           />
           {query && (
-            <IconButton onClick={() => onQueryChange("")}  aria-label="Clear search" className="absolute right-1 top-1/2 h-6 w-6 -translate-y-1/2">
+            <IconButton onClick={() => onQueryChange("")}  aria-label={tUi("Clear search")} className="absolute right-1 top-1/2 h-6 w-6 -translate-y-1/2">
               <X className="h-3 w-3" aria-hidden="true" />
             </IconButton>
           )}
         </div>
         <Segmented<MeetingScopeChoice>
-          label="Search in"
+          label={tUi("Search in")}
           value={scope}
           onChange={setScope}
           options={[
-            { value: "here", label: "Here" },
-            { value: "everywhere", label: "Everywhere" },
+            { value: "here", label: tUi("Here") },
+            { value: "everywhere", label: tUi("Everywhere") },
           ]}
         />
         <div className="flex items-center justify-between gap-2">
           <p className="ui-meta min-w-0 truncate text-muted-foreground" aria-live="polite">
-            {loading && meetings.length === 0 ? "Loading" : countText}
+            {loading && meetings.length === 0 ? tUi("Loading") : countText}
           </p>
           <div className="flex shrink-0 items-center gap-0.5">
-          <Button variant="ghost" size="sm" onClick={() => showImport()} aria-label="Add a meeting from a recording">
+          <Button variant="ghost" size="sm" onClick={() => showImport()} aria-label={tUi("Add a meeting from a recording")}>
             <FileAudio className="h-3 w-3" aria-hidden="true" />
-            Add recording
+            {tUi("Add recording")}
           </Button>
           <Menu
-            label="Filter meetings"
+            label={tUi("Filter meetings")}
             align="end"
             items={[
               ...MEETING_FILTERS.map(({ key, label }) => ({
                 id: key,
-                label: key === "all" ? "All meetings" : label,
+                label: tUi(key === "all" ? "All meetings" : label),
                 checked: filter === key,
                 onSelect: () => setFilter(key),
               })),
               {
                 id: "delete-all",
-                label: "Delete all meetings",
+                label: tUi("Delete all meetings"),
                 danger: true,
                 separatorBefore: true,
                 disabled: meetings.length === 0,
@@ -186,11 +195,11 @@ export function MeetingList({
                 {...props}
                 variant="ghost"
                 size="sm"
-                aria-label="Filter meetings"
+                aria-label={tUi("Filter meetings")}
                 className={cn(filter !== "all" && "text-foreground", state.open && "bg-accent text-foreground")}
               >
                 <ListFilter className="h-3 w-3" aria-hidden="true" />
-                {MEETING_FILTERS.find((f) => f.key === filter)?.label ?? "Filter"}
+                {tUi(MEETING_FILTERS.find((f) => f.key === filter)?.label ?? "Filter")}
               </Button>
             )}
           />
@@ -202,7 +211,7 @@ export function MeetingList({
         <JobRows />
         {error && !loading && (
           <p role="alert" className="ui-meta px-2 py-2 text-destructive">
-            Couldn't load meetings: {error}
+            {tUi("Couldn't load meetings:") + " "}{error}
           </p>
         )}
         <RecentMeetings
@@ -216,20 +225,20 @@ export function MeetingList({
           workspaces={everywhere ? workspaces : undefined}
           empty={
             query ? (
-              <p className="ui-body text-muted-foreground">{everywhere ? "No meeting matches that." : `Nothing in ${workspace.name} matches that. Try Everywhere.`}</p>
+              <p className="ui-body text-muted-foreground">{everywhere ? tUi("No meeting matches that.") : tUi("Nothing in {name} matches that. Try Everywhere.", { name: workspaceDisplayName(workspace) })}</p>
             ) : emptyForFilter ? (
-              <p className="ui-body text-muted-foreground">No meetings match this filter.</p>
+              <p className="ui-body text-muted-foreground">{tUi("No meetings match this filter.")}</p>
             ) : (
               <>
-                <p className="ui-section text-foreground">No meetings in {workspace.name} yet</p>
-                <p className="ui-meta mt-1 text-muted-foreground">Start one and it is kept here.</p>
+                <p className="ui-section text-foreground">{tUi("No meetings in {name} yet", { name: workspaceDisplayName(workspace) })}</p>
+                <p className="ui-meta mt-1 text-muted-foreground">{tUi("Start one and it is kept here.")}</p>
               </>
             )
           }
         />
         {hasMore && (
           <Button variant="ghost" size="sm" onClick={loadMore} className="mx-2 mt-2">
-            Show more
+            {tUi("Show more")}
           </Button>
         )}
       </div>
@@ -237,9 +246,16 @@ export function MeetingList({
       <ConfirmDialog
         open={confirmAll}
         tone="danger"
-        title={everywhere ? "Delete these meetings?" : `Delete all meetings in ${workspace.name}?`}
-        body={`This permanently deletes ${deleteTargetCount} ${deleteTargetCount === 1 ? "meeting" : "meetings"} and their transcripts. This can't be undone.`}
-        confirmLabel={deletingAll ? "Deleting" : `Delete ${deleteTargetCount} ${deleteTargetCount === 1 ? "meeting" : "meetings"}`}
+        title={everywhere ? tUi("Delete these meetings?") : tUi("Delete all meetings in {name}?", { name: workspaceDisplayName(workspace) })}
+        body={tUi(
+          deleteTargetCount === 1
+            ? "This permanently deletes {count} meeting and their transcripts. This can't be undone."
+            : "This permanently deletes {count} meetings and their transcripts. This can't be undone.",
+          { count: deleteTargetCount },
+        )}
+        confirmLabel={deletingAll
+          ? tUi("Deleting")
+          : tUi(deleteTargetCount === 1 ? "Delete {count} meeting" : "Delete {count} meetings", { count: deleteTargetCount })}
         onConfirm={deleteAll}
         onCancel={() => !deletingAll && setConfirmAll(false)}
       />

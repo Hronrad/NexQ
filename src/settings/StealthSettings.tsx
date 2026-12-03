@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useMemo, useState } from "react";
 import { ScreenShareOff } from "lucide-react";
 import { DEFAULT_ASSIST_SHORTCUT, DEFAULT_CAPTURE_SHORTCUT, DEFAULT_STEALTH_SHORTCUT, useConfigStore } from "../stores/configStore";
@@ -15,6 +16,7 @@ import type { StealthSupport } from "../lib/types";
  * that captures the screen into Ask.
  */
 export function StealthSettings() {
+  const t = useT();
   const stealthMode = useConfigStore((s) => s.stealthMode);
   const setStealthMode = useConfigStore((s) => s.setStealthMode);
   const shortcut = useConfigStore((s) => s.stealthShortcut);
@@ -71,13 +73,8 @@ export function StealthSettings() {
             aria-hidden="true"
           />
           <div>
-            <label id="stealth-label" className="text-sm font-medium text-foreground">
-              Hide from screen share
-            </label>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              NexQ stays on your screen but won't appear in screen sharing, recordings or
-              screenshots (Zoom, Teams, Meet, OBS and others). Use it only where that's allowed.
-            </p>
+            <label id="stealth-label" className="text-sm font-medium text-foreground">{t("Hide from screen share")}</label>
+            <p className="mt-0.5 text-xs text-muted-foreground">{t("NexQ stays on your screen but won't appear in screen sharing, recordings or screenshots (Zoom, Teams, Meet, OBS and others). Use it only where that's allowed.")}</p>
           </div>
         </div>
         <button
@@ -102,20 +99,16 @@ export function StealthSettings() {
 
       <div className="flex items-center justify-between gap-4">
         <div>
-          <span className="text-xs font-medium text-foreground/80">Shortcut</span>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            Works from any app. Also in the tray menu and the meeting overlay.
-          </p>
+          <span className="text-xs font-medium text-foreground/80">{t("Shortcut")}</span>
+          <p className="mt-0.5 text-xs text-muted-foreground">{t("Works from any app. Also in the tray menu and the meeting overlay.")}</p>
         </div>
         <ShortcutButton value={shortcut} defaultValue={DEFAULT_STEALTH_SHORTCUT} onChange={setShortcut} others={stealthTaken} />
       </div>
 
       <div className="flex items-center justify-between gap-4">
         <div>
-          <span className="text-xs font-medium text-foreground/80">Assist from any app</span>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            During a meeting, asks for an answer without switching to NexQ. Space works only in the overlay.
-          </p>
+          <span className="text-xs font-medium text-foreground/80">{t("Assist from any app")}</span>
+          <p className="mt-0.5 text-xs text-muted-foreground">{t("During a meeting, asks for an answer without switching to NexQ. Space works only in the overlay.")}</p>
         </div>
         <ShortcutButton value={assistShortcut} defaultValue={DEFAULT_ASSIST_SHORTCUT} onChange={setAssistShortcut} others={assistTaken} />
       </div>
@@ -123,14 +116,10 @@ export function StealthSettings() {
       {captureSupported && (
         <div className="flex items-center justify-between gap-4">
           <div>
-            <span className="text-xs font-medium text-foreground/80">Capture screen into Ask</span>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              During a meeting, attaches the screen your mouse is on to the Ask box. You send it yourself.
-            </p>
+            <span className="text-xs font-medium text-foreground/80">{t("Capture screen into Ask")}</span>
+            <p className="mt-0.5 text-xs text-muted-foreground">{t("During a meeting, attaches the screen your mouse is on to the Ask box. You send it yourself.")}</p>
             {!canReadImages && (
-              <p className="mt-0.5 text-xs text-warning">
-                Off: this AI can't read images. Use Claude (subscription).
-              </p>
+              <p className="mt-0.5 text-xs text-warning">{t("Off: this AI can't read images. Use Claude (subscription).")}</p>
             )}
           </div>
           <ShortcutButton value={captureShortcut} defaultValue={DEFAULT_CAPTURE_SHORTCUT} onChange={setCaptureShortcut} others={captureTaken} />

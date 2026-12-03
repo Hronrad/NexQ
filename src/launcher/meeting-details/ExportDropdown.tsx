@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useState, useRef, useEffect, useCallback } from "react";
 import type { Meeting } from "../../lib/types";
 import {
@@ -23,6 +24,7 @@ interface ExportOption {
 }
 
 export function ExportDropdown({ meeting }: ExportDropdownProps) {
+  const tUi = useT("workspace");
   const [isOpen, setIsOpen] = useState(false);
   const [loadingKey, setLoadingKey] = useState<string | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -62,25 +64,25 @@ export function ExportDropdown({ meeting }: ExportDropdownProps) {
   const baseOptions: ExportOption[] = [
     {
       label: "Markdown",
-      description: "Full transcript + summary",
+      description: tUi("Full transcript + summary"),
       icon: <FileText className="h-3.5 w-3.5" />,
       action: () => exportMeetingAsMarkdown(meeting),
     },
     {
-      label: "SRT Subtitles",
-      description: "Timed subtitle file",
+      label: tUi("SRT Subtitles"),
+      description: tUi("Timed subtitle file"),
       icon: <Subtitles className="h-3.5 w-3.5" />,
       action: () => exportMeetingAsSRT(meeting),
     },
     {
-      label: "WebVTT Subtitles",
-      description: "Timed captions for web players",
+      label: tUi("WebVTT Subtitles"),
+      description: tUi("Timed captions for web players"),
       icon: <Subtitles className="h-3.5 w-3.5" />,
       action: () => exportMeetingAsVTT(meeting),
     },
     {
       label: "JSON",
-      description: "Structured data export",
+      description: tUi("Structured data export"),
       icon: <Braces className="h-3.5 w-3.5" />,
       action: () => exportMeetingAsJSON(meeting),
     },
@@ -91,7 +93,7 @@ export function ExportDropdown({ meeting }: ExportDropdownProps) {
         ...baseOptions,
         {
           label: scenarioFmt.label,
-          description: `Formatted for ${meeting.ai_scenario?.replace(/_/g, " ")}`,
+          description: tUi("Formatted for {value}", { value: String(meeting.ai_scenario?.replace(/_/g, " ")) }),
           icon: <Download className="h-3.5 w-3.5" />,
           action: () => exportMeetingScenario(meeting),
           variant: "scenario",
@@ -109,14 +111,14 @@ export function ExportDropdown({ meeting }: ExportDropdownProps) {
         className="flex items-center gap-1.5 rounded-lg border border-border/30 bg-secondary/30 px-3 py-1.5 text-xs font-medium text-foreground/70 transition-all duration-150 hover:bg-secondary/50 hover:text-foreground disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
         aria-haspopup="true"
         aria-expanded={isOpen}
-        aria-label="Export meeting"
+        aria-label={tUi("Export meeting")}
       >
         {isLoading ? (
           <Loader2 className="h-3.5 w-3.5 animate-spin" />
         ) : (
           <Download className="h-3.5 w-3.5" />
         )}
-        Export
+        {tUi("Export")}
         <ChevronDown
           className={`h-3 w-3 transition-transform duration-150 ${isOpen ? "rotate-180" : ""}`}
         />
@@ -126,11 +128,11 @@ export function ExportDropdown({ meeting }: ExportDropdownProps) {
         <div
           className="absolute right-0 top-full z-50 mt-1.5 w-52 overflow-hidden rounded-xl border border-border/30 bg-card shadow-xl shadow-black/20"
           role="menu"
-          aria-label="Export options"
+          aria-label={tUi("Export options")}
         >
           <div className="px-3 py-2 border-b border-border/20">
             <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/40">
-              Export as
+              {tUi("Export as")}
             </p>
           </div>
 

@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 // "Check speed on this PC": runs a downloaded model on a bundled clip and says whether it keeps
 // up with a live meeting here. Never during a meeting (the backend refuses too).
 
@@ -20,6 +21,7 @@ export function ModelSpeedCheck({
   busyElsewhere?: boolean;
   onBusyChange?: (busy: boolean) => void;
 }) {
+  const t = useT();
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<SpeedCheckResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -57,11 +59,11 @@ export function ModelSpeedCheck({
           type="button"
           onClick={run}
           disabled={running || blockedReason !== null}
-          title={blockedReason ?? "Runs the model on a 24-second sample (LibriSpeech, CC BY 4.0) and times it"}
+          title={blockedReason ?? t("Runs the model on a 24-second sample (LibriSpeech, CC BY 4.0) and times it")}
           className="inline-flex items-center gap-1 rounded-md bg-accent px-2 py-1 font-medium text-foreground hover:bg-primary/10 hover:text-primary disabled:cursor-not-allowed disabled:opacity-50"
         >
           {running ? <Loader2 className="h-3 w-3 animate-spin" /> : <Gauge className="h-3 w-3" />}
-          {running ? "Checking…" : result ? "Check again" : "Check speed on this PC"}
+          {running ? t("Checking…") : result ? t("Check again") : t("Check speed on this PC")}
         </button>
         {blockedReason && !running && <span className="text-muted-foreground">{blockedReason}</span>}
         {words && (

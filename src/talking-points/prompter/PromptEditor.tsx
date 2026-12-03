@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import type { TalkingPoint } from "../../lib/types";
 import { useTalkingPointsStore } from "../../stores/talkingPointsStore";
@@ -19,6 +20,7 @@ interface Props {
  * (the workspace note stays as it was) or in the workspace (every later meeting).
  */
 export function PromptEditor({ note, docJson, meetingId, onDone }: Props) {
+  const tr = useT("meeting");
   const draft = useRef<TpDoc | null>(null);
   const [busy, setBusy] = useState<"meeting" | "workspace" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -44,7 +46,7 @@ export function PromptEditor({ note, docJson, meetingId, onDone }: Props) {
       await s.discardMeetingEdit(meetingId, note.id);
       onDone();
     } catch (e) {
-      setError(typeof e === "string" ? e : e instanceof Error ? e.message : "Could not save.");
+      setError(typeof e === "string" ? e : e instanceof Error ? e.message : tr("Could not save."));
       setBusy(null);
     }
   };
@@ -59,7 +61,7 @@ export function PromptEditor({ note, docJson, meetingId, onDone }: Props) {
       else await s.saveToWorkspace(meetingId, note.id, doc);
       onDone();
     } catch (e) {
-      setError(typeof e === "string" ? e : e instanceof Error ? e.message : "Could not save.");
+      setError(typeof e === "string" ? e : e instanceof Error ? e.message : tr("Could not save."));
       setBusy(null);
     }
   };
@@ -81,13 +83,13 @@ export function PromptEditor({ note, docJson, meetingId, onDone }: Props) {
       </div>
       {conflict && (
         <div role="alert" className="shrink-0 space-y-1.5 border-t border-border px-3 py-2">
-          <p className="ui-body text-destructive">The note was changed in another window since you started this edit. Nothing was overwritten.</p>
+          <p className="ui-body text-destructive">{tr("The note was changed in another window since you started this edit. Nothing was overwritten.")}</p>
           <div className="flex flex-wrap items-center gap-1.5">
             <Button variant="primary"  disabled={busy !== null} onClick={() => void settle("mine")}>
-              Keep mine
+              {tr("Keep mine")}
             </Button>
             <Button  disabled={busy !== null} onClick={() => void settle("theirs")}>
-              Use theirs
+              {tr("Use theirs")}
             </Button>
             <Button
               aria-expanded={both}
@@ -96,12 +98,12 @@ export function PromptEditor({ note, docJson, meetingId, onDone }: Props) {
                 void useTalkingPointsStore.getState().loadTheirs(note.id);
               }}
             >
-              See both
+              {tr("See both")}
             </Button>
           </div>
           {both && (
-            <p className="ui-body max-h-40 overflow-y-auto whitespace-pre-wrap rounded-lg bg-muted p-2.5" aria-label="Their version">
-              {theirs ? theirs.plain_text || "(empty)" : "Loading their version"}
+            <p className="ui-body max-h-40 overflow-y-auto whitespace-pre-wrap rounded-lg bg-muted p-2.5" aria-label={tr("Their version")}>
+              {theirs ? theirs.plain_text || "(empty)" : tr("Loading their version")}
             </p>
           )}
         </div>
@@ -119,13 +121,13 @@ export function PromptEditor({ note, docJson, meetingId, onDone }: Props) {
           }}
           disabled={busy !== null}
         >
-          Cancel
+          {tr("Cancel")}
         </Button>
         <Button  onClick={() => void run("meeting")} disabled={busy !== null}>
-          Only this meeting
+          {tr("Only this meeting")}
         </Button>
         <Button variant="primary"  onClick={() => void run("workspace")} disabled={busy !== null}>
-          Save to workspace
+          {tr("Save to workspace")}
         </Button>
       </div>
     </div>

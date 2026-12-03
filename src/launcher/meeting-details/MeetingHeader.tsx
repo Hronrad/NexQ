@@ -1,3 +1,4 @@
+import { useT } from "@/i18n";
 import { useState, useCallback, useRef, useEffect } from "react";
 import type { Meeting } from "../../lib/types";
 import type { MeetingStats } from "../../hooks/useMeetingStats";
@@ -37,6 +38,7 @@ export function MeetingHeader({
   onBack,
   onTitleChanged,
 }: MeetingHeaderProps) {
+  const tUi = useT("workspace");
   const [isEditing, setIsEditing] = useState(false);
   const [editTitle, setEditTitle] = useState(meeting.title);
   const [isSaving, setIsSaving] = useState(false);
@@ -119,7 +121,7 @@ export function MeetingHeader({
         <button
           onClick={onBack}
           className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground cursor-pointer"
-          aria-label="Go back"
+          aria-label={tUi("Go back")}
         >
           <ArrowLeft className="h-4.5 w-4.5" aria-hidden="true" />
         </button>
@@ -138,10 +140,10 @@ export function MeetingHeader({
                 maxLength={200}
                 className="flex-1 rounded-lg border border-primary/30 bg-background px-3 py-1 text-sm font-semibold text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary/20"
               />
-              <button onClick={handleSaveEdit} disabled={isSaving} className="rounded-md p-1.5 text-success hover:bg-success/10 disabled:opacity-50 cursor-pointer" aria-label="Save title">
+              <button onClick={handleSaveEdit} disabled={isSaving} className="rounded-md p-1.5 text-success hover:bg-success/10 disabled:opacity-50 cursor-pointer" aria-label={tUi("Save title")}>
                 <Check className="h-4 w-4" aria-hidden="true" />
               </button>
-              <button onClick={handleCancelEdit} className="rounded-md p-1.5 text-muted-foreground hover:bg-secondary cursor-pointer" aria-label="Cancel editing">
+              <button onClick={handleCancelEdit} className="rounded-md p-1.5 text-muted-foreground hover:bg-secondary cursor-pointer" aria-label={tUi("Cancel editing")}>
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
@@ -156,7 +158,7 @@ export function MeetingHeader({
             <span>&middot;</span>
             <span>{durationDisplay}</span>
             <span>&middot;</span>
-            <span>{meeting.transcript.length} segments</span>
+            <span>{meeting.transcript.length}{" " + tUi("segments")}</span>
           </div>
         </div>
 
@@ -173,7 +175,7 @@ export function MeetingHeader({
               }`}
             >
               <Pin className="h-3.5 w-3.5" fill={kept ? "currentColor" : "none"} aria-hidden="true" />
-              {kept ? "Kept" : "Keep"}
+              {kept ? tUi("Kept") : tUi("Keep")}
             </button>
           </Tooltip>
           <MoveMeetingMenu meetingId={meeting.id} currentWorkspaceId={home} variant="button" onMoved={setHome} />
@@ -182,21 +184,21 @@ export function MeetingHeader({
 
       {/* Row 2: Stats bar */}
       <div className="flex items-center gap-3 px-5 pb-2.5 overflow-x-auto">
-        <Stat icon={<Clock className="h-3.5 w-3.5" />} label="Duration" value={stats.durationDisplay} />
-        <Stat icon={<AlignLeft className="h-3.5 w-3.5" />} label="Words" value={stats.wordCount.toLocaleString()} />
+        <Stat icon={<Clock className="h-3.5 w-3.5" />} label={tUi("Duration")} value={stats.durationDisplay} />
+        <Stat icon={<AlignLeft className="h-3.5 w-3.5" />} label={tUi("Words")} value={stats.wordCount.toLocaleString()} />
         {stats.wordsPerMinute > 0 && (
-          <Stat icon={<Zap className="h-3.5 w-3.5" />} label="Pace" value={`${stats.wordsPerMinute}/min`} />
+          <Stat icon={<Zap className="h-3.5 w-3.5" />} label={tUi("Pace")} value={`${stats.wordsPerMinute}/min`} />
         )}
         {stats.speakerBreakdown.map((s) => {
           const Icon = s.speaker === "User" || s.speaker === "Interviewer" ? Mic : Volume2;
-          const label = s.speaker === "User" ? "You" : s.speaker;
+          const label = s.speaker === "User" ? tUi("You") : s.speaker === "Them" ? tUi("Them") : s.speaker;
           return <Stat key={s.speaker} icon={<Icon className={`h-3.5 w-3.5 ${s.color}`} />} label={label} value={`${s.percentage}%`} />;
         })}
         {stats.aiCount > 0 && (
           <Stat icon={<Brain className="h-3.5 w-3.5" />} label="AI" value={String(stats.aiCount)} />
         )}
         {stats.avgLatencyMs !== null && (
-          <Stat icon={<Timer className="h-3.5 w-3.5" />} label="Latency" value={`${stats.avgLatencyMs}ms`} />
+          <Stat icon={<Timer className="h-3.5 w-3.5" />} label={tUi("Latency")} value={`${stats.avgLatencyMs}ms`} />
         )}
       </div>
     </div>
