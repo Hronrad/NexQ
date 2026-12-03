@@ -23,4 +23,11 @@ jobs:
       - name: Exercise the native launcher and settings
         shell: powershell
         run: |
-          & .\scripts\nexq-windows-uia.ps1 -ExePath .\test-app\nexq.exe -SeedLegacy -VerifyOverlay
+          & .\scripts\nexq-windows-uia.ps1 -ExePath .\test-app\nexq.exe -SeedLegacy -VerifyOverlay -EvidenceDirectory .\win-uia-evidence
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: nexq-windows-launcher-demo
+          path: win-uia-evidence/
+          if-no-files-found: ignore
+          retention-days: 3

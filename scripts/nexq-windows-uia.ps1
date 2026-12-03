@@ -1,5 +1,5 @@
 # Windows PowerShell 5.1, QA artifact only, interactive disposable session.
-param([Parameter(Mandatory=$true)][string]$ExePath, [switch]$SeedLegacy, [switch]$NoRestart, [switch]$VerifyOverlay)
+param([Parameter(Mandatory=$true)][string]$ExePath, [switch]$SeedLegacy, [switch]$NoRestart, [switch]$VerifyOverlay, [string]$EvidenceDirectory)
 $ErrorActionPreference = 'Stop'
 $exe = (Resolve-Path $ExePath).Path
 $profileDir = Join-Path $env:APPDATA 'com.nexq.winqa'
@@ -8,12 +8,14 @@ $labels = ConvertFrom-Json '{"en":["Settings (Ctrl+,)","General","Interface lang
 $locales = @('system', 'en', 'zh-CN', 'ru', 'de')
 if (-not [Environment]::UserInteractive) { throw 'UI Automation requires an interactive Windows session' }
 
-Add-Type -AssemblyName WindowsBase, UIAutomationTypes, UIAutomationClient, System.Windows.Forms
+Add-Type -AssemblyName WindowsBase, UIAutomationTypes, UIAutomationClient, System.Windows.Forms, System.Drawing
 Add-Type @'
 using System;
 using System.Runtime.InteropServices;
 public static class NexQSmokeWin32 {
   [StructLayout(LayoutKind.Sequential)] public struct Rect { public int left, top, right, bottom; }
+  [StructLayout(LayoutKind.Sequential)] public struct Point { public int x, y; }
+  [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr w, ref Point p);
   [DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr c);
   [DllImport("user32.dll")] public static extern uint GetDpiForWindow(IntPtr w);
   [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr w, out Rect r);
@@ -40,12 +42,13 @@ function Wait-For([scriptblock]$Probe, [string]$Description, [int]$Seconds = 25)
   throw "Timed out: $Description. Last error: $lastError"
 }
 function Read-Config { Get-Content -Raw -LiteralPath $config | ConvertFrom-Json }
-function Find-Named($Root, [string]$Name, $ControlType = $null) {
+function Find-Named($Root, [string]$Name, $ControlType = $null, [switch]$All) {
   $byName = [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty, $Name)
   if ($ControlType) {
     $byType = [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty, $ControlType)
     $byName = [System.Windows.Automation.AndCondition]::new([System.Windows.Automation.Condition[]]@($byName, $byType))
   }
+  if ($All) { return $Root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $byName) }
   $Root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $byName)
 }
 function Pattern($Element, $Id) {
@@ -180,6 +183,41 @@ function Choose-Locale($Box, [string]$Locale) {
   $index = [Array]::IndexOf($locales, $Locale)
   [System.Windows.Forms.SendKeys]::SendWait(("{HOME}{DOWN $index}{ENTER}"))
 }
+function Save-DemoCapture {
+  if (!$EvidenceDirectory) { return }
+  $window = New-Object NexQSmokeWin32+Rect
+  if (![NexQSmokeWin32]::GetWindowRect($hwnd, [ref]$window)) { throw 'Could not read demo window bounds' }
+  $screen = [System.Windows.Forms.SystemInformation]::VirtualScreen
+  $bounds = [System.Drawing.Rectangle]::Intersect(
+    $screen, [System.Drawing.Rectangle]::FromLTRB($window.left, $window.top, $window.right, $window.bottom))
+  if ($bounds.Width -le 0 -or $bounds.Height -le 0) { throw "Demo window is outside the runner desktop: $bounds" }
+  New-Item -ItemType Directory -Force $EvidenceDirectory | Out-Null
+  $path = Join-Path (Resolve-Path $EvidenceDirectory).Path 'launcher-demo-400x480.png'
+  $bitmap = [System.Drawing.Bitmap]::new($bounds.Width, $bounds.Height)
+  try {
+    $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+    try { $graphics.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size) }
+    finally { $graphics.Dispose() }
+    $bitmap.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
+    Write-Host "DEMO capture=$path windowCrop=$bounds"
+  } finally { $bitmap.Dispose() }
+}
+function In-DemoViewport($Element, $Viewport) {
+  $info = $Element.Current
+  return !$info.IsOffscreen -and !$info.BoundingRectangle.IsEmpty -and $Viewport.Contains($info.BoundingRectangle)
+}
+function Report-DemoElements($Viewport) {
+  Write-Host "DEMO screen viewport=$Viewport"
+  $names = @('Transcript', 'Assistant', 'Transcript panels', 'Assistant panels', 'Exit demo mode')
+  foreach ($name in $names) {
+    $matches = @(Find-Named $root $name -All)
+    Write-Host "DEMO name='$name' matches=$($matches.Count)"
+    foreach ($element in $matches) {
+      $info = $element.Current
+      Write-Host "DEMO element '$($info.Name)' type=$($info.ControlType.ProgrammaticName) id='$($info.AutomationId)' offscreen=$($info.IsOffscreen) bounds=$($info.BoundingRectangle) patterns=$(Patterns $element)"
+    }
+  }
+}
 function Verify-OverlayDemo {
   Choose-Locale (Combo 'de') 'en'
   [void](Wait-For { (Read-Config).interfaceLanguage -eq 'en' } 'English selected for demo')
@@ -193,13 +231,24 @@ function Verify-OverlayDemo {
   # The demo renders the shared meeting layout inside the launcher HWND.
   Set-Narrow -TargetWidth 400 -TargetHeight 480 -Seconds 4
   $rect = New-Object NexQSmokeWin32+Rect
+  $origin = New-Object NexQSmokeWin32+Point
   $dpi = [NexQSmokeWin32]::GetDpiForWindow($hwnd)
-  if (!$dpi -or ![NexQSmokeWin32]::GetClientRect($hwnd, [ref]$rect)) { throw 'Could not measure demo viewport' }
+  if (!$dpi -or ![NexQSmokeWin32]::GetClientRect($hwnd, [ref]$rect) -or
+      ![NexQSmokeWin32]::ClientToScreen($hwnd, [ref]$origin)) { throw 'Could not measure demo viewport' }
+  $viewport = [System.Windows.Rect]::new($origin.x, $origin.y, $rect.right, $rect.bottom)
   Write-Host "DEMO viewport=$([math]::Round($rect.right * 96 / $dpi))x$([math]::Round($rect.bottom * 96 / $dpi)) host=launcher"
-  foreach ($name in @('Transcript', 'Assistant')) {
-    $tab = Wait-For { Find-Named $root $name ([System.Windows.Automation.ControlType]::TabItem) } "demo $name tab"
-    if ($tab.Current.IsOffscreen -or $tab.Current.BoundingRectangle.IsEmpty) { throw "Demo $name tab is offscreen" }
-    Write-Host "DEMO tab=$name bounds=$($tab.Current.BoundingRectangle)"
+  $tabType = [System.Windows.Automation.ControlType]::TabItem
+  try {
+    [void](Wait-For {
+      foreach ($name in @('Transcript', 'Assistant')) {
+        $visible = @(Find-Named $root $name $tabType -All | Where-Object { In-DemoViewport $_ $viewport })
+        if (!$visible.Count) { return $false }
+      }
+      return $true
+    } 'both demo tabs visible inside the native launcher viewport' 10)
+  } finally {
+    try { Save-DemoCapture } catch { Write-Warning "Demo screenshot failed: $($_.Exception.Message)" }
+    try { Report-DemoElements $viewport } catch { Write-Warning "Demo UIA diagnostics failed: $($_.Exception.Message)" }
   }
   Activate (Find-Named $root 'Exit demo mode' ([System.Windows.Automation.ControlType]::Button))
   Write-Host 'PASS non-recording demo layout in the Windows launcher webview'
