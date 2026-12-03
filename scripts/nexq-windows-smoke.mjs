@@ -103,7 +103,7 @@ async function openNarrowSettings(launcher) {
   await launcher.evaluate(`window.__TAURI__.window.getCurrentWindow().setSize(new window.__TAURI__.dpi.LogicalSize(700, 500))`);
   await launcher.evaluate(`window.__TAURI__.event.emit("tray_open_settings")`);
   await until("the launcher General settings button", () => launcher.evaluate(`(() => {
-    const tab = Array.from(document.querySelectorAll("button")).find((button) => button.textContent.trim() === "General");
+    const tab = Array.from(document.querySelectorAll('button[role="tab"]')).find((button) => button.textContent.trim() === "General");
     if (tab) tab.click();
     return Boolean(tab);
   })()`));
