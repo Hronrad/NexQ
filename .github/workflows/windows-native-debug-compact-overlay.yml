@@ -1,0 +1,121 @@
+name: Windows native debug compact overlay QA
+
+on:
+  push:
+    branches: [windows-native-debug-compact-overlay-20261203]
+
+permissions:
+  contents: read
+
+env:
+  NEXQ_QA_SOURCE_SHA: '25e529b42c5e4ad6e8bbeeb44fe80692b915111b'
+
+jobs:
+  native-uia:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    env:
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_PROFILE_DEV_INCREMENTAL: 'false'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.NEXQ_QA_SOURCE_SHA }}
+          path: nexq
+          persist-credentials: false
+
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          path: qa
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install dependencies and verify pinned Windows source
+        working-directory: nexq
+        shell: pwsh
+        run: |
+          $source = git rev-parse HEAD
+          if ($source -ne $env:NEXQ_QA_SOURCE_SHA -or $env:PROCESSOR_ARCHITECTURE -ne 'AMD64') { throw 'Unexpected source or runner architecture' }
+          Write-Host "Testing native Windows x64 source $source"
+          npm.cmd ci
+          if ($LASTEXITCODE -ne 0) { throw 'npm ci failed' }
+
+      - name: Build isolated native Windows debug executable
+        working-directory: nexq
+        shell: pwsh
+        run: |
+          $config = Join-Path (Get-Location) 'winqa.conf.json'
+          '{"productName":"NexQ i18n QA","identifier":"com.nexq.winqa","bundle":{"createUpdaterArtifacts":false}}' | Set-Content -LiteralPath $config -Encoding ascii
+          $timer = [Diagnostics.Stopwatch]::StartNew()
+          try {
+            npm.cmd run tauri -- build --debug --no-bundle --config $config
+            if ($LASTEXITCODE -ne 0) { throw 'Tauri debug build failed' }
+          } finally {
+            Write-Host ('NATIVE_DEBUG_BUILD_SECONDS={0:F2}' -f $timer.Elapsed.TotalSeconds)
+          }
+          New-Item -ItemType Directory -Path ..\winqa | Out-Null
+          Copy-Item src-tauri\target\debug\nexq.exe ..\winqa\
+          Copy-Item src-tauri\ort\*.dll ..\winqa\
+
+      - name: Verify legacy migration, switching, restart and the compact native launcher demo
+        shell: powershell
+        run: |
+          $timer = [Diagnostics.Stopwatch]::StartNew()
+          try {
+            & .\qa\scripts\nexq-windows-uia.ps1 -ExePath .\winqa\nexq.exe -SeedLegacy -VerifyOverlay -EvidenceDirectory .\win-uia-evidence
+          } finally {
+            Write-Host ('NATIVE_UIA_SECONDS={0:F2}' -f $timer.Elapsed.TotalSeconds)
+          }
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: nexq-native-debug-cropped-evidence
+          path: win-uia-evidence/*.png
+          if-no-files-found: ignore
+          retention-days: 3
+
+  frontend-zh-cn:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      LANG: zh_CN.UTF-8
+      LC_ALL: zh_CN.UTF-8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.NEXQ_QA_SOURCE_SHA }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Confirm pinned source and select Windows Chinese locale
+        shell: pwsh
+        run: |
+          $source = git rev-parse HEAD
+          if ($source -ne $env:NEXQ_QA_SOURCE_SHA -or $env:PROCESSOR_ARCHITECTURE -ne 'AMD64') { throw 'Unexpected source or runner architecture' }
+          Write-Host "Testing frontend Windows x64 source $source"
+          Set-Culture -CultureInfo zh-CN
+
+      - name: Confirm actual Node date locale
+        shell: pwsh
+        run: |
+          Write-Host "Windows culture: $((Get-Culture).Name)"
+          node -e 'const locale=new Intl.Locale(new Intl.DateTimeFormat().resolvedOptions().locale); if(locale.language!=="zh") throw new Error("Expected Chinese; got "+locale.baseName); console.log("Verified default locale: "+locale.baseName);'
+
+      - name: Install frontend dependencies
+        run: npm.cmd ci
+
+      - name: Build production frontend
+        run: npm.cmd run build
+
+      - name: Run full frontend suite
+        run: npm.cmd test -- --maxWorkers=4
