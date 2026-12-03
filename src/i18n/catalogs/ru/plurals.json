@@ -1,0 +1,12 @@
+{
+  "footer.speakersDetected": "{count, plural, one {Обнаружен # говорящий} few {Обнаружено # говорящих} many {Обнаружено # говорящих} other {Обнаружено # говорящих}}",
+  "history.bookmarkCount": "{count, plural, one {# закладка} few {# закладки} many {# закладок} other {# закладки}}",
+  "history.speakerCount": "{count, plural, one {# говорящий} other {# говорящих}}",
+  "meeting.answerHistory": "{count, plural, one {История, # ответ} few {История, # ответа} many {История, # ответов} other {История, # ответа}}",
+  "meeting.searchMatchCount": "{count, plural, one {# совпадение} few {# совпадения} many {# совпадений} other {# совпадения}}",
+  "meeting.selectedLineCount": "{count, plural, one {Выбрана # строка} few {Выбрано # строки} many {Выбрано # строк} other {Выбрано # строки}}",
+  "meeting.speakerCount": "{count, plural, one {# говорящий} other {# говорящих}}",
+  "stats.meetingCount": "{count, plural, one {# встреча} few {# встречи} many {# встреч} other {# встречи}}",
+  "stats.openActionItems": "{count, plural, one {# открытая задача} few {# открытые задачи} many {# открытых задач} other {# открытой задачи}}",
+  "workspace.filesAdded": "{count, plural, one {В «{name}» добавлен # файл} few {В «{name}» добавлено # файла} many {В «{name}» добавлено # файлов} other {В «{name}» добавлено # файла}}"
+}

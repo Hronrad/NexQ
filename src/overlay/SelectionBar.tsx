@@ -1,4 +1,4 @@
-import { useT } from "@/i18n";
+import { useMessages, useT } from "@/i18n";
 // The bar that appears at the bottom of the transcript while lines are picked:
 // the count, the actions that take the lines as their subject, an Ask box for a
 // question about them, and Clear. The same actions as the assistant's buttons,
@@ -25,6 +25,7 @@ const ACTION = `${ACTION_BASE} text-muted-foreground/60 hover:bg-accent/50 hover
 const ACTION_ON = `${ACTION_BASE} bg-info/10 text-info`;
 
 export function SelectionBar({ count }: { count: number }) {
+  const message = useMessages();
   const tr = useT("meeting");
   const actions = useAIActionsStore((s) => s.configs.actions);
   const hotkeys = useConfigStore((s) => s.hotkeys);
@@ -73,7 +74,7 @@ export function SelectionBar({ count }: { count: number }) {
   return (
     <div className="pointer-events-none absolute inset-x-2 bottom-2 z-10 flex justify-center">
       {/* One polite announcement per change of the count, for screen readers */}
-      <span className="sr-only" role="status">{tr(count === 1 ? "{count} selected line" : "{count} selected lines", { count })}</span>
+      <span className="sr-only" role="status">{message("meeting.selectedLineCount", { count })}</span>
       <div
         role="group"
         aria-label={tr("Selected transcript lines")}

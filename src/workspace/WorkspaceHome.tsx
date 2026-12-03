@@ -1,5 +1,5 @@
 import { workspaceDisplayName } from "./locale";
-import { useT } from "@/i18n";
+import { message, useT } from "@/i18n";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { FilePlus2, X } from "lucide-react";
 import { SlideOver, IconButton } from "../ui";
@@ -90,11 +90,11 @@ export function WorkspaceHome({
         if (paths.length === 0 && skipped.length === 0) return;
         addFilesToWorkspace(paths, open.id).then((r) => {
           const said = describeAdd(r.added, r.failed.length, skipped.length);
-          if (r.added > 0) showToast(tUi("Added {added} {value} to {name}", { added: r.added, value: r.added === 1 ? "file" : "files", name: workspaceDisplayName(open) }), "success");
+          if (r.added > 0) showToast(message("workspace.filesAdded", { count: r.added, name: workspaceDisplayName(open) }), "success");
           if (said) showToast(said, "warning");
         });
       },
-      [open.id, open.name, tUi],
+      [open.id, open.name],
     ),
     view === "home",
   );

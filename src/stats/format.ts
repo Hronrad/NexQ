@@ -1,3 +1,4 @@
+import { message } from "@/i18n";
 import { workspaceText } from "../workspace/locale";
 import type { InterfaceLocale, StatsLine, StatsPeriod } from "../lib/types";
 
@@ -10,14 +11,14 @@ export function formatHours(seconds: number): string {
 }
 
 export function meetingCount(count: number): string {
-  return workspaceText(count === 1 ? "{count} meeting" : "{count} meetings", { count: count.toLocaleString() });
+  return message("stats.meetingCount", { count });
 }
 
 /** The quiet line on the home: "This month: 14 meetings · 11.2 h · 9 open action items". */
 export function statsLineText(line: StatsLine): string {
   if (line.meetings === 0) return workspaceText("This month: no meetings yet");
   const parts = [meetingCount(line.meetings), formatHours(line.seconds)];
-  if (line.open_items > 0) parts.push(workspaceText(line.open_items === 1 ? "{count} open action item" : "{count} open action items", { count: line.open_items.toLocaleString() }));
+  if (line.open_items > 0) parts.push(message("stats.openActionItems", { count: line.open_items }));
   return workspaceText("This month: {details}", { details: parts.join(" · ") });
 }
 
@@ -47,16 +48,24 @@ function dateFormatters(locale?: string) {
     monthYear: new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }),
   };
 }
-const dateFormats = { en: dateFormatters(), "zh-CN": dateFormatters("zh-CN") };
+const dateFormats = new Map<InterfaceLocale, ReturnType<typeof dateFormatters>>();
 
-export const dayLabel = (day: string, locale: InterfaceLocale = "en") => dateFormats[locale].day.format(parseDay(day));
-export const shortDay = (day: string, locale: InterfaceLocale = "en") => dateFormats[locale].short.format(parseDay(day));
-export const monthName = (day: string, locale: InterfaceLocale = "en") => dateFormats[locale].month.format(parseDay(day));
+function formatsFor(locale: InterfaceLocale) {
+  const existing = dateFormats.get(locale);
+  if (existing) return existing;
+  const formats = dateFormatters(locale === "en" ? undefined : locale);
+  dateFormats.set(locale, formats);
+  return formats;
+}
+
+export const dayLabel = (day: string, locale: InterfaceLocale = "en") => formatsFor(locale).day.format(parseDay(day));
+export const shortDay = (day: string, locale: InterfaceLocale = "en") => formatsFor(locale).short.format(parseDay(day));
+export const monthName = (day: string, locale: InterfaceLocale = "en") => formatsFor(locale).month.format(parseDay(day));
 
 /** "December 2026", "Q4 2026" or "2026": what the period is, from its first day. */
 export function periodLabel(period: StatsPeriod, periodStart: string, locale: InterfaceLocale = "en"): string {
   const d = parseDay(periodStart);
-  if (period === "month") return dateFormats[locale].monthYear.format(d);
+  if (period === "month") return formatsFor(locale).monthYear.format(d);
   if (period === "quarter") return workspaceText("Q{quarter} {year}", { quarter: Math.floor(d.getMonth() / 3) + 1, year: d.getFullYear() });
   return String(d.getFullYear());
 }

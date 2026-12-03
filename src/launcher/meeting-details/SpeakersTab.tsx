@@ -1,4 +1,4 @@
-import { useT } from "@/i18n";
+import { useMessages, useT } from "@/i18n";
 import { useState, useCallback, useRef, useEffect, useMemo } from "react";
 import type { Meeting, SpeakerIdentity } from "../../lib/types";
 import { Users, Mic, Volume2, Check, X, Pencil } from "lucide-react";
@@ -212,6 +212,7 @@ function syntheticSpeakersFromTranscript(meeting: Meeting): SpeakerIdentity[] {
 }
 
 export function SpeakersTab({ meeting, onSegmentClick }: SpeakersTabProps) {
+  const message = useMessages();
   const tUi = useT("workspace");
   // Always recompute stats from transcript (stored talk_time_ms may be 0),
   // then merge display names/colors from stored speakers for renamed speakers.
@@ -283,7 +284,7 @@ export function SpeakersTab({ meeting, onSegmentClick }: SpeakersTabProps) {
       )}
 
       <div className="mb-2 px-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/40">
-        {speakersState.length}{" " + tUi("Speaker")}{speakersState.length !== 1 ? "s" : ""}
+        {message("history.speakerCount", { count: speakersState.length })}
       </div>
       <div className="space-y-0.5">
         {speakersState.map((speaker, i) => (

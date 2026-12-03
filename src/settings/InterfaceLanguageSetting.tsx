@@ -1,15 +1,15 @@
 import { useId, useState } from "react";
-import { changeInterfaceLanguage, useInterfaceLanguage, useT } from "@/i18n";
+import { changeInterfaceLanguage, INTERFACE_LOCALES, isInterfaceLanguage, useInterfaceLanguage, useMessages } from "@/i18n";
 
 export function InterfaceLanguageSetting() {
   const id = useId();
   const { preference } = useInterfaceLanguage();
-  const t = useT();
+  const t = useMessages();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(false);
 
   async function select(value: string) {
-    if (value !== "system" && value !== "en" && value !== "zh-CN") return;
+    if (!isInterfaceLanguage(value)) return;
     setSaving(true);
     setError(false);
     try {
@@ -26,9 +26,9 @@ export function InterfaceLanguageSetting() {
     <div className="rounded-xl border border-border/50 bg-card/40 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <label htmlFor={id} className="text-sm font-medium text-foreground">{t("Interface language")}</label>
+          <label htmlFor={id} className="text-sm font-medium text-foreground">{t("interfaceLanguage.label")}</label>
           <p id={`${id}-hint`} className="mt-0.5 text-xs text-muted-foreground">
-            {t("Applies to menus and controls. Transcription and translation keep their own language settings.")}
+            {t("interfaceLanguage.description")}
           </p>
         </div>
         <select
@@ -39,12 +39,11 @@ export function InterfaceLanguageSetting() {
           disabled={saving}
           onChange={(event) => { void select(event.currentTarget.value); }}
         >
-          <option value="system">{t("Follow system")}</option>
-          <option value="en" lang="en">English</option>
-          <option value="zh-CN" lang="zh-CN">简体中文</option>
+          <option value="system">{t("interfaceLanguage.followSystem")}</option>
+          {INTERFACE_LOCALES.map(({ id, name }) => <option key={id} value={id} lang={id}>{name}</option>)}
         </select>
       </div>
-      {error && <p className="mt-2 text-xs text-destructive-text" role="alert">{t("Could not save the interface language. Try again.")}</p>}
+      {error && <p className="mt-2 text-xs text-destructive-text" role="alert">{t("interfaceLanguage.saveError")}</p>}
     </div>
   );
 }

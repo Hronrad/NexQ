@@ -1,4 +1,4 @@
-import { useT } from "@/i18n";
+import { useMessages, useT } from "@/i18n";
 // Speaker Stats Panel — scrollable, with inline rename
 // Shows per-speaker talk time %, word count, last spoke.
 
@@ -76,6 +76,7 @@ function InlineRename({ speakerId, displayName, color }: { speakerId: string; di
 }
 
 export function SpeakerStatsPanel({ isOpen }: SpeakerStatsPanelProps) {
+  const message = useMessages();
   const tr = useT("meeting");
   const speakers = useSpeakerStore(useShallow((s) => s.getAllSpeakers()));
 
@@ -88,7 +89,7 @@ export function SpeakerStatsPanel({ isOpen }: SpeakerStatsPanelProps) {
       <div className="flex items-center gap-1.5 mb-1.5 px-1">
         <BarChart3 className="h-3.5 w-3.5 text-muted-foreground/60" />
         <span className="text-meta text-muted-foreground/60">
-          {speakers.length} speaker{speakers.length !== 1 ? "s" : ""}
+          {message("meeting.speakerCount", { count: speakers.length })}
         </span>
       </div>
 

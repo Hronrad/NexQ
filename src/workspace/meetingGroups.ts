@@ -56,7 +56,7 @@ export function formatMeetingWhen(iso: string, now: Date = new Date(), locale: I
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
   const day = (x: Date) => Date.UTC(x.getFullYear(), x.getMonth(), x.getDate()) / 86400000;
-  if (day(now) - day(d) <= 1) return d.toLocaleTimeString(locale === "zh-CN" ? locale : undefined, { hour: "2-digit", minute: "2-digit" });
+  if (day(now) - day(d) <= 1) return d.toLocaleTimeString(locale === "en" ? undefined : locale, { hour: "2-digit", minute: "2-digit" });
   const withYear = d.getFullYear() !== now.getFullYear();
-  return d.toLocaleDateString(locale === "zh-CN" ? locale : "en-GB", { day: "numeric", month: "short", ...(withYear ? { year: "numeric" } : {}) });
+  return d.toLocaleDateString(locale === "en" ? "en-GB" : locale, { day: "numeric", month: "short", ...(withYear ? { year: "numeric" } : {}) });
 }

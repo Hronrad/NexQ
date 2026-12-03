@@ -3,23 +3,15 @@ import { isTauri } from "@tauri-apps/api/core";
 import { getInterfaceLanguage, setInterfaceLanguage } from "@/lib/ipc";
 import { onInterfaceLanguageChanged } from "@/lib/events";
 import type { InterfaceLanguage, InterfaceLanguageState, InterfaceLocale } from "@/lib/types";
+import { isInterfaceLanguage, resolveSystemLocale } from "./locales";
+import { formatMessage, formatText, type Translate, type TranslateMessage } from "./messages";
 
-const catalogs = import.meta.glob<Record<string, string>>("./catalogs/*.json", {
-  eager: true,
-  import: "default",
-});
-const chinese: Record<string, string> = Object.assign(Object.create(null), ...Object.values(catalogs));
+export { INTERFACE_LOCALES, isInterfaceLanguage, resolveSystemLocale } from "./locales";
+export { formatMessage, formatText, type Translate } from "./messages";
 
 const BROWSER_PREFERENCE = "nexq.interfaceLanguage";
 const listeners = new Set<() => void>();
 let initialized: Promise<void> | undefined;
-
-export function resolveSystemLocale(value: string | undefined): InterfaceLocale {
-  const parts = value?.split(/[.@]/, 1)[0].toLowerCase().split(/[-_]/) ?? [];
-  if (parts[0] !== "zh" || parts.includes("hant")) return "en";
-  if (parts.includes("hans")) return "zh-CN";
-  return parts.length === 1 || parts.includes("cn") || parts.includes("sg") ? "zh-CN" : "en";
-}
 
 function browserLocale(): InterfaceLocale {
   return resolveSystemLocale(typeof navigator === "undefined" ? undefined : navigator.language);
@@ -37,7 +29,7 @@ function apply(next: InterfaceLanguageState) {
 function browserState(): InterfaceLanguageState {
   let saved: string | null = null;
   try { saved = localStorage.getItem(BROWSER_PREFERENCE); } catch { /* Storage is optional in browser previews. */ }
-  const preference = saved === "zh-CN" || saved === "en" ? saved : "system";
+  const preference = isInterfaceLanguage(saved) ? saved : "system";
   return { preference, locale: preference === "system" ? browserLocale() : preference };
 }
 
@@ -98,22 +90,15 @@ export function useLocale() {
   return useSyncExternalStore(subscribe, getInterfaceLocale, getInterfaceLocale);
 }
 
-type Values = Record<string, string | number>;
-export type Translate = (english: string, values?: Values, key?: string) => string;
-const PLACEHOLDER = /\{([A-Za-z][A-Za-z0-9_]*)\}/g;
-
-export function formatText(locale: InterfaceLocale, english: string, values?: Values, key?: string, namespace?: string): string {
-  const scoped = namespace ? chinese[`${namespace}.${english}`] : undefined;
-  const translated = key === undefined ? scoped ?? chinese[english] : chinese[key];
-  const result = locale === "zh-CN" && translated ? translated : english;
-  if (!values) return result;
-  return result.replace(PLACEHOLDER, (token, name: string) =>
-    Object.prototype.hasOwnProperty.call(values, name) ? String(values[name]) : token,
-  );
-}
-
 /** For UI text formatted outside a React component, such as event toasts. */
 export const text: Translate = (english, values, key) => formatText(getInterfaceLocale(), english, values, key);
+
+export const message: TranslateMessage = (id, values) => formatMessage(getInterfaceLocale(), id, values);
+
+export function useMessages(): TranslateMessage {
+  const locale = useLocale();
+  return useCallback((id, values) => formatMessage(locale, id, values), [locale]);
+}
 
 /** Re-renders the caller when the interface language changes. */
 export function useT(namespace?: string): Translate {

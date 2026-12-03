@@ -1,0 +1,12 @@
+{
+  "footer.speakersDetected": "检测到 {count, number} 位发言者",
+  "history.bookmarkCount": "{count, number} 个书签",
+  "history.speakerCount": "{count, number} 位发言者",
+  "meeting.answerHistory": "历史记录，共 {count, number} 条回答",
+  "meeting.searchMatchCount": "{count, number} 处匹配",
+  "meeting.selectedLineCount": "已选 {count, number} 行",
+  "meeting.speakerCount": "{count, number} 位发言者",
+  "stats.meetingCount": "{count, number} 场会议",
+  "stats.openActionItems": "{count, number} 项待处理事项",
+  "workspace.filesAdded": "已将 {count, number} 个文件添加到「{name}」"
+}

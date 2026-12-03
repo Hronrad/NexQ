@@ -85,7 +85,8 @@ export function monthTicks(dates: string[], minGapBars = 8, locale?: string): Ar
  */
 export function MeetingWave({ meetings, onOpen, hue = null, height = 32, mini = false, className }: MeetingWaveProps) {
   const t = useT();
-  const locale = useLocale() === "zh-CN" ? "zh-CN" : undefined;
+  const interfaceLocale = useLocale();
+  const locale = interfaceLocale === "en" ? undefined : interfaceLocale;
   const { pitch: PITCH, bar: BAR } = mini ? MINI_SHAPE : FULL_SHAPE;
   const ordered = useMemo(
     () => [...meetings].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()),

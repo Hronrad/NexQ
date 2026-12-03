@@ -22,7 +22,7 @@ export function providerName(id: string | null, model: string | null): string {
 export function shortWhen(iso: string, locale: InterfaceLocale = "en"): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleString(locale === "zh-CN" ? locale : "en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  return d.toLocaleString(locale === "en" ? "en-GB" : locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
 /** What a version is called in a list or a picker: its label and when it was made. */

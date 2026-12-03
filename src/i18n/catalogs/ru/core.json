@@ -1,0 +1,10 @@
+{
+  "Just now": "Только что",
+  "interfaceLanguage.description": "Меняет язык меню и элементов управления. Языки распознавания речи и перевода задаются отдельно.",
+  "interfaceLanguage.followSystem": "Как в системе",
+  "interfaceLanguage.label": "Язык интерфейса",
+  "interfaceLanguage.saveError": "Не удалось сохранить язык интерфейса. Попробуйте ещё раз.",
+  "{count}d ago": "{count} дн назад",
+  "{count}h ago": "{count} ч назад",
+  "{count}m ago": "{count} мин назад"
+}

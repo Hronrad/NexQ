@@ -1,4 +1,4 @@
-import { useT } from "@/i18n";
+import { useMessages, useT } from "@/i18n";
 import { readingTextColor } from "../lib/themeText";
 import { useState, useCallback, useRef, useEffect, useMemo } from "react";
 import { useStreamStore } from "../stores/streamStore";
@@ -36,6 +36,7 @@ const PREVIOUS_TABS = 4;
 
 // Sub-PRD 6: Streaming markdown, response history tabs, pin/copy
 export function AIResponsePanel({ short = false }: { short?: boolean } = {}) {
+  const message = useMessages();
   const tr = useT("meeting");
   const isStreaming = useStreamStore((s) => s.isStreaming);
   const phase = useStreamStore((s) => s.phase);
@@ -195,7 +196,7 @@ export function AIResponsePanel({ short = false }: { short?: boolean } = {}) {
               onClick={() => (historyOpen ? closeHistory() : setHistoryOpen(true))}
               aria-expanded={historyOpen}
               aria-haspopup="dialog"
-              aria-label={tr(responseHistory.length === 1 ? "History, {count} answer" : "History, {count} answers", { count: responseHistory.length })}
+              aria-label={message("meeting.answerHistory", { count: responseHistory.length })}
               className={`flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-meta font-medium transition-colors duration-150 ${
                 historyOpen || openedFromHistory
                   ? "bg-primary/15 text-primary"

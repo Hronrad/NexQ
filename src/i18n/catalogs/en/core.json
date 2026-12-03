@@ -1,0 +1,10 @@
+{
+  "Just now": "Just now",
+  "interfaceLanguage.description": "Applies to menus and controls. Transcription and translation keep their own language settings.",
+  "interfaceLanguage.followSystem": "Follow system",
+  "interfaceLanguage.label": "Interface language",
+  "interfaceLanguage.saveError": "Could not save the interface language. Try again.",
+  "{count}d ago": "{count}d ago",
+  "{count}h ago": "{count}h ago",
+  "{count}m ago": "{count}m ago"
+}

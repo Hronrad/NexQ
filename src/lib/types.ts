@@ -2650,7 +2650,7 @@ export interface StatsLine {
 }
 
 /** Desktop interface language is independent of the recognition and translation languages. */
-export type InterfaceLocale = "en" | "zh-CN";
+export type InterfaceLocale = keyof typeof import("../i18n/locales.json");
 export type InterfaceLanguage = "system" | InterfaceLocale;
 export interface InterfaceLanguageState {
   preference: InterfaceLanguage;

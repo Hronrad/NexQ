@@ -1,4 +1,4 @@
-import { useT } from "@/i18n";
+import { useMessages, useT } from "@/i18n";
 import { useState, useRef, useEffect, useCallback } from "react";
 import type { Meeting, MeetingBookmark } from "../../lib/types";
 import type { BookmarkSuggestionsState } from "../../hooks/useBookmarkSuggestions";
@@ -17,6 +17,7 @@ interface BookmarksTabProps {
 }
 
 export function BookmarksTab({ meeting, onBookmarkUpdated, onNavigateToBookmark, suggestions }: BookmarksTabProps) {
+  const message = useMessages();
   const tUi = useT("workspace");
   const bookmarks = meeting.bookmarks ?? [];
   const meetingStartMs = new Date(meeting.start_time).getTime();
@@ -71,7 +72,7 @@ export function BookmarksTab({ meeting, onBookmarkUpdated, onNavigateToBookmark,
       {/* Top bar with count + suggest button */}
       <div className="mb-2 flex items-center justify-between px-1">
         <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/40">
-          {bookmarks.length}{" " + tUi("bookmark")}{bookmarks.length !== 1 ? "s" : ""}
+          {message("history.bookmarkCount", { count: bookmarks.length })}
         </span>
         {suggestions && (
           <button

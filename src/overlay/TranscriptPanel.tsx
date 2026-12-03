@@ -1,4 +1,4 @@
-import { useT } from "@/i18n";
+import { useMessages, useT } from "@/i18n";
 // Sub-PRD 4: Rolling live transcript with auto-scroll and search
 // Displays transcript segments with auto-scroll behavior and search/filter.
 
@@ -24,6 +24,7 @@ import { ColorPickerButton } from "../components/ColorPickerButton";
 import type { TranscriptSegment } from "../lib/types";
 
 export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?: () => void; short?: boolean } = {}) {
+  const message = useMessages();
   const tr = useT("meeting");
   const segments = useTranscriptStore((s) => s.segments);
   const searchQuery = useTranscriptStore((s) => s.searchQuery);
@@ -282,7 +283,7 @@ export function TranscriptPanel({ onOpenDevLog, short = false }: { onOpenDevLog?
         {searchQuery && (
           <>
             <span className="text-meta text-muted-foreground/60">
-              {tr(matchCount === 1 ? "{count} match" : "{count} matches", { count: matchCount })}
+              {message("meeting.searchMatchCount", { count: matchCount })}
             </span>
             <button
               onClick={() => setSearchQuery("")}

@@ -1,0 +1,6 @@
+{
+  "en": { "name": "English", "language": "en" },
+  "zh-CN": { "name": "简体中文", "language": "zh", "script": "Hans", "regions": ["CN", "SG"] },
+  "ru": { "name": "Русский", "language": "ru" },
+  "de": { "name": "Deutsch", "language": "de" }
+}

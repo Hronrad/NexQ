@@ -62,7 +62,8 @@ export function formatRelativeTime(isoDate: string): string {
   if (diffMins < 60) return text("{count}m ago", { count: diffMins });
   if (diffHours < 24) return text("{count}h ago", { count: diffHours });
   if (diffDays < 7) return text("{count}d ago", { count: diffDays });
-  return date.toLocaleDateString(getInterfaceLocale() === "zh-CN" ? "zh-CN" : undefined);
+  const locale = getInterfaceLocale();
+  return date.toLocaleDateString(locale === "en" ? undefined : locale);
 }
 
 // Get speaker display color class

@@ -152,9 +152,13 @@ Please include before/after screenshots for any visual change. The full design c
 
 ## Interface translations
 
-Desktop Simplified Chinese catalogs live in `src/i18n/catalogs/`. Use `useT()` in React views so a language change updates open windows. Pass an area such as `useT("meeting")` when a phrase needs a translation specific to that part of the app. For a notification raised outside a React component, use `text()` when creating the notification.
+Desktop languages are registered in `src/i18n/locales.json` with BCP 47 tags. The app follows the OS language by default and saves overrides in **Settings → General → Interface language**. Each language has its own directory under `src/i18n/catalogs/`. English is the reference catalog and fallback for missing translations, so a community catalog can be incomplete.
 
-The English phrase supplied to the lookup is the reference text and fallback. Translate complete phrases and preserve named placeholders such as `{count}` so a translation can put them in the right order. Keep provider IDs, raw transcript text, and AI prompt strings out of the interface catalogs. Native menu and dialog labels live in the corresponding Rust modules.
+For new UI copy, add a stable ID such as `stats.meetingCount` to the English catalog. In a React view, call `const t = useMessages()` and render `t("stats.meetingCount", { count })`. For a notification, call `message(id, values)` when creating it. Existing views also accept English source strings via `useT()` and `text()`.
+
+Use complete phrases and preserve ICU MessageFormat variable names. Use ICU plurals for counts and the language's own plural forms. Keep provider identifiers, transcript text, user data, and AI prompts out of interface catalogs. Native menus and file dialogs have their own message catalog in `src-tauri/src/interface_messages.json`. Run `npm test -- src/i18n` to check catalog keys, ICU syntax, interpolation, fallback, and language switching.
+
+The Russian catalog includes translations adapted from [geminoce's Rus-Localization branch at f59f098](https://github.com/geminoce/NexQ/tree/f59f098cc570f66cacce422b4559b8978051aea4).
 
 ## Testing
 

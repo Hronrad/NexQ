@@ -1,0 +1,12 @@
+{
+  "footer.speakersDetected": "{count, plural, one {# sprechende Person erkannt} other {# sprechende Personen erkannt}}",
+  "history.bookmarkCount": "{count, plural, one {# Lesezeichen} other {# Lesezeichen}}",
+  "history.speakerCount": "{count, plural, one {# sprechende Person} other {# sprechende Personen}}",
+  "meeting.answerHistory": "{count, plural, one {Verlauf, # Antwort} other {Verlauf, # Antworten}}",
+  "meeting.searchMatchCount": "{count, plural, one {# Treffer} other {# Treffer}}",
+  "meeting.selectedLineCount": "{count, plural, one {# ausgewählte Zeile} other {# ausgewählte Zeilen}}",
+  "meeting.speakerCount": "{count, plural, one {# sprechende Person} other {# sprechende Personen}}",
+  "stats.meetingCount": "{count, plural, one {# Besprechung} other {# Besprechungen}}",
+  "stats.openActionItems": "{count, plural, one {# offene Aufgabe} other {# offene Aufgaben}}",
+  "workspace.filesAdded": "{count, plural, one {# Datei zu {name} hinzugefügt} other {# Dateien zu {name} hinzugefügt}}"
+}

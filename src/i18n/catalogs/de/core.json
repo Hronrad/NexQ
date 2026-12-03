@@ -1,0 +1,10 @@
+{
+  "Just now": "Gerade eben",
+  "interfaceLanguage.description": "Gilt für Menüs und Bedienelemente. Die Sprachen für Transkription und Übersetzung werden separat eingestellt.",
+  "interfaceLanguage.followSystem": "Systemsprache verwenden",
+  "interfaceLanguage.label": "Oberflächensprache",
+  "interfaceLanguage.saveError": "Die Oberflächensprache konnte nicht gespeichert werden. Versuche es erneut.",
+  "{count}d ago": "vor {count} Tagen",
+  "{count}h ago": "vor {count} Std.",
+  "{count}m ago": "vor {count} Min."
+}

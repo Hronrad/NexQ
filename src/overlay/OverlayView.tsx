@@ -437,7 +437,7 @@ export function OverlayView() {
             className="text-[9px] font-bold tracking-wider px-1.5 py-0.5 rounded"
             style={{ color: audioMode === "online" ? "hsl(var(--primary-text))" : "hsl(var(--violet-text))", backgroundColor: MODE_COLORS[audioMode].bg }}
           >
-            {audioMode === "online" ? tr("ONLINE") : "IN-PERSON"}
+            {tr(audioMode === "online" ? "ONLINE" : "IN-PERSON")}
           </span>
           {/* Scenario chip */}
           <span className="text-[10px] text-muted-foreground px-1.5 py-0.5 rounded bg-white/5">

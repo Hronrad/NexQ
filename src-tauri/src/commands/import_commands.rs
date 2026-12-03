@@ -1,4 +1,4 @@
-//! IPC for crate::interface_locale::text("Add a meeting from a recording", "从录音添加会议") and the job list it shows.
+//! IPC for importing recordings and showing the import queue.
 
 use std::path::Path;
 
@@ -65,7 +65,13 @@ pub async fn pick_media_file(app: AppHandle) -> Result<Option<String>, String> {
     use tauri_plugin_dialog::DialogExt;
     let dialog_app = app.clone();
     let picked = tokio::task::spawn_blocking(move || {
-        dialog_app.dialog().file().set_title(crate::interface_locale::text("Add a meeting from a recording", "从录音添加会议")).add_filter(crate::interface_locale::text("Audio and video", "音频和视频"), MEDIA_EXTENSIONS).blocking_pick_file()
+        let locale = crate::interface_locale::current();
+        dialog_app
+            .dialog()
+            .file()
+            .set_title(crate::interface_locale::translate(locale, "dialog.add_recording"))
+            .add_filter(crate::interface_locale::translate(locale, "dialog.audio_and_video"), MEDIA_EXTENSIONS)
+            .blocking_pick_file()
     })
     .await
     .map_err(|e| format!("The file picker failed: {e}"))?;

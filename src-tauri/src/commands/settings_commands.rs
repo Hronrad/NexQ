@@ -1,5 +1,5 @@
 use crate::interface_locale::{self, InterfaceLanguage, InterfaceLanguageState};
-use tauri::{command, AppHandle, Emitter, Manager};
+use tauri::{command, AppHandle, Emitter};
 use tauri_plugin_store::StoreExt;
 
 const STORE_FILE: &str = "config.json";
@@ -63,9 +63,7 @@ pub async fn set_interface_language(
     let _change = LANGUAGE_CHANGE.lock().await;
     let state = interface_locale::save(&app, preference)?;
     interface_locale::set_current(state.locale);
-    if let Some(overlay) = app.get_webview_window("overlay") {
-        let _ = overlay.set_title(interface_locale::text("NexQ Overlay", "NexQ 悬浮窗"));
-    }
+    interface_locale::update_window_titles(&app);
     super::tray_commands::refresh_language(&app);
     if let Err(error) = app.emit(interface_locale::EVENT, state) {
         log::warn!("Could not notify windows of the interface language change: {error}");

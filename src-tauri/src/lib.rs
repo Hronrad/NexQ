@@ -485,6 +485,7 @@ pub fn run() {
             // Models that stay loaded between meetings are freed when idle.
             commands::model_commands::init_idle_unload(app.handle(), &app_state);
             app.manage(app_state);
+            interface_locale::initialize(app.handle());
             // Commands that arrived while the state was being built run now.
             STATE_READY.store(true, std::sync::atomic::Ordering::SeqCst);
             if !store_findings.is_empty() {
@@ -576,13 +577,6 @@ pub fn run() {
                 }
             });
 
-            if let Ok(language) = interface_locale::saved_state(app.handle()) {
-                interface_locale::set_current(language.locale);
-                if let Some(overlay) = app.get_webview_window("overlay") {
-                    let _ = overlay.set_title(interface_locale::text("NexQ Overlay", "NexQ 悬浮窗"));
-                }
-            }
-
             // -- Initialize TrayManager (non-fatal — app works without enhanced tray) --
             match tray::IconSet::new(include_bytes!("../icons/icon.png")) {
                 Ok(icon_set) => {
@@ -594,6 +588,7 @@ pub fn run() {
                     if let Ok(menu) = tray::menu::build_idle_menu(app.handle()) {
                         if let Some(tray_icon) = app.tray_by_id("main") {
                             let _ = tray_icon.set_menu(Some(menu));
+                            let _ = tray_icon.set_tooltip(Some(interface_locale::text("tray.tip.launch")));
                         }
                     }
                     log::info!("TrayManager initialized successfully");

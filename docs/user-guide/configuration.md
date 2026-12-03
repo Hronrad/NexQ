@@ -10,7 +10,7 @@ The General settings panel controls app-wide behavior and preferences. Here you 
 
 - **App behavior** -- startup options, system tray behavior, and window preferences
 - **Theme and appearance** -- light/dark mode and visual customization. A theme change reaches the open meeting window at once. The default transcript and answer text colours follow the theme, so they stay readable in the light theme; a colour you picked yourself is used as chosen
-- **Interface language** -- follow the system language or select English or 简体中文. The choice is saved and takes effect in open NexQ windows. Unsupported system languages use English. The spoken language, translation target, and AI response language have their own settings
+- **Interface language** -- follow the system language or select English, 简体中文, Русский or Deutsch. The choice is saved and takes effect in open NexQ windows. Unsupported system languages and strings that are still awaiting translation use English. The spoken language, translation target, and AI response language have their own settings
 - **Update preferences** -- NexQ downloads updates quietly in the background and shows an "Update ready" button in the footer. Click it to see what's new and install when convenient, or it installs when you quit (never during a meeting). You always get the newest version, even if several came out since your last update. Turn this off under Settings > About > Automatic updates
 - **Window positions** -- NexQ remembers where the dashboard and the meeting window were, for each set of monitors. **Reset window positions** puts both back on your main screen (see [Meeting Window Layout](meeting-layout.md))
 - **Data management** -- storage location and cleanup options

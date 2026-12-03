@@ -1190,7 +1190,11 @@ pub async fn pick_export_folder(app: AppHandle) -> Result<Option<String>, String
     let protected = export_protected(&app);
     let dialog_app = app.clone();
     let picked = tokio::task::spawn_blocking(move || {
-        dialog_app.dialog().file().set_title(crate::interface_locale::text("Choose a folder for exported meetings", "选择会议导出文件夹")).blocking_pick_folder()
+        dialog_app
+            .dialog()
+            .file()
+            .set_title(crate::interface_locale::text("dialog.choose_export_folder"))
+            .blocking_pick_folder()
     })
     .await
     .map_err(|e| format!("The folder picker failed: {e}"))?;

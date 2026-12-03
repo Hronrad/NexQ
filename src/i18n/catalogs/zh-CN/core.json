@@ -1,0 +1,10 @@
+{
+  "Just now": "刚刚",
+  "interfaceLanguage.description": "应用于菜单和操作界面。转录和翻译各自保留原有的语言设置。",
+  "interfaceLanguage.followSystem": "跟随系统",
+  "interfaceLanguage.label": "界面语言",
+  "interfaceLanguage.saveError": "无法保存界面语言，请重试。",
+  "{count}d ago": "{count} 天前",
+  "{count}h ago": "{count} 小时前",
+  "{count}m ago": "{count} 分钟前"
+}

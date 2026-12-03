@@ -1,0 +1,12 @@
+{
+  "footer.speakersDetected": "{count, plural, one {# speaker detected} other {# speakers detected}}",
+  "history.bookmarkCount": "{count, plural, one {# bookmark} other {# bookmarks}}",
+  "history.speakerCount": "{count, plural, one {# Speaker} other {# Speakers}}",
+  "meeting.answerHistory": "{count, plural, one {History, # answer} other {History, # answers}}",
+  "meeting.searchMatchCount": "{count, plural, one {# match} other {# matches}}",
+  "meeting.selectedLineCount": "{count, plural, one {# selected line} other {# selected lines}}",
+  "meeting.speakerCount": "{count, plural, one {# speaker} other {# speakers}}",
+  "stats.meetingCount": "{count, plural, one {# meeting} other {# meetings}}",
+  "stats.openActionItems": "{count, plural, one {# open action item} other {# open action items}}",
+  "workspace.filesAdded": "{count, plural, one {Added # file to {name}} other {Added # files to {name}}}"
+}
