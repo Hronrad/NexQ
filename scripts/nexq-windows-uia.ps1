@@ -183,7 +183,7 @@ function Choose-Locale($Box, [string]$Locale) {
   $index = [Array]::IndexOf($locales, $Locale)
   [System.Windows.Forms.SendKeys]::SendWait(("{HOME}{DOWN $index}{ENTER}"))
 }
-function Save-DemoCapture {
+function Save-DemoCapture([string]$FileName = 'launcher-demo-400x480.png') {
   if (!$EvidenceDirectory) { return }
   $window = New-Object NexQSmokeWin32+Rect
   if (![NexQSmokeWin32]::GetWindowRect($hwnd, [ref]$window)) { throw 'Could not read demo window bounds' }
@@ -192,7 +192,7 @@ function Save-DemoCapture {
     $screen, [System.Drawing.Rectangle]::FromLTRB($window.left, $window.top, $window.right, $window.bottom))
   if ($bounds.Width -le 0 -or $bounds.Height -le 0) { throw "Demo window is outside the runner desktop: $bounds" }
   New-Item -ItemType Directory -Force $EvidenceDirectory | Out-Null
-  $path = Join-Path (Resolve-Path $EvidenceDirectory).Path 'launcher-demo-400x480.png'
+  $path = Join-Path (Resolve-Path $EvidenceDirectory).Path $FileName
   $bitmap = [System.Drawing.Bitmap]::new($bounds.Width, $bounds.Height)
   try {
     $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
@@ -217,6 +217,44 @@ function Report-DemoElements($Viewport) {
       Write-Host "DEMO element '$($info.Name)' type=$($info.ControlType.ProgrammaticName) id='$($info.AutomationId)' offscreen=$($info.IsOffscreen) bounds=$($info.BoundingRectangle) patterns=$(Patterns $element)"
     }
   }
+}
+function Verify-DemoAnswer($Viewport, $TabType) {
+  $transcript = Find-Named $root 'Transcript' $TabType
+  Focus-Input $transcript
+  [System.Windows.Forms.SendKeys]::SendWait('{RIGHT}')
+  $paneType = [System.Windows.Automation.ControlType]::Pane
+  $intro = "For production monitoring of a Kafka-based data pipeline, I'd recommend a layered approach:"
+  $answer = $null
+  try {
+    $answer = Wait-For {
+      $pane = Find-Named $root 'Assistant' $paneType
+      if ($pane -and (In-DemoViewport $pane $Viewport)) {
+        $response = Find-Named $pane 'AI response content' $paneType
+        if ($response -and (In-DemoViewport $response $Viewport)) { return $response }
+      }
+    } 'visible Assistant pane with AI response content' 10
+    $answerBounds = $answer.Current.BoundingRectangle
+    foreach ($name in @('Pipeline Monitoring Strategy', $intro)) {
+      $textElement = Wait-For {
+        Find-Named $answer $name -All | Where-Object { In-DemoViewport $_ $answerBounds } | Select-Object -First 1
+      } "visible demo answer text '$name'" 5
+      Write-Host "DEMO answer text='$name' bounds=$($textElement.Current.BoundingRectangle)"
+    }
+  } finally {
+    try { Save-DemoCapture 'launcher-demo-assistant-400x480.png' }
+    catch { Write-Warning "Assistant screenshot failed: $($_.Exception.Message)" }
+    if ($answer) {
+      Write-Host "DEMO answer pane bounds=$($answer.Current.BoundingRectangle)"
+      $textType = [System.Windows.Automation.PropertyCondition]::new(
+        [System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Text)
+      $elements = $answer.FindAll([System.Windows.Automation.TreeScope]::Descendants, $textType)
+      foreach ($element in ($elements | Select-Object -First 10)) {
+        $info = $element.Current
+        Write-Host "DEMO text candidate='$($info.Name)' offscreen=$($info.IsOffscreen) bounds=$($info.BoundingRectangle)"
+      }
+    }
+  }
+  Write-Host 'PASS keyboard switch to the Assistant and visible demo answer'
 }
 function Verify-OverlayDemo {
   Choose-Locale (Combo 'de') 'en'
@@ -250,6 +288,7 @@ function Verify-OverlayDemo {
     try { Save-DemoCapture } catch { Write-Warning "Demo screenshot failed: $($_.Exception.Message)" }
     try { Report-DemoElements $viewport } catch { Write-Warning "Demo UIA diagnostics failed: $($_.Exception.Message)" }
   }
+  Verify-DemoAnswer $viewport $tabType
   Activate (Find-Named $root 'Exit demo mode' ([System.Windows.Automation.ControlType]::Button))
   Write-Host 'PASS non-recording demo layout in the Windows launcher webview'
 }
