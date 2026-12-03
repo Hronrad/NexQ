@@ -96,12 +96,12 @@ export function GeneralSettings() {
     <div className="space-y-6">
       {/* Theme Toggle */}
       <div className="rounded-xl border border-border/30 bg-card/50 p-5">
-        <div className="flex items-center justify-between">
-          <div>
+        <div className="flex items-center justify-between max-sm:flex-wrap max-sm:gap-y-3">
+          <div className="min-w-0 max-sm:basis-full">
             <label className="text-sm font-medium text-foreground">{t("Theme")}</label>
             <p className="mt-0.5 text-xs text-muted-foreground">{t("Choose your preferred appearance")}</p>
           </div>
-          <div className="flex rounded-lg border border-border/50 bg-secondary/30 p-0.5">
+          <div className="flex max-w-full flex-wrap rounded-lg border border-border/50 bg-secondary/30 p-0.5">
             {themeOptions.map((opt) => (
               <button
                 key={opt.value}
@@ -311,14 +311,14 @@ export function GeneralSettings() {
           <p className="mt-0.5 text-xs text-muted-foreground">{t("Where meeting data and recordings are stored")}</p>
         </div>
         <div className="flex items-center gap-2">
-          <div className="flex-1 rounded-lg border border-border/50 bg-secondary/30 px-3.5 py-2.5">
+          <div className="min-w-0 flex-1 rounded-lg border border-border/50 bg-secondary/30 px-3.5 py-2.5">
             <p className="truncate text-xs text-muted-foreground">
               {dataDirectory || t("Default app data directory")}
             </p>
           </div>
           <button
             onClick={handleChangeDataDir}
-            className="flex items-center gap-1.5 rounded-lg border border-border/50 bg-secondary/30 px-3.5 py-2.5 text-xs font-medium text-muted-foreground transition-all duration-150 hover:bg-secondary hover:text-foreground hover:-translate-y-px active:translate-y-px active:scale-[0.97] cursor-pointer"
+            className="flex shrink-0 items-center gap-1.5 rounded-lg border border-border/50 bg-secondary/30 px-3.5 py-2.5 text-xs font-medium text-muted-foreground transition-all duration-150 hover:bg-secondary hover:text-foreground hover:-translate-y-px active:translate-y-px active:scale-[0.97] cursor-pointer"
           >
             <FolderOpen className="h-3.5 w-3.5" />{t("Change")}</button>
         </div>

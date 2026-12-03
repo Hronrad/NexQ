@@ -36,6 +36,7 @@ import { LiveNotesSettings } from "./LiveNotesSettings";
 import { PersonalSourcesEditor } from "../sources/PersonalSourcesEditor";
 import { VocabularySettings } from "./VocabularySettings";
 import { OtherAppsSettings } from "./OtherAppsSettings";
+import { useElementSize } from "../overlay/useElementSize";
 
 type SettingsTab = "meeting_audio" | "vocabulary" | "llm" | "stt" | "translation" | "ai_actions" | "context_strategy" | "scenarios" | "noise_presets" | "confidence" | "personal_sources" | "live_notes" | "other_apps" | "hotkeys" | "general" | "about";
 
@@ -116,6 +117,13 @@ export function SettingsOverlay({ isModal = false }: SettingsOverlayProps) {
   }, []);
   const [isVisible, setIsVisible] = useState(false);
   const backdropRef = useRef<HTMLDivElement>(null);
+  const [settingsRef, settingsSize] = useElementSize<HTMLDivElement>();
+  const compact = settingsSize.w > 0 && settingsSize.w < 640;
+  const activeHorizontalTab = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    activeHorizontalTab.current?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  }, [activeTab, compact, isModal, t]);
 
   // Animate in on mount
   useEffect(() => {
@@ -212,13 +220,49 @@ export function SettingsOverlay({ isModal = false }: SettingsOverlayProps) {
   // Wider content area for two-column settings pages
   const contentMaxW = activeTab === "ai_actions" || activeTab === "translation" ? "max-w-4xl" : "max-w-2xl";
 
+  const horizontalTabs = (
+    <div className="flex min-w-0 shrink-0 overflow-x-auto border-b border-border/30 px-2" role="tablist" aria-label={t("Settings navigation")}>
+      {ALL_TABS.map((tab) => (
+        <button
+          key={tab.id}
+          ref={activeTab === tab.id ? activeHorizontalTab : undefined}
+          role="tab"
+          aria-selected={activeTab === tab.id}
+          onClick={() => setActiveTab(tab.id)}
+          className={`relative flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3 py-2.5 text-sm transition-colors duration-150 cursor-pointer ${
+            activeTab === tab.id
+              ? "text-foreground"
+              : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          <div className={`absolute bottom-0 left-1 right-1 h-[2px] rounded-full bg-primary transition-all duration-200 ${
+            activeTab === tab.id ? "opacity-100 scale-x-100" : "opacity-0 scale-x-0"
+          }`} />
+          {tab.icon}
+          {t(tab.label)}
+        </button>
+      ))}
+    </div>
+  );
+
+  const setupWizardIcon = (
+    <button
+      onClick={handleRunWizard}
+      className="shrink-0 rounded-lg p-1.5 text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground cursor-pointer"
+      title={t("Run Setup Wizard")}
+      aria-label={t("Run setup wizard")}
+    >
+      <Wand2 className="h-4 w-4" />
+    </button>
+  );
+
   // ─── Modal mode: render as overlay dialog ───
   if (isModal) {
     return (
       <div
         ref={backdropRef}
         onClick={handleBackdropClick}
-        className={`fixed inset-0 z-50 flex items-center justify-center transition-all duration-150 ${
+        className={`fixed inset-0 z-50 flex items-center justify-center p-2 transition-all duration-150 ${
           isVisible
             ? "bg-background/70"
             : "bg-background/0"
@@ -228,7 +272,7 @@ export function SettingsOverlay({ isModal = false }: SettingsOverlayProps) {
           role="dialog"
           aria-modal="true"
           aria-label={t("Settings")}
-          className={`w-[640px] max-h-[520px] flex flex-col rounded-xl border border-border/40 bg-card shadow-2xl shadow-black/20 transition-all duration-200 ${
+          className={`flex max-h-[min(520px,100%)] w-full max-w-[640px] flex-col rounded-xl border border-border/40 bg-card shadow-2xl shadow-black/20 transition-all duration-200 ${
             isVisible
               ? "opacity-100 scale-100 translate-y-0"
               : "opacity-0 scale-[0.97] translate-y-3"
@@ -236,17 +280,10 @@ export function SettingsOverlay({ isModal = false }: SettingsOverlayProps) {
           style={{ transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)" }}
         >
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-border/30 px-5 py-3.5">
+          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border/30 px-5 py-3.5">
             <h2 className="text-base font-semibold text-foreground">{t("Settings")}</h2>
-            <div className="flex items-center gap-1">
-              <button
-                onClick={handleRunWizard}
-                className="rounded-lg p-1.5 text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground cursor-pointer"
-                title={t("Run Setup Wizard")}
-                aria-label={t("Run setup wizard")}
-              >
-                <Wand2 className="h-4 w-4" />
-              </button>
+            <div className="flex shrink-0 items-center gap-1">
+              {setupWizardIcon}
               <button
                 onClick={handleCloseModal}
                 className="rounded-lg p-1.5 text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground cursor-pointer"
@@ -258,32 +295,10 @@ export function SettingsOverlay({ isModal = false }: SettingsOverlayProps) {
             </div>
           </div>
 
-          {/* Tab Navigation (horizontal, uses flat list) */}
-          <div className="flex border-b border-border/30 px-2 overflow-x-auto" role="tablist" aria-label={t("Settings navigation")}>
-            {ALL_TABS.map((tab) => (
-              <button
-                key={tab.id}
-                role="tab"
-                aria-selected={activeTab === tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`relative flex items-center gap-1.5 px-3 py-2.5 text-sm whitespace-nowrap transition-colors duration-150 cursor-pointer ${
-                  activeTab === tab.id
-                    ? "text-foreground"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {/* Animated active underline */}
-                <div className={`absolute bottom-0 left-1 right-1 h-[2px] rounded-full bg-primary transition-all duration-200 ${
-                  activeTab === tab.id ? "opacity-100 scale-x-100" : "opacity-0 scale-x-0"
-                }`} />
-                {tab.icon}
-                {t(tab.label)}
-              </button>
-            ))}
-          </div>
+          {horizontalTabs}
 
           {/* Tab Content */}
-          <div className="flex-1 overflow-y-auto p-5" role="tabpanel">
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto p-5" role="tabpanel">
             <div key={activeTab} className="settings-content-enter">{renderTabContent()}</div>
           </div>
         </div>
@@ -291,87 +306,100 @@ export function SettingsOverlay({ isModal = false }: SettingsOverlayProps) {
     );
   }
 
+  const backButton = (
+    <button
+      onClick={handleBack}
+      className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground cursor-pointer"
+      title={t("Back to Launcher")}
+      aria-label={t("Back to launcher")}
+    >
+      <ArrowLeft className="h-4 w-4" />
+      <span>{t("Back")}</span>
+    </button>
+  );
+
   // ─── Full-page mode: sidebar + content ───
   return (
-    <div className="flex h-full w-full bg-background">
-      {/* Sidebar */}
-      <aside className="flex w-56 shrink-0 flex-col border-r border-border/30 bg-card/50">
-        {/* Back Button */}
-        <div className="flex items-center gap-3 border-b border-border/20 px-4 py-4">
-          <button
-            onClick={handleBack}
-            className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground cursor-pointer"
-            title={t("Back to Launcher")}
-            aria-label={t("Back to launcher")}
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span>{t("Back")}</span>
-          </button>
-        </div>
+    <div ref={settingsRef} className={`flex h-full min-h-0 w-full bg-background ${compact ? "flex-col" : ""}`}>
+      {compact ? (
+        <header className="min-w-0 shrink-0 bg-card/50">
+          <div className="flex items-center justify-between gap-3 border-b border-border/20 px-3 py-2">
+            {backButton}
+            {setupWizardIcon}
+          </div>
+          {horizontalTabs}
+        </header>
+      ) : (
+        <aside className="flex w-56 shrink-0 flex-col border-r border-border/30 bg-card/50">
+          {/* Back Button */}
+          <div className="flex items-center gap-3 border-b border-border/20 px-4 py-4">
+            {backButton}
+          </div>
 
-        {/* Grouped Navigation */}
-        <nav className="flex-1 overflow-y-auto px-3 pt-3 pb-1" role="tablist" aria-label={t("Settings navigation")}>
-          {TAB_GROUPS.map((group, gi) => (
-            <div key={group.label} className={gi > 0 ? "mt-4" : ""}>
-              {/* Group label */}
-              <div className="mb-1 px-3 flex items-center gap-2">
-                <span className="text-meta font-semibold uppercase tracking-wider text-muted-foreground/70">
-                  {t(group.label)}
-                </span>
-                <div className="flex-1 h-px bg-primary/10" />
+          {/* Grouped Navigation */}
+          <nav className="flex-1 overflow-y-auto px-3 pt-3 pb-1" role="tablist" aria-label={t("Settings navigation")}>
+            {TAB_GROUPS.map((group, gi) => (
+              <div key={group.label} className={gi > 0 ? "mt-4" : ""}>
+                {/* Group label */}
+                <div className="mb-1 px-3 flex items-center gap-2">
+                  <span className="text-meta font-semibold uppercase tracking-wider text-muted-foreground/70">
+                    {t(group.label)}
+                  </span>
+                  <div className="flex-1 h-px bg-primary/10" />
+                </div>
+
+                {/* Group items */}
+                <div className="space-y-0.5">
+                  {group.items.map((tab) => {
+                    const isActive = activeTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        role="tab"
+                        aria-selected={isActive}
+                        onClick={() => setActiveTab(tab.id)}
+                        className={`group relative flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150 cursor-pointer ${
+                          isActive
+                            ? "bg-primary/10 text-primary"
+                            : "text-muted-foreground hover:bg-accent/50 hover:text-foreground"
+                        }`}
+                      >
+                        {/* Active indicator bar — CSS transition instead of mount/unmount */}
+                        <div className={`absolute left-0 top-1/2 -translate-y-1/2 rounded-r-full bg-primary transition-all duration-200 ease-out ${
+                          isActive ? "h-5 w-[3px] opacity-100" : "h-0 w-[3px] opacity-0"
+                        }`} />
+                        <span className={`shrink-0 transition-colors duration-150 ${
+                          isActive ? "text-primary" : "text-muted-foreground/70 group-hover:text-foreground/70"
+                        }`}>
+                          {tab.icon}
+                        </span>
+                        {t(tab.label)}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
+            ))}
+          </nav>
 
-              {/* Group items */}
-              <div className="space-y-0.5">
-                {group.items.map((tab) => {
-                  const isActive = activeTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => setActiveTab(tab.id)}
-                      className={`group relative flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-150 cursor-pointer ${
-                        isActive
-                          ? "bg-primary/10 text-primary"
-                          : "text-muted-foreground hover:bg-accent/50 hover:text-foreground"
-                      }`}
-                    >
-                      {/* Active indicator bar — CSS transition instead of mount/unmount */}
-                      <div className={`absolute left-0 top-1/2 -translate-y-1/2 rounded-r-full bg-primary transition-all duration-200 ease-out ${
-                        isActive ? "h-5 w-[3px] opacity-100" : "h-0 w-[3px] opacity-0"
-                      }`} />
-                      <span className={`shrink-0 transition-colors duration-150 ${
-                        isActive ? "text-primary" : "text-muted-foreground/70 group-hover:text-foreground/70"
-                      }`}>
-                        {tab.icon}
-                      </span>
-                      {t(tab.label)}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </nav>
-
-        {/* Bottom: Wizard re-run */}
-        <div className="border-t border-border/20 px-3 py-3">
-          <button
-            onClick={handleRunWizard}
-            className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground cursor-pointer"
-            title={t("Run Setup Wizard")}
-            aria-label={t("Run setup wizard")}
-          >
-            <Wand2 className="h-4 w-4" />
-            <span>{t("Run Setup Wizard")}</span>
-          </button>
-        </div>
-      </aside>
+          {/* Bottom: Wizard re-run */}
+          <div className="border-t border-border/20 px-3 py-3">
+            <button
+              onClick={handleRunWizard}
+              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground cursor-pointer"
+              title={t("Run Setup Wizard")}
+              aria-label={t("Run setup wizard")}
+            >
+              <Wand2 className="h-4 w-4" />
+              <span>{t("Run Setup Wizard")}</span>
+            </button>
+          </div>
+        </aside>
+      )}
 
       {/* Content Area */}
-      <main className="flex-1 overflow-y-auto" role="tabpanel">
-        <div className={`mx-auto ${contentMaxW} px-8 py-8`}>
+      <main className="min-h-0 min-w-0 flex-1 overflow-y-auto" role="tabpanel">
+        <div className={`mx-auto ${contentMaxW} ${compact ? "px-4 py-4" : "px-8 py-8"}`}>
           {/* Section Heading */}
           <div className="mb-8">
             <h1 className="text-xl font-semibold text-foreground">{currentTabLabel}</h1>
