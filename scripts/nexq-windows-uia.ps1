@@ -69,14 +69,36 @@ function Activate($Element) {
   Focus-Input $Element
   [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
 }
+function Top-LevelWindows {
+  $byPid = [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ProcessIdProperty, [int]$app.Id)
+  $desktop = [System.Windows.Automation.AutomationElement]::RootElement
+  $desktop.FindAll([System.Windows.Automation.TreeScope]::Children, $byPid)
+}
 function Launch-App {
   $script:app = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -PassThru
-  $script:hwnd = Wait-For {
-    $app.Refresh()
-    if ($app.HasExited) { throw "NexQ exited with $($app.ExitCode)" }
-    if ($app.MainWindowHandle -ne [IntPtr]::Zero) { $app.MainWindowHandle }
-  } 'NexQ launcher window'
-  $script:root = [System.Windows.Automation.AutomationElement]::FromHandle($hwnd)
+  $excludedTitles = ConvertFrom-Json '["NexQ Overlay","NexQ \u60ac\u6d6e\u7a97","\u041e\u0432\u0435\u0440\u043b\u0435\u0439 NexQ","NexQ-Schwebefenster","NexQ \u2014 meeting detected","NexQ \u2014 \u68c0\u6d4b\u5230\u4f1a\u8bae","NexQ \u2014 \u0412\u0441\u0442\u0440\u0435\u0447\u0430 \u043e\u0431\u043d\u0430\u0440\u0443\u0436\u0435\u043d\u0430","NexQ \u2014 Meeting erkannt"]'
+  $documentType = [System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Document)
+  try {
+    $script:root = Wait-For {
+      $app.Refresh()
+      if ($app.HasExited) { throw "NexQ exited with $($app.ExitCode)" }
+      $fallback = $null
+      foreach ($candidate in (Top-LevelWindows)) {
+        $info = $candidate.Current
+        if (!$info.NativeWindowHandle -or $info.IsOffscreen -or $info.Name -match '(-siw$|devtools|debug)' -or $info.Name -in $excludedTitles) { continue }
+        if ($info.Name -eq "NexQ") { return $candidate }
+        if ($candidate.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $documentType)) { $fallback = $candidate }
+      }
+      return $fallback
+    } 'visible NexQ launcher window'
+  } catch {
+    foreach ($candidate in (Top-LevelWindows)) {
+      $info = $candidate.Current
+      Write-Host "WINDOW CANDIDATE hwnd=$($info.NativeWindowHandle) offscreen=$($info.IsOffscreen) title='$($info.Name)' bounds=$($info.BoundingRectangle)"
+    }
+    throw
+  }
+  $script:hwnd = [IntPtr]$root.Current.NativeWindowHandle
   Write-Host "WINDOW process=$($app.Id) session=$($app.SessionId) hwnd=$hwnd title=$($root.Current.Name)"
 }
 function Stop-App {
@@ -99,7 +121,7 @@ function Set-Narrow {
       $width = [math]::Round($rect.right * 96 / $dpi)
       $height = [math]::Round($rect.bottom * 96 / $dpi)
       if ([math]::Abs($width - 700) -le 8 -and [math]::Abs($height - 500) -le 8) {
-        Write-Host "VIEWPORT effective=\${width}x\${height} dpi=$dpi"
+        Write-Host "VIEWPORT effective=${width}x${height} dpi=$dpi"
         return $true
       }
     }
