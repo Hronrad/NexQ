@@ -1,4 +1,4 @@
-import { useMessages, useT } from "@/i18n";
+import { useLocale, useMessages, useT } from "@/i18n";
 // Shared service status bar used in both Dashboard and Meeting Overlay footers.
 // Shows LLM, You STT, and Them STT with provider + model, lighting up when active.
 // During recording: STT chips are interactive (click to swap provider), with mute toggles.
@@ -159,6 +159,7 @@ function formatSttLabel(provider: string, localModelId?: string): { provider: st
 export function ServiceStatusBar({ compact = false }: { compact?: boolean }) {
   const ui = useT("shared");
   const message = useMessages();
+  const locale = useLocale();
   // Config (reactive)
   const llmProvider = useConfigStore((s) => s.llmProvider);
   const llmModel = useConfigStore((s) => s.llmModel);
@@ -256,7 +257,7 @@ export function ServiceStatusBar({ compact = false }: { compact?: boolean }) {
   );
   const narrow = compact && bar.w > 0 && bar.w < 640;
   const [level, setLevel] = useState(0);
-  const sig = [llmProviderLabel, llmModelLabel, youStt.provider, youStt.model, themStt.provider, themStt.model, isRecording, audioMode, bar.w].join("|");
+  const sig = [llmProviderLabel, llmModelLabel, youStt.provider, youStt.model, themStt.provider, themStt.model, isRecording, audioMode, bar.w, locale].join("|");
   const lastSig = useRef(sig);
   useLayoutEffect(() => {
     if (!compact) return;

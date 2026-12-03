@@ -241,6 +241,9 @@ export function OverlayView() {
   const toggleMuteThem = useConfigStore((s) => s.toggleMuteThem);
   const stealthMode = useConfigStore((s) => s.stealthMode);
   const stealthShortcut = useConfigStore((s) => s.stealthShortcut);
+  const muteMicLabel = tr(mutedYou ? "Unmute mic (You)" : "Mute mic (You)");
+  const muteThemLabel = tr(mutedThem ? "Unmute them" : "Mute them");
+  const screenShareLabel = stealthMode ? "Hidden from screen share — click to show" : "Visible in screen share — click to hide";
   const setOverlayOpacity = useConfigStore((s) => s.setOverlayOpacity);
   // A click moves to the next level and shows it for a moment.
   const [levelShownAt, setLevelShownAt] = useState(0);
@@ -449,7 +452,7 @@ export function OverlayView() {
 
         <div className="flex flex-wrap items-center justify-end gap-1">
           {/* Mute controls */}
-          <Tooltip content={mutedYou ? "Unmute mic (You)" : "Mute mic (You)"}>
+          <Tooltip content={muteMicLabel}>
           <button
             onClick={toggleMuteYou}
             className={`rounded-lg p-2 transition-all duration-150 cursor-pointer ${
@@ -457,13 +460,13 @@ export function OverlayView() {
                 ? "bg-destructive/15 text-destructive hover:bg-destructive/25"
                 : "text-muted-foreground/60 hover:bg-accent/60 hover:text-foreground"
             }`}
-            aria-label={mutedYou ? tr("Unmute mic (You)") : tr("Mute mic (You)")}
+            aria-label={muteMicLabel}
             aria-pressed={mutedYou}
           >
             {mutedYou ? <MicOff className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5" />}
           </button>
           </Tooltip>
-          <Tooltip content={mutedThem ? "Unmute them" : "Mute them"}>
+          <Tooltip content={muteThemLabel}>
           <button
             onClick={toggleMuteThem}
             className={`rounded-lg p-2 transition-all duration-150 cursor-pointer ${
@@ -471,7 +474,7 @@ export function OverlayView() {
                 ? "bg-destructive/15 text-destructive hover:bg-destructive/25"
                 : "text-muted-foreground/60 hover:bg-accent/60 hover:text-foreground"
             }`}
-            aria-label={mutedThem ? tr("Unmute them") : tr("Mute them")}
+            aria-label={muteThemLabel}
             aria-pressed={mutedThem}
           >
             {mutedThem ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
@@ -511,7 +514,7 @@ export function OverlayView() {
             icon={stealthMode ? <ScreenShareOff className="h-3.5 w-3.5" /> : <ScreenShare className="h-3.5 w-3.5" />}
             active={stealthMode}
             onClick={() => { toggleStealthMode().catch(() => {}); }}
-            tooltip={`${stealthMode ? "Hidden from screen share — click to show" : "Visible in screen share — click to hide"} (${formatShortcut(stealthShortcut)})`}
+            tooltip={`${tr(screenShareLabel, undefined, `workspace.${screenShareLabel}`)} (${formatShortcut(stealthShortcut)})`}
           />
           {!compactHeader && <HeaderBtn icon={<Eye className="h-3.5 w-3.5" />} onClick={cycleOpacity} tooltip={tr("Transparency: {percent}% (click to cycle)", { percent: Math.round(overlayOpacity * 100) })} />}
           <HeaderBtn icon={<Settings className="h-3.5 w-3.5" />} onClick={() => { returnFocusToSettings = true; setCurrentView("settings"); }} tooltip={tr("Settings")} settings />

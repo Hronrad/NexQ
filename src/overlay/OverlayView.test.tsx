@@ -83,16 +83,38 @@ describe("OverlayView", () => {
   ];
 
   it("updates the open meeting controls when the interface language changes", async () => {
+    useConfigStore.setState({ mutedYou: false, mutedThem: false, stealthMode: false });
     renderOverlay("online", "interview");
     expect(screen.getByRole("button", { name: "End meeting" })).toBeTruthy();
     try {
+      const mic = screen.getByRole("button", { name: "Mute mic (You)" });
+      fireEvent.mouseEnter(mic);
+      expect(await screen.findByRole("tooltip")).toHaveTextContent("Mute mic (You)");
       await act(() => changeInterfaceLanguage("zh-CN"));
       expect(screen.getByRole("button", { name: "结束会议" })).toBeTruthy();
       expect(screen.getByRole("button", { name: /^建议发言/ })).toBeTruthy();
       expect(screen.getByText("转录稿")).toBeTruthy();
+      expect(mic).toHaveAccessibleName("将麦克风静音（自己）");
+      expect(screen.getByRole("tooltip")).toHaveTextContent("将麦克风静音（自己）");
+      expect(screen.getByRole("button", { name: /^屏幕共享时可见，点击隐藏/ })).toBeTruthy();
+      fireEvent.mouseLeave(mic);
+
+      await act(() => changeInterfaceLanguage("de"));
+      const other = screen.getByRole("button", { name: "Ton der anderen stummschalten" });
+      fireEvent.mouseEnter(other);
+      expect(await screen.findByRole("tooltip")).toHaveTextContent("Ton der anderen stummschalten");
+      expect(screen.getByRole("button", { name: /^Für die Bildschirmfreigabe sichtbar/ })).toBeTruthy();
+      fireEvent.mouseLeave(other);
+
+      await act(() => changeInterfaceLanguage("ru"));
+      expect(screen.getByRole("button", { name: /^Видно при демонстрации экрана/ })).toBeTruthy();
+      act(() => useConfigStore.setState({ stealthMode: true }));
+      expect(screen.getByRole("button", { name: /^Скрыто при демонстрации экрана/ })).toBeTruthy();
+
       await act(() => changeInterfaceLanguage("en"));
       expect(screen.getByRole("button", { name: "End meeting" })).toBeTruthy();
     } finally {
+      act(() => useConfigStore.setState({ stealthMode: false }));
       await act(() => changeInterfaceLanguage("system"));
     }
   });

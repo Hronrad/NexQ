@@ -1,14 +1,15 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MeetingAudioConfig } from "../lib/types";
 
 vi.mock("@tauri-apps/api/event", () => ({ listen: async () => () => {} }));
-vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(async () => null) }));
+vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn(async () => null), isTauri: () => false }));
 vi.mock("@tauri-apps/plugin-store", () => ({
   load: async () => ({ set: async () => {}, get: async () => undefined, onKeyChange: async () => () => {} }),
 }));
 
 import { ServiceStatusBar } from "./ServiceStatusBar";
+import { changeInterfaceLanguage } from "@/i18n";
 import { useConfigStore } from "../stores/configStore";
 import { useMeetingStore } from "../stores/meetingStore";
 
@@ -23,12 +24,12 @@ const config: MeetingAudioConfig = {
  * jsdom has no layout, so a row "overflows" here while any name is still shown: that drives the
  * bar through its steps (model, YOU/THEM, STT names) the way a too-narrow window does.
  */
-function narrowBar(px: number) {
+function narrowBar(px: number, canOverflow = () => true) {
   Object.defineProperty(HTMLElement.prototype, "clientWidth", { configurable: true, get: () => px });
   Object.defineProperty(HTMLElement.prototype, "scrollWidth", {
     configurable: true,
     get(this: HTMLElement) {
-      if (!String(this.className).includes("flex-nowrap")) return px;
+      if (!String(this.className).includes("flex-nowrap") || !canOverflow()) return px;
       const shown = [...this.querySelectorAll("span")].some(
         (e) => e.children.length === 0 && /Deepgram|Azure MAI|MAI-Transcribe|^You$|^Them$/.test(e.textContent ?? "") && !e.closest(".hidden"),
       );
@@ -66,5 +67,22 @@ describe("the meeting footer in a narrow window", () => {
     expect(container.querySelectorAll("[title]")).toHaveLength(0);
     expect(screen.queryByText("MAI-Transcribe-2-Streaming")).toBeNull();
     expect(screen.getByRole("button", { name: /MAI-Transcribe-2-Streaming/ })).toBeInTheDocument();
+  });
+
+  it("restores model names when a shorter interface language fits at the same width", async () => {
+    narrowBar(500, () => document.documentElement.lang === "ru");
+    try {
+      await act(() => changeInterfaceLanguage("zh-CN"));
+      render(<ServiceStatusBar compact />);
+      expect(screen.getByText("MAI-Transcribe-2-Streaming")).toBeVisible();
+
+      await act(() => changeInterfaceLanguage("ru"));
+      expect(screen.queryByText("MAI-Transcribe-2-Streaming")).not.toBeInTheDocument();
+
+      await act(() => changeInterfaceLanguage("zh-CN"));
+      expect(screen.getByText("MAI-Transcribe-2-Streaming")).toBeVisible();
+    } finally {
+      await act(() => changeInterfaceLanguage("system"));
+    }
   });
 });
